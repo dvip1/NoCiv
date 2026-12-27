@@ -27,17 +27,32 @@ import com.unciv.renderer3d.units.Atmosphere
 import com.unciv.renderer3d.units.BattleEffects
 import com.unciv.renderer3d.units.UnitLayer
 import kotlin.math.PI
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** @property detail Up to which distance there are detailed models and small things, 1 being the usual */
-class QualitySettings(val shadowMapSize: Int = 2048, val multisampling: Int = 4, val detail: Float = 1f) {
+/**
+ * All that a quality changes.
+ * @property shadowMaps 2 have a sharper one for what is close
+ * @property detail Up to which distance there are detailed models and small things, 1 being the usual
+ * @property resolution Of the map, relative to the window's width and height. The interface always has all pixels.
+ * @property simpleShaders Fewer texture reads for the ground and for the edges of shadows
+ */
+class QualitySettings(
+    val shadowMapSize: Int = 2048, val multisampling: Int = 4, val shadowMaps: Int = 2, val detail: Float = 1f,
+    val resolution: Float = 1f, val simpleShaders: Boolean = false
+) {
+    /** For [ShaderLibrary.switches] */
+    val switches = setOfNotNull("ONE_SHADOW_MAP".takeIf { shadowMaps == 1 }, "SIMPLE".takeIf { simpleShaders })
+
+    fun with(shadowMapSize: Int, multisampling: Int) = QualitySettings(shadowMapSize, multisampling, shadowMaps, detail, resolution, simpleShaders)
+
     companion object {
         val presets = linkedMapOf(
-            "low" to QualitySettings(1024, 0, 0.6f),
+            "low" to QualitySettings(1024, 0, shadowMaps = 1, detail = 0.5f, resolution = 0.6f, simpleShaders = true),
             "medium" to QualitySettings(2048, 2),
             "high" to QualitySettings(2048, 4),
             "ultra" to QualitySettings(4096, 4),
@@ -60,7 +75,8 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
             field = value
             disposeTargets()
             cascades.dispose()
-            cascades = StableCascades(value.shadowMapSize)
+            staleShadows.clear()
+            cascades = StableCascades(value.shadowMapSize, value.shadowMaps)
             frame = 0
         }
     var look = LookPreset()
@@ -71,7 +87,7 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
     val units = UnitLayer(BattleEffects(effects))
     val atmosphere = Atmosphere(effects)
     /** Whether something is moving that will come to rest */
-    val isAnimating get() = units.isAnimating || effects.isActive
+    val isAnimating get() = units.isAnimating || effects.isActive || staleShadows.isNotEmpty()
     /** Map plane center of the highlighted hex */
     var selected: Pair<Float, Float>? = null
 
@@ -92,15 +108,18 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
     private var wrapWidth = 0f
     private val textures = SceneTextures()
     val overlays = OverlayRenderer()
-    private var cascades = StableCascades(quality.shadowMapSize)
+    private var cascades = StableCascades(quality.shadowMapSize, quality.shadowMaps)
     private val screenTriangle = Mesh(true, 3, 0, VertexAttribute(Usage.Position, 3, ShaderProgram.POSITION_ATTRIBUTE))
         .apply { setVertices(FloatArray(9)) }
+    /** With several samples for each pixel. Without antialiasing the same as [resolved]. */
     private var scene: FrameBuffer? = null
     private var resolved: FrameBuffer? = null
     private var waterLayer: FrameBuffer? = null
     private var frame = 0
+    /** Those to draw again, the one that has waited longest first */
+    private val staleShadows = LinkedHashSet<DepthShadowLight>()
     private val lastShadowCenter = Vector3(Float.MAX_VALUE, 0f, 0f)
-    private val coarse get() = StrategyCamera.distance(camera.zoom) > COARSE_TERRAIN
+    private val coarse get() = StrategyCamera.distance(camera.zoom) > COARSE_TERRAIN * quality.detail
 
     private val toSun = Vector3()
     private val sunColor = Color()
@@ -202,15 +221,11 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
     fun render(target: FrameBuffer?, width: Int, height: Int) {
         if (width <= 0 || height <= 0) return // Minimized
         drawnTriangles = 0
+        shaders.switches = quality.switches
         prepareTargets(width, height)
         updateLight()
         updateClearings()
-        // One shadow map per frame: the other keeps the matrix it was drawn with, so it stays correct where it reaches
-        val moved = lastShadowCenter.dst(camera.position) > camera.position.y * 0.04f
-        lastShadowCenter.set(camera.position)
-        // While only the wind blows, less than that will do
-        val parts = if (moved || units.hasChanged || frame < 2) listOf(cascades.near, cascades.far)
-            else if (frame % 4 == 0) listOf(cascades.near) else if (frame % 4 == 2) listOf(cascades.far) else emptyList()
+        val parts = chooseShadows()
         frame++
         cascades.update(camera, Vector3(toSun).scl(-1f), parts)
         onPass?.invoke(Pass.Shadows)
@@ -228,7 +243,7 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
         renderOpaque()
         scene.end()
         onPass?.invoke(Pass.Copy)
-        resolve(GL20.GL_COLOR_BUFFER_BIT or GL20.GL_DEPTH_BUFFER_BIT)
+        if (scene !== resolved) resolve(GL20.GL_COLOR_BUFFER_BIT or GL20.GL_DEPTH_BUFFER_BIT)
         // Water refracts what has been drawn so far, so it needs a target of its own. It compares depths by itself.
         onPass?.invoke(Pass.Water)
         Gdx.gl.glDisable(GL20.GL_DEPTH_TEST)
@@ -263,6 +278,24 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
         Gdx.gl.glActiveTexture(GL20.GL_TEXTURE0)
     }
 
+    /** One shadow map per frame at most: the other keeps the matrix it was drawn with, so it stays correct where it reaches */
+    private fun chooseShadows(): List<DepthShadowLight> {
+        val all = cascades.all
+        val moved = lastShadowCenter.dst(camera.position) / camera.position.y
+        lastShadowCenter.set(camera.position)
+        if (moved > 0.3f || frame == 0) {
+            staleShadows.clear()
+            return all
+        }
+        if (moved > 0.04f || units.hasChanged) staleShadows += all
+        // A single one would otherwise be drawn in every frame
+        val next = if (all.size > 1 || frame % 2 == 0) staleShadows.firstOrNull() else null
+        // While only the wind blows, less than that will do
+        val light = next ?: (if (frame % 2 == 0) all.getOrNull(frame / 2 % 2) else null) ?: return emptyList()
+        staleShadows -= light
+        return listOf(light)
+    }
+
     private fun resolve(bits: Int) {
         val gl = Gdx.gl30
         gl.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, scene!!.framebufferHandle)
@@ -271,22 +304,23 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
         GLFrameBuffer.unbind()
     }
 
-    private fun prepareTargets(width: Int, height: Int) {
+    private fun prepareTargets(fullWidth: Int, fullHeight: Int) {
+        val width = ceil(fullWidth * quality.resolution).toInt()
+        val height = ceil(fullHeight * quality.resolution).toInt()
         if (scene?.width == width && scene?.height == height) return
         disposeTargets()
-        camera.viewportWidth = width.toFloat()
-        camera.viewportHeight = height.toFloat()
+        camera.viewportWidth = fullWidth.toFloat()
+        camera.viewportHeight = fullHeight.toFloat()
         camera.update(0f)
         resolved = GLFrameBuffer.FrameBufferBuilder(width, height)
             .addFloatAttachment(GL30.GL_R11F_G11F_B10F, GL20.GL_RGB, GL20.GL_FLOAT, false)
             .addDepthTextureAttachment(GL30.GL_DEPTH_COMPONENT24, GL20.GL_UNSIGNED_INT).build()
         waterLayer = GLFrameBuffer.FrameBufferBuilder(width, height)
             .addFloatAttachment(GL30.GL_RGBA16F, GL20.GL_RGBA, GL20.GL_FLOAT, false).build()
-        waterLayer!!.colorBufferTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest)
+        waterLayer!!.colorBufferTexture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear) // It may get enlarged
         scene = if (quality.multisampling > 1) GLFrameBuffer.FrameBufferBuilder(width, height, quality.multisampling)
                 .addColorRenderBuffer(GL30.GL_R11F_G11F_B10F).addDepthRenderBuffer(GL30.GL_DEPTH_COMPONENT24).build()
-            else GLFrameBuffer.FrameBufferBuilder(width, height)
-                .addFloatAttachment(GL30.GL_R11F_G11F_B10F, GL20.GL_RGB, GL20.GL_FLOAT, false).addDepthRenderBuffer(GL30.GL_DEPTH_COMPONENT24).build()
+            else resolved
         resolved!!.colorBufferTexture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear)
         resolved!!.textureAttachments[1].setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest)
     }
@@ -388,7 +422,7 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
     /** Chooses the units nearest to the center of the view. From far away nobody would notice. */
     private fun updateClearings() {
         clearingCount = 0
-        if (coarse) return
+        if (StrategyCamera.distance(camera.zoom) > COARSE_TERRAIN) return
         val positions = units.positions
         // Those in front hide more than those behind
         val length = max(0.01f, sqrt(camera.direction.x * camera.direction.x + camera.direction.z * camera.direction.z))
@@ -436,6 +470,7 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
             Gdx.gl.glDisable(GL20.GL_BLEND)
             Gdx.gl.glEnable(GL20.GL_POLYGON_OFFSET_FILL)
             Gdx.gl.glPolygonOffset(1.5f, 2f)
+            Gdx.gl.glColorMask(false, false, false, false)
             val shadowCamera = light.camera
             terrain.bind()
             terrain.setUniformMatrix("u_viewProjection", shadowCamera.combined)
@@ -447,13 +482,14 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
             putClearings(prop)
             overlays.bind(prop, 5)
             prop.sampler("u_props", 3) { textures.props.bind(it) }
-            forVisible(shadowCamera.frustum, prop) { drawProps(it, prop, SHADOW_DETAIL, light === cascades.near && !coarse) }
+            forVisible(shadowCamera.frustum, prop) { drawProps(it, prop, SHADOW_DETAIL, light !== cascades.far && !coarse) }
             val unit = shaders.get("unit.vert", "depth_prop.frag")
             unit.bind()
             unit.setUniformMatrix("u_viewProjection", shadowCamera.combined)
             unit.sampler("u_props", 3) { textures.props.bind(it) }
             units.draw(unit)
             Gdx.gl.glDisable(GL20.GL_POLYGON_OFFSET_FILL)
+            Gdx.gl.glColorMask(true, true, true, true)
             light.end()
         }
     }
@@ -533,9 +569,9 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
     }
 
     private fun disposeTargets() {
+        if (scene !== resolved) scene?.dispose()
         resolved?.dispose()
         waterLayer?.dispose()
-        scene?.dispose()
         scene = null
         resolved = null
         waterLayer = null

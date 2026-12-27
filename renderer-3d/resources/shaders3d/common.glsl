@@ -24,6 +24,10 @@ float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 float pcf(sampler2DShadow map, vec3 uv) {
     vec2 texel = 1.0 / vec2(textureSize(map, 0));
     float sum = 0.0;
+#ifdef SIMPLE
+    for (int x = 0; x <= 1; x++) for (int y = 0; y <= 1; y++) sum += texture(map, vec3(uv.xy + (vec2(x, y) - 0.5) * texel, uv.z));
+    return sum / 4.0;
+#endif
     for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++)
         sum += texture(map, vec3(uv.xy + vec2(x, y) * texel * 1.2, uv.z));
     return sum / 9.0;
@@ -40,10 +44,14 @@ float sunlight(vec3 position, vec3 normal) {
     vec3 farUv = (u_shadowMatrix[1] * vec4(position + normal * u_shadowTexel.y * (1.0 + 2.0 * slope), 1.0)).xyz * 0.5 + 0.5;
     nearUv.z -= u_shadowBias;
     farUv.z -= u_shadowBias;
+#ifdef ONE_SHADOW_MAP
+    float lit = mix(1.0, pcf(u_shadowFar, farUv), edgeFade(farUv));
+#else
     float nearWeight = edgeFade(nearUv);
     float lit = 1.0;
     if (nearWeight < 1.0) lit = mix(1.0, pcf(u_shadowFar, farUv), edgeFade(farUv));
     if (nearWeight > 0.0) lit = mix(lit, pcf(u_shadowNear, nearUv), nearWeight);
+#endif
     // Soft shadows of clouds one never gets to see. They follow the sun up from the ground, so mountains have them in the right place.
     vec2 above = position.xz - u_sunDirection.xz / u_sunDirection.y * position.y;
     float cloud = texture(u_noise, vec2(above.x, -above.y) * 0.011 - u_clouds.xy, 1.0).g;

@@ -21,7 +21,7 @@ internal class FrameTimes(times: DoubleArray) {
     private fun nearestRank(percent: Int) = sorted[(percent * count + 99) / 100 - 1]
 }
 
-/** @property parts Median milliseconds on the graphics card, by the part of the picture, in the order they are drawn */
+/** @property parts Average milliseconds on the graphics card, by the part of the picture, in the order they are drawn. Not the median, as shadows aren't drawn in every frame. */
 internal class BenchmarkResult(
     val quality: String, val zoom: String,
     val frame: FrameTimes, val processor: FrameTimes, val graphics: FrameTimes,

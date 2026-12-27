@@ -53,6 +53,9 @@ struct Ground { vec3 tint; vec2 slope; float height; };
 // Two sizes of the same scan: the fine one for close-ups, the coarse one still shows from far away and hides repetition
 Ground ground(float layer, vec2 uv, vec2 dx, vec2 dy) {
     const mat2 turned = mat2(0.80, 0.60, -0.60, 0.80) * 0.31;
+#ifdef SIMPLE
+    return Ground(textureGrad(u_groundDetail, vec3(uv, layer), dx, dy).rgb * 2.0, vec2(0.0), 0.5);
+#endif
     vec3 coarse = textureGrad(u_groundDetail, vec3(turned * uv, layer), turned * dx, turned * dy).rgb * 2.0;
     // From far away the fine one averages out to nothing, so it need not be read
     float near = smoothstep(0.05, 0.30, u_detail);

@@ -11,6 +11,14 @@ class ShaderLibrary(private val sourceDir: File? = null) : Disposable {
 
     private val includePattern = Regex("#include \"(.+)\"")
 
+    /** Defined in all shaders, which leave something out for each that is */
+    var switches = emptySet<String>()
+        set(value) {
+            if (field == value) return
+            field = value
+            dispose()
+        }
+
     /** Compiler output of the last failed reload */
     var error: String? = null
         private set
@@ -21,8 +29,11 @@ class ShaderLibrary(private val sourceDir: File? = null) : Disposable {
         return includePattern.replace(text) { read(it.groupValues[1]) }
     }
 
+    /** The version has to stay in the first line */
+    private fun define(source: String) = source.substringBefore('\n') + "\n" + switches.joinToString("") { "#define $it\n" } + source.substringAfter('\n')
+
     private fun compile(vertex: String, fragment: String): ShaderProgram {
-        val program = ShaderProgram(read(vertex), read(fragment))
+        val program = ShaderProgram(define(read(vertex)), define(read(fragment)))
         if (program.isCompiled) return program
         val log = program.log
         program.dispose()

@@ -31,7 +31,7 @@ class SandboxOptions(args: Array<String>) {
     val drawer = values["drawer"] == "true"
     /** low, medium, high or ultra; the other two options override parts of it */
     private val preset3D = QualitySettings.presets.getValue(values["quality"] ?: "high")
-    val quality = QualitySettings(int("shadows", preset3D.shadowMapSize), int("msaa", preset3D.multisampling))
+    val quality = preset3D.with(int("shadows", preset3D.shadowMapSize), int("msaa", preset3D.multisampling))
     val preset = File(values["preset"] ?: "../../renderer-3d/look-presets/custom.json")
 }
 

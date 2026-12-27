@@ -144,7 +144,7 @@ internal object Benchmark {
         File(out, "$quality-$zoom.csv".lowercase()).writeText((listOf("frame", "processor") + parts).joinToString(",") + "\n" +
             frames.indices.joinToString("\n") { i -> (listOf(frames[i], processor[i]) + parts.map { drawn[i][it] ?: 0.0 }).joinToString(",") { "%.3f".format(Locale.ROOT, it) } })
         return BenchmarkResult(quality, zoom, FrameTimes(frames), FrameTimes(processor), FrameTimes(drawn.map { it.values.sum() }.toDoubleArray()),
-            parts.associateWith { part -> FrameTimes(drawn.map { it[part] ?: 0.0 }.toDoubleArray()).median }, counter.draws / FRAMES, counter.triangles / FRAMES)
+            parts.associateWith { part -> drawn.sumOf { it[part] ?: 0.0 } / FRAMES }, counter.draws / FRAMES, counter.triangles / FRAMES)
     }
 
     private val deltaTime = Lwjgl3Graphics::class.java.getDeclaredField("deltaTime").apply { isAccessible = true }
