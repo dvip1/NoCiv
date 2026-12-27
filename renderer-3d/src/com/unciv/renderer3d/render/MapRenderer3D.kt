@@ -78,6 +78,10 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
     var drawnTriangles = 0L
         private set
 
+    enum class Pass { Shadows, Units, Props, Ground, Copy, Water, Effects, Final }
+    /** Hears which part of the picture is drawn next, and `null` after the last. Only for measuring. */
+    var onPass: ((Pass?) -> Unit)? = null
+
     /** The mesh's indices hold [triangles] for the fine level, followed by [coarseTriangles] */
     private class Part(val mesh: Mesh, val triangles: Int, val instances: Int = 1, val coarseTriangles: Int = 0)
     /** A prop type's instances within a chunk, in one or two levels of detail */
@@ -209,8 +213,10 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
             else if (frame % 4 == 0) listOf(cascades.near) else if (frame % 4 == 2) listOf(cascades.far) else emptyList()
         frame++
         cascades.update(camera, Vector3(toSun).scl(-1f), parts)
+        onPass?.invoke(Pass.Shadows)
         renderShadows(parts)
 
+        onPass?.invoke(Pass.Units)
         val scene = scene!!
         scene.begin()
         Gdx.gl.glClearColor(0.5f, 0.4f, 0.26f, 1f)
@@ -221,13 +227,16 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
         Gdx.gl.glDisable(GL20.GL_BLEND)
         renderOpaque()
         scene.end()
+        onPass?.invoke(Pass.Copy)
         resolve(GL20.GL_COLOR_BUFFER_BIT or GL20.GL_DEPTH_BUFFER_BIT)
         // Water refracts what has been drawn so far, so it needs a target of its own. It compares depths by itself.
+        onPass?.invoke(Pass.Water)
         Gdx.gl.glDisable(GL20.GL_DEPTH_TEST)
         waterLayer!!.begin()
         Gdx.gl.glClearColor(0f, 0f, 0f, 0f)
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
         renderWater()
+        onPass?.invoke(Pass.Effects)
         if (effects.isVisible) {
             val effect = shaders.get("effect")
             bindScene(effect)
@@ -237,6 +246,7 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
         }
         waterLayer!!.end()
 
+        onPass?.invoke(Pass.Final)
         if (target != null) target.begin() else Gdx.gl.glViewport(0, 0, Gdx.graphics.backBufferWidth, Gdx.graphics.backBufferHeight)
         val post = shaders.get("post")
         post.bind()
@@ -247,6 +257,7 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
         post.setUniformf("u_exposure", look.exposure)
         screenTriangle.render(post, GL20.GL_TRIANGLES, 0, 3)
         target?.end()
+        onPass?.invoke(null)
         // Leave the state Scene2D batches expect
         Gdx.gl.glDepthMask(true)
         Gdx.gl.glActiveTexture(GL20.GL_TEXTURE0)
@@ -456,6 +467,7 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
         units.draw(unit)
         drawnTriangles += units.triangles
 
+        onPass?.invoke(Pass.Props)
         // Before the ground, as they hide a lot of its more expensive pixels
         val prop = shaders.get("prop")
         bindScene(prop)
@@ -472,6 +484,7 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
         Gdx.gl.glDisable(GL20.GL_POLYGON_OFFSET_FILL)
         Gdx.gl.glDisable(GL20.GL_SAMPLE_ALPHA_TO_COVERAGE)
 
+        onPass?.invoke(Pass.Ground)
         val terrain = shaders.get("terrain")
         bindScene(terrain)
         terrain.put("u_roughness", look.groundRoughness)

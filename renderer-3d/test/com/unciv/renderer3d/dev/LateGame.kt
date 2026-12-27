@@ -40,7 +40,11 @@ internal object LateGame {
     /** From information back to classical */
     private val eras = listOf(6, 5, 4, 4, 3, 5, 2, 3)
 
-    fun play(options: Map<String, String>) {
+    /** For [lookAt] */
+    val zooms = listOf("near" to 0.75f, "middle" to 0.35f, "far" to 0f)
+
+    /** @return where it is most crowded */
+    fun prepare(options: Map<String, String>): Tile {
         val game = GameStarter.startNewGame(GameSetupInfo(GameParameters().apply {
             players = ArrayList(nations.mapIndexed { i, nation -> Player(nation, if (i == 0) PlayerType.Human else PlayerType.AI) })
             numberOfCityStates = 0
@@ -59,15 +63,22 @@ internal object LateGame {
         val cities = world.gameInfo.civilizations.sumOf { it.cities.size }
         val count = world.gameInfo.civilizations.sumOf { it.units.getCivUnits().count() }
         check("$cities cities and $count units on ${world.gameInfo.tileMap.values.size} tiles", cities >= 38 && count >= 190)
-        val range = map.projection3D?.getScaleRange(world.stage.height)
-        // Where it is most crowded
-        val center = onGL { world.gameInfo.tileMap.values.maxByOrNull { tile -> tile.getTilesInDistance(5).sumOf { (if (it.isCityCenter()) 4 else 0) + it.getUnits().count().toInt() } }!! }
-        for ((name, zoom) in listOf("near" to 0.75f, "middle" to 0.35f, "far" to 0f)) {
-            onGL {
-                if (range != null) map.zoom(range.start * Math.pow((range.endInclusive / range.start).toDouble(), zoom.toDouble()).toFloat())
-                map.setCenterPosition(center.position, immediately = true, selectUnit = false)
-                world.bottomUnitTable.selectUnit()
-            }
+        return onGL { world.gameInfo.tileMap.values.maxByOrNull { tile -> tile.getTilesInDistance(5).sumOf { (if (it.isCityCenter()) 4 else 0) + it.getUnits().count().toInt() } }!! }
+    }
+
+    /** @param zoom 0 for as far away as possible, 1 for as close */
+    fun lookAt(center: Tile, zoom: Float) = onGL {
+        map.projection3D?.getScaleRange(world.stage.height)?.let { range ->
+            map.zoom(range.start * Math.pow((range.endInclusive / range.start).toDouble(), zoom.toDouble()).toFloat())
+        }
+        map.setCenterPosition(center.position, immediately = true, selectUnit = false)
+        world.bottomUnitTable.selectUnit()
+    }
+
+    fun play(options: Map<String, String>) {
+        val center = prepare(options)
+        for ((name, zoom) in zooms) {
+            lookAt(center, zoom)
             settle(name)
             capture("late-$name")
             measure(name)
@@ -79,7 +90,7 @@ internal object LateGame {
     }
 
     private fun chunkCount() = onGL { WorldMapRenderer3D.getIfEnabled()?.read("renderer")?.read("chunks")?.let { (it as Collection<*>).size } }
-    private fun Any.read(field: String) = javaClass.getDeclaredField(field).apply { isAccessible = true }.get(this)!!
+    fun Any.read(field: String) = javaClass.getDeclaredField(field).apply { isAccessible = true }.get(this)!!
 
     private fun populate() {
         val gameInfo = world.gameInfo
@@ -127,7 +138,7 @@ internal object LateGame {
     //region Measuring
 
     /** Passes on everything but the drawing itself. So what is left is the time a frame takes to prepare. */
-    private fun withoutDrawing(counter: CountingGL30, action: () -> Unit) {
+    fun withoutDrawing(counter: CountingGL30, action: () -> Unit) {
         val real = Gdx.gl30!!
         fun use(gl: GL30) { Gdx.gl = gl; Gdx.gl20 = gl; Gdx.gl30 = gl }
         try { use(counter); action() } finally { use(real) }

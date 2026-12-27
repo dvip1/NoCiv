@@ -61,6 +61,7 @@ import kotlin.system.exitProcess
  * `--sound` with sounds at their usual volumes, `--hud[=language]` for just the user interface in several window sizes,
  * `--reasons` for what the user interface tells about buttons that are disabled,
  * `--late` for a huge map late in the game, with counts of draw calls and the time spent outside of drawing,
+ * `--benchmark[=Low,High]` for how fast that is with each quality, written to `benchmark.md` - see [Benchmark],
  * `--city` for everything the city screen can do,
  * `--screens` for pictures of the other screens,
  * `--turn` for everything that wants attention during an ordinary turn,
@@ -69,7 +70,8 @@ import kotlin.system.exitProcess
  * `--soak[=50]` for whether memory grows over that many turns
  */
 object GameHarness {
-    private lateinit var out: File
+    internal lateinit var out: File
+        private set
     private var shot = 0
     private var failures = 0
     /** Milliseconds, including the wait for the next frame */
@@ -123,20 +125,20 @@ object GameHarness {
 
     //region Helpers
 
-    internal fun <T> onGL(action: () -> T): T {
+    internal fun <T> onGL(timeoutSeconds: Long = 60, action: () -> T): T {
         val result = CompletableFuture<T>()
         val start = System.nanoTime()
         Gdx.app.postRunnable {
             try { result.complete(action()) } catch (ex: Throwable) { result.completeExceptionally(ex) }
         }
-        return result.get(60, TimeUnit.SECONDS).also { slowestCall = maxOf(slowestCall, (System.nanoTime() - start) / 1_000_000) }
+        return result.get(timeoutSeconds, TimeUnit.SECONDS).also { slowestCall = maxOf(slowestCall, (System.nanoTime() - start) / 1_000_000) }
     }
 
-    internal fun waitFor(what: String, timeoutSeconds: Int = 60, condition: () -> Boolean) {
+    internal fun waitFor(what: String, timeoutSeconds: Int = 60, pause: Long = 30, condition: () -> Boolean) {
         val end = System.nanoTime() + timeoutSeconds * 1_000_000_000L
         while (System.nanoTime() < end) {
             if (UncivGame.isCurrentInitialized() && Gdx.app != null && onGL { Gdx.graphics.requestRendering(); condition() }) return
-            Thread.sleep(30)
+            Thread.sleep(pause)
         }
         throw IllegalStateException("Timed out waiting for $what")
     }
@@ -149,7 +151,7 @@ object GameHarness {
         println("HARNESS ${if (isOk) "ok  " else "FAIL"} $what")
     }
 
-    private fun isBusy(): Boolean {
+    internal fun isBusy(): Boolean {
         val renderer = WorldMapRenderer3D.getIfEnabled() ?: return false
         val scheduler = renderer.javaClass.getDeclaredField("scheduler").apply { isAccessible = true }.get(renderer)
         return scheduler.javaClass.getMethod("isBusy").invoke(scheduler) as Boolean
@@ -242,6 +244,7 @@ object GameHarness {
         println("HARNESS GL ${onGL { Gdx.gl.glGetString(GL20.GL_VERSION) }}, gl30 ${Gdx.gl30 != null}")
         println("HARNESS GL error before the first map: ${onGL { Gdx.gl.glGetError() }}")
         val hotseat = "hotseat" in options
+        if ("benchmark" in options) return Benchmark.play(options)
         if ("late" in options) return LateGame.play(options)
         if ("whole-game" in options) return WholeGame.play(options)
         val game = GameStarter.startNewGame(GameSetupInfo(GameParameters().apply {
