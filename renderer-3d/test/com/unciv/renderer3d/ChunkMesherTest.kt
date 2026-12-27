@@ -6,7 +6,7 @@ import com.unciv.renderer3d.map.HexGeometry
 import com.unciv.renderer3d.map.Relief
 import com.unciv.renderer3d.map.RenderMap
 import com.unciv.renderer3d.map.RenderTile
-import com.unciv.renderer3d.sandbox.FixtureMap
+import com.unciv.renderer3d.map.FixtureMap
 import com.unciv.renderer3d.terrain.ChunkData
 import com.unciv.renderer3d.terrain.ChunkMesher
 import com.unciv.renderer3d.terrain.TerrainField

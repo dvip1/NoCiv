@@ -1,14 +1,6 @@
-package com.unciv.renderer3d.sandbox
+package com.unciv.renderer3d.map
 
 import com.unciv.logic.map.HexCoord
-import com.unciv.renderer3d.map.Biome
-import com.unciv.renderer3d.map.CityLook
-import com.unciv.renderer3d.map.HexGeometry
-import com.unciv.renderer3d.map.Relief
-import com.unciv.renderer3d.map.RenderMap
-import com.unciv.renderer3d.map.RenderTile
-import com.unciv.renderer3d.map.Vegetation
-import com.unciv.renderer3d.map.normalizeWrapped
 import kotlin.math.roundToInt
 
 /**

@@ -5,7 +5,7 @@ import com.badlogic.gdx.math.collision.Ray
 import com.badlogic.gdx.utils.GdxNativesLoader
 import com.unciv.renderer3d.map.HexGeometry
 import com.unciv.renderer3d.render.StrategyCamera
-import com.unciv.renderer3d.sandbox.FixtureMap
+import com.unciv.renderer3d.map.FixtureMap
 import com.unciv.renderer3d.terrain.TerrainField
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

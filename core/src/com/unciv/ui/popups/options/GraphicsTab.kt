@@ -84,8 +84,8 @@ internal class GraphicsTab(
             else if (it) ToastPopup("You need to restart the game for this change to take effect.", optionsPopup.stageToShowOn)
         }
         addSelectBox("Quality of the 3D map", settings::worldMap3DQuality, GameSettings.MapQuality3D.entries,
-            "Sets the detail of shadows, water, edges and everything that grows. Choose a lower one if the map does not move smoothly.",
-            defaultSettings.worldMap3DQuality, blocked = ::getProblem)
+            "Sets the detail of shadows, water, edges and everything that grows. Choose a lower one if the map does not move smoothly. For new players, the game finds the best one for this computer by itself.",
+            defaultSettings.worldMap3DQuality, blocked = ::getProblem) { _, _ -> settings.mustChooseMapQuality3D = false }
         addCheckbox("Animate the 3D map", settings::animateWorldMap3D,
             "Moving water, smoke, birds and units that do not stand still.", defaultSettings.animateWorldMap3D, blocked = ::getProblem)
         addCheckbox("Fast combat animations on the 3D map", settings::fastCombat3D,

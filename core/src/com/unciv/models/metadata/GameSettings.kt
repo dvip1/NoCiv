@@ -115,6 +115,8 @@ class GameSettings {
     /** Desktop only. Read by the launcher too, as it determines the kind of OpenGL context to request. */
     var worldMap3D = false
     var worldMap3DQuality = MapQuality3D.High
+    /** For new players: the first 3D map finds out what this computer can do and sets [worldMap3DQuality], once */
+    var mustChooseMapQuality3D = false
     /** Idle movement, birds, smoke and water. Independent of [continuousRendering]. */
     var animateWorldMap3D = true
     /** Shortens attacks on the 3D map */

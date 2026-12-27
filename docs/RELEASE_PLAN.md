@@ -12,7 +12,7 @@ Last worked on: 27 December 2026.
 
 - **Done:** steps 1 and 2, and the first half of [step 3](#step-3-one-great-turn).
 - **Next, for the owner:** play one full game and write down what annoys.
-- **Next, for whoever codes:** a Medium that really is in the middle, then [choose the setting by itself](#3-choose-the-setting-by-itself). Low is [three times as fast](PERFORMANCE.md#what-helped-and-what-didnt), and High meets its target on the laptop. Then the five worst annoyances.
+- **Next, for whoever codes:** the five worst annoyances, once they are known. Until then [step 5](#step-5-a-way-in-for-artists). Low is [three times as fast](PERFORMANCE.md#what-helped-and-what-didnt), High meets its target on the laptop, and the game chooses its quality by itself.
 - **On each other computer:** run the benchmark once and add its results.
 - **Still open:** a weak computer to test on, and the name NoCiv in the trademark registers.
 - **On another computer:** clone `https://github.com/dvip1/NoCiv.git`, then `./gradlew :desktop:run`. It needs JDK 21 or newer (25 is in use here), and the Android SDK only for Android. Saves and settings don't come along: from the sources they are in `android/assets`. The branch `experimental` is only on the owner's laptop.
@@ -135,11 +135,12 @@ What each change brought is in [Performance](PERFORMANCE.md#what-helped-and-what
 
 If that isn't enough there: simpler models far away, also for units, which have only one level now. Near chunks first, so hidden pixels are skipped. Water without refraction. Smaller texture formats, for memory.
 
-**Medium** takes three times as long as Low and is nearly as slow as High. It needs a place in the middle before the game can choose by itself, such as a 3D picture of 0.75.
+- [x] A Medium that is in the middle: 3D picture of 0.75, some smaller things only closer up
 
 ### 3. Choose the setting by itself
 
-- [ ] At the first start, measure for a moment and choose the quality. The player can change it, and it never changes on its own later.
+- [x] At the first start, measure for a moment and choose the quality. The player can change it, and it never changes on its own later. [How it works](PERFORMANCE.md#how-the-game-chooses-a-quality)
+- [ ] Compare the choice with the benchmark on the other computers
 
 ### Keep it maintainable
 

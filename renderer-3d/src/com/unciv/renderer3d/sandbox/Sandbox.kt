@@ -24,6 +24,7 @@ import com.badlogic.gdx.graphics.Color
 import com.unciv.logic.map.HexCoord
 import com.unciv.renderer3d.map.CityLook
 import com.unciv.renderer3d.map.CityStyle
+import com.unciv.renderer3d.map.FixtureMap
 import com.unciv.renderer3d.map.HexGeometry
 import com.unciv.renderer3d.map.RenderMap
 import com.unciv.renderer3d.map.OverlayGrid

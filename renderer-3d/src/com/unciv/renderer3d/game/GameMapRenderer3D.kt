@@ -60,6 +60,15 @@ class GameMapRenderer3D : WorldMapRenderer3D {
     private val timer = ScheduledThreadPoolExecutor(1) { task -> Thread(task, "Map3D frames").apply { isDaemon = true } }.apply { removeOnCancelPolicy = true }
     private val pacer = FramePacer({ nanos, action -> timer.schedule(action, nanos, TimeUnit.NANOSECONDS) }) { Gdx.graphics.requestRendering() }
 
+    init {
+        val settings = UncivGame.Current.settings
+        if (settings.mustChooseMapQuality3D) {
+            settings.worldMap3DQuality = QualityChooser.choose(renderer)
+            settings.mustChooseMapQuality3D = false
+            settings.save()
+        }
+    }
+
     /** Which game is seen through whose eyes */
     private var identity: String? = null
     private var snapshot = MapSnapshot.EMPTY

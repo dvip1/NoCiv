@@ -21,7 +21,9 @@ import com.unciv.renderer3d.dev.GameHarness.settle
 import com.unciv.renderer3d.dev.GameHarness.waitFor
 import com.unciv.renderer3d.dev.GameHarness.world
 import com.unciv.renderer3d.dev.LateGame.read
+import com.unciv.renderer3d.game.QualityChooser
 import com.unciv.renderer3d.render.MapRenderer3D
+import com.unciv.renderer3d.render.ShaderLibrary
 import com.unciv.ui.screens.worldscreen.worldmap.WorldMapRenderer3D
 import org.lwjgl.opengl.GL32
 import org.lwjgl.opengl.GL33
@@ -66,6 +68,7 @@ internal object Benchmark {
         val center = LateGame.prepare(options)
         val actual = onGL { "${Gdx.graphics.backBufferWidth}x${Gdx.graphics.backBufferHeight}" }
         check("the picture's size is $actual", actual == size)
+        val quickly = onGL(timeoutSeconds = 60) { measureQuickly() }
         System.gc()
         val heap = Runtime.getRuntime().run { totalMemory() - freeMemory() } shr 20
 
@@ -87,6 +90,7 @@ internal object Benchmark {
         val facts = ComputerInfo.describe() + linkedMapOf(
             "Graphics card" to onGL { Gdx.gl.glGetString(GL20.GL_RENDERER) + ", " + Gdx.gl.glGetString(GL20.GL_VERSION) },
             "Size" to actual,
+            "Chosen by itself" to quickly,
             "Start until the main menu" to "%.1f s".format(Locale.ROOT, started / 1000.0),
             "Loading the game" to "%.1f s, and %.1f s more until the map is complete".format(Locale.ROOT, read, shown),
             "Next turn until one can play" to "median %.0f ms, worst %.0f ms of $TURNS".format(Locale.ROOT, turns.median, turns.worst),
@@ -96,6 +100,20 @@ internal object Benchmark {
         File(out, "benchmark.md").writeText(report)
         println(report)
         check("GL error", onGL { Gdx.gl.glGetError() } == GL20.GL_NO_ERROR)
+    }
+
+    /** What the game measures at its first start, to compare with the tables */
+    private fun measureQuickly(): String {
+        val shaders = ShaderLibrary()
+        val renderer = MapRenderer3D(shaders)
+        val start = System.nanoTime()
+        val times = QualityChooser.measuring(renderer) { measure -> MapQuality3D.entries.associateWith(measure) }
+        val seconds = (System.nanoTime() - start) / 1e9
+        renderer.dispose()
+        shaders.dispose()
+        val screen = Gdx.graphics.displayMode
+        return "${QualityChooser.choose { times.getValue(it) }}, at ${screen.width}x${screen.height} " +
+            times.entries.joinToString(prefix = "(", postfix = ")") { "%s %.2f ms".format(Locale.ROOT, it.key.name, it.value) } + ", measured in %.1f s".format(Locale.ROOT, seconds)
     }
 
     private fun measure(quality: String, zoom: String): BenchmarkResult {

@@ -138,6 +138,7 @@ internal object NewPlayerCheck {
         checkTexts("first turn")
         closePopups()
         check("the first map is in 3D", onGL { WorldMapRenderer3D.getIfEnabled() != null })
+        check("a quality was chosen: ${UncivGame.Current.settings.worldMap3DQuality}", !UncivGame.Current.settings.mustChooseMapQuality3D)
         repeat(TURNS) { nextTurn() }
         Thread.sleep(3000) // For the last autosave
         capture("after-$TURNS-turns")
