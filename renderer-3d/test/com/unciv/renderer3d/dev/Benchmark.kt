@@ -130,6 +130,7 @@ internal object Benchmark {
                 clock.endFrame()
                 processor[i] = (System.nanoTime() - start) / 1e6
                 fences[i] = GL32.glFenceSync(GL32.GL_SYNC_GPU_COMMANDS_COMPLETE, 0)
+                Gdx.gl.glFlush() // As showing it would. Else the driver may keep it back until there is more to do.
                 // As in play, the processor may prepare a frame while the graphics card draws the one before
                 if (i > 0) GL32.glClientWaitSync(fences[i - 1], GL32.GL_SYNC_FLUSH_COMMANDS_BIT, 10_000_000_000L)
             }

@@ -26,6 +26,7 @@ import com.unciv.renderer3d.dev.GameHarness.settle
 import com.unciv.renderer3d.dev.GameHarness.world
 import com.unciv.renderer3d.game.MapSnapshot
 import com.unciv.renderer3d.render.MapRenderer3D
+import com.unciv.renderer3d.render.ModelLibrary
 import com.unciv.renderer3d.render.StrategyCamera
 import com.unciv.renderer3d.terrain.ChunkMesher
 import com.unciv.renderer3d.terrain.PropType
@@ -218,9 +219,13 @@ internal object LateGame {
             val center = chunk!!.read("center") as Vector3
             val half = chunk.read("halfSize") as Vector3
             if (!renderer.camera.frustum.boundsInFrustum(center, Vector3(half).scl(2f))) continue
-            fun add(kind: String, part: Any) = counts.merge(kind, (part.read("triangles") as Int).toLong() * (part.read("instances") as Int), Long::plus)
+            fun add(kind: String, part: Any) = counts.merge(kind, (part.read("triangles") as Int).toLong(), Long::plus)
             add("terrain", chunk.read("terrain"))
-            for (prop in chunk.read("props") as List<*>) add((prop!!.read("type") as PropType).name, prop.read(if (isSimple) "simple" else "full"))
+            @Suppress("UNCHECKED_CAST")
+            for ((type, instances) in chunk.read("props") as Map<PropType, FloatArray>) {
+                val geometry = (if (isSimple) ModelLibrary.get(type.file, type.model, 1) else null) ?: ModelLibrary.get(type.file, type.model, 0)!!
+                counts.merge(type.name, geometry.indices.size / 3L * (instances.size / ChunkMesher.INSTANCE_FLOATS), Long::plus)
+            }
             for (decal in chunk.read("decals") as List<*>) add("decals", decal!!)
         }
         counts["units"] = renderer.units.triangles

@@ -1,5 +1,9 @@
 package com.unciv.renderer3d.render
 
+import com.badlogic.gdx.graphics.GL20
+import com.badlogic.gdx.graphics.Mesh
+import com.badlogic.gdx.graphics.VertexAttribute
+import com.badlogic.gdx.graphics.VertexAttributes.Usage
 import com.badlogic.gdx.utils.JsonReader
 import com.badlogic.gdx.utils.JsonValue
 import com.unciv.renderer3d.terrain.ChunkMesher
@@ -9,6 +13,12 @@ import kotlin.math.sqrt
 
 /** Vertices are position 3, normal 3, uv 2, packed square root of linear rgb + wind sway */
 class PropGeometry(val vertices: FloatArray, val indices: ShortArray) {
+    fun toMesh(): Mesh = Mesh(true, vertices.size / FLOATS, indices.size, VertexAttribute(Usage.Generic, 3, "a_position"), VertexAttribute(Usage.Generic, 3, "a_normal"),
+        VertexAttribute(Usage.Generic, 2, "a_uv"), VertexAttribute(Usage.Generic, 4, GL20.GL_UNSIGNED_BYTE, true, "a_color")).also {
+        it.setVertices(vertices)
+        it.setIndices(indices)
+    }
+
     companion object {
         const val FLOATS = 9
     }

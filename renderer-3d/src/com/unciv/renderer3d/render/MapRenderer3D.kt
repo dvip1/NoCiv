@@ -75,6 +75,7 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
             field = value
             disposeTargets()
             cascades.dispose()
+            disposeShadowProps()
             staleShadows.clear()
             cascades = StableCascades(value.shadowMapSize, value.shadowMaps)
             frame = 0
@@ -99,10 +100,8 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
     var onPass: ((Pass?) -> Unit)? = null
 
     /** The mesh's indices hold [triangles] for the fine level, followed by [coarseTriangles] */
-    private class Part(val mesh: Mesh, val triangles: Int, val instances: Int = 1, val coarseTriangles: Int = 0)
-    /** A prop type's instances within a chunk, in one or two levels of detail */
-    private class PropPart(val type: PropType, val full: Part, val simple: Part)
-    private class Chunk(val terrain: Part, val water: Part?, val props: List<PropPart>, val decals: List<Part>, val center: Vector3, val halfSize: Vector3)
+    private class Part(val mesh: Mesh, val triangles: Int, val coarseTriangles: Int = 0)
+    private class Chunk(val terrain: Part, val water: Part?, val props: Map<PropType, FloatArray>, val decals: List<Part>, val center: Vector3, val halfSize: Vector3)
 
     private val chunks = ArrayList<Chunk>()
     private var wrapWidth = 0f
@@ -188,22 +187,15 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
             floats(3, "a_position"), floats(3, "a_normal"), bytes("a_biomes"), bytes("a_features"), bytes("a_state"), floats(1, "a_river"))
         val water = if (data.waterIndices.isEmpty()) null
             else mesh(data.waterVertices, data.waterIndices + data.coarseWaterIndices, floats(2, "a_position"), floats(1, "a_depth"), floats(1, "a_river"), bytes("a_state"), bytes("a_flow"))
-        fun instanced(geometry: PropGeometry, instances: FloatArray): Part {
-            val mesh = mesh(geometry.vertices, geometry.indices, floats(3, "a_position"), floats(3, "a_normal"), floats(2, "a_uv"), bytes("a_color"))
-            val count = instances.size / ChunkMesher.INSTANCE_FLOATS
-            mesh.enableInstancedRendering(true, count, floats(4, "i_position"), floats(4, "i_look"))
-            mesh.setInstanceData(instances)
-            return Part(mesh, geometry.indices.size / 3, count)
-        }
-        val decals = data.decals.map { (isFogged, geometry) -> instanced(geometry, floatArrayOf(0f, 0f, 0f, 1f, 1f, 0f, 0.5f, if (isFogged) 1f else 0f)) }
-        val props = data.props.filterValues { it.isNotEmpty() }.map { (type, instances) ->
-            fun part(lod: Int) = ModelLibrary.get(type.file, type.model, lod)?.let { instanced(it, instances) }
-            val full = part(0)!!
-            PropPart(type, full, part(1) ?: full)
+        val decals = data.decals.map { (isFogged, geometry) ->
+            val mesh = geometry.toMesh()
+            mesh.enableInstancedRendering(true, 1, floats(4, "i_position"), floats(4, "i_look"))
+            mesh.setInstanceData(floatArrayOf(0f, 0f, 0f, 1f, 1f, 0f, 0.5f, if (isFogged) 1f else 0f))
+            Part(mesh, geometry.indices.size / 3)
         }
         return Chunk(
             Part(terrain, data.terrainIndices.size / 3, coarseTriangles = data.coarseTerrainIndices.size / 3),
-            water?.let { Part(it, data.waterIndices.size / 3, coarseTriangles = data.coarseWaterIndices.size / 3) }, props, decals,
+            water?.let { Part(it, data.waterIndices.size / 3, coarseTriangles = data.coarseWaterIndices.size / 3) }, data.props.filterValues { it.isNotEmpty() }, decals,
             Vector3(low).add(high).scl(0.5f), Vector3(high).sub(low).scl(0.5f)
         )
     }
@@ -402,22 +394,38 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
         pixmap.dispose()
     }
 
-    /** Calls [draw] for each copy of each chunk in sight, having set its offset */
-    private inline fun forVisible(frustum: Frustum, shader: ShaderProgram, draw: (Chunk) -> Unit) {
+    /** Calls [action] for each copy of each chunk in sight, and how far it is shifted */
+    private inline fun forVisible(frustum: Frustum, action: (Chunk, Float) -> Unit) {
         val copies = if (wrapWidth > 0) 2 else 0
         for (copy in -copies..copies) {
             val offset = copy * wrapWidth
-            shader.setUniformf("u_offset", offset, 0f, 0f)
             for (chunk in chunks) {
                 val c = chunk.center
                 val h = chunk.halfSize
-                if (frustum.boundsInFrustum(c.x + offset, c.y, c.z, h.x, h.y, h.z)) draw(chunk)
+                if (frustum.boundsInFrustum(c.x + offset, c.y, c.z, h.x, h.y, h.z)) action(chunk, offset)
             }
+        }
+    }
+
+    private inline fun drawVisible(frustum: Frustum, shader: ShaderProgram, draw: (Chunk) -> Unit) {
+        var last = Float.NaN
+        forVisible(frustum) { chunk, offset ->
+            if (offset != last) shader.setUniformf("u_offset", offset, 0f, 0f)
+            last = offset
+            draw(chunk)
         }
     }
 
     private val clearings = FloatArray(MAX_CLEARINGS * 2)
     private var clearingCount = 0
+
+    private val props = PropLayer()
+    private val shadowProps = HashMap<DepthShadowLight, PropLayer>()
+
+    private fun disposeShadowProps() {
+        shadowProps.values.forEach { it.dispose() }
+        shadowProps.clear()
+    }
 
     /** Chooses the units nearest to the center of the view. From far away nobody would notice. */
     private fun updateClearings() {
@@ -444,19 +452,21 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
     }
 
     /** The level of detail depends on zoom, not on each chunk's distance: it then never differs within one picture */
-    private fun drawProps(chunk: Chunk, shader: ShaderProgram, simpleBeyond: Float, small: Boolean = true) {
-        val simple = StrategyCamera.distance(camera.zoom) > simpleBeyond * quality.detail
-        for (prop in chunk.props) if (small || !prop.type.small) {
-            shader.setUniformi("u_clearings", if (prop.type.yields) clearingCount else -1)
-            draw(if (simple) prop.simple else prop.full, shader)
+    private fun drawProps(layer: PropLayer, frustum: Frustum, shader: ShaderProgram, simpleBeyond: Float, small: Boolean) {
+        val props = ArrayList<Map<PropType, FloatArray>>()
+        val offsets = ArrayList<Float>()
+        forVisible(frustum) { chunk, offset ->
+            if (chunk.props.isNotEmpty()) { props += chunk.props; offsets += offset }
         }
+        layer.set(props, offsets, isSimple = StrategyCamera.distance(camera.zoom) > simpleBeyond * quality.detail)
+        drawnTriangles += layer.draw(shader, small, clearingCount)
     }
 
     private fun draw(part: Part, shader: ShaderProgram) {
         val useCoarse = part.coarseTriangles > 0 && coarse
         val triangles = if (useCoarse) part.coarseTriangles else part.triangles
         part.mesh.render(shader, GL20.GL_TRIANGLES, if (useCoarse) part.triangles * 3 else 0, triangles * 3)
-        drawnTriangles += triangles.toLong() * part.instances
+        drawnTriangles += triangles
     }
 
     private fun renderShadows(parts: List<DepthShadowLight>) {
@@ -474,7 +484,7 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
             val shadowCamera = light.camera
             terrain.bind()
             terrain.setUniformMatrix("u_viewProjection", shadowCamera.combined)
-            forVisible(shadowCamera.frustum, terrain) { draw(it.terrain, terrain) }
+            drawVisible(shadowCamera.frustum, terrain) { draw(it.terrain, terrain) }
             prop.bind()
             prop.setUniformMatrix("u_viewProjection", shadowCamera.combined)
             prop.put("u_time", time)
@@ -482,7 +492,7 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
             putClearings(prop)
             overlays.bind(prop, 5)
             prop.sampler("u_props", 3) { textures.props.bind(it) }
-            forVisible(shadowCamera.frustum, prop) { drawProps(it, prop, SHADOW_DETAIL, light !== cascades.far && !coarse) }
+            drawProps(shadowProps.getOrPut(light) { PropLayer() }, shadowCamera.frustum, prop, SHADOW_DETAIL, light !== cascades.far && !coarse)
             val unit = shaders.get("unit.vert", "depth_prop.frag")
             unit.bind()
             unit.setUniformMatrix("u_viewProjection", shadowCamera.combined)
@@ -511,12 +521,12 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
         putClearings(prop)
         // Soft leaf edges without sorting
         if (quality.multisampling > 1) Gdx.gl.glEnable(GL20.GL_SAMPLE_ALPHA_TO_COVERAGE)
-        forVisible(camera.frustum, prop) { drawProps(it, prop, PROP_DETAIL, StrategyCamera.distance(camera.zoom) < SMALL_PROPS * quality.detail) }
+        drawProps(props, camera.frustum, prop, PROP_DETAIL, StrategyCamera.distance(camera.zoom) < SMALL_PROPS * quality.detail)
         // Slightly closer than the ground they lie on, which has a different triangulation
         Gdx.gl.glEnable(GL20.GL_POLYGON_OFFSET_FILL)
         Gdx.gl.glPolygonOffset(-3f, -12f)
         prop.setUniformi("u_clearings", -1)
-        forVisible(camera.frustum, prop) { chunk -> chunk.decals.forEach { draw(it, prop) } }
+        drawVisible(camera.frustum, prop) { chunk -> chunk.decals.forEach { draw(it, prop) } }
         Gdx.gl.glDisable(GL20.GL_POLYGON_OFFSET_FILL)
         Gdx.gl.glDisable(GL20.GL_SAMPLE_ALPHA_TO_COVERAGE)
 
@@ -527,7 +537,7 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
         terrain.put("u_gridOpacity", look.gridOpacity)
         val selected = selected
         terrain.put("u_selected", selected?.first ?: 0f, selected?.second ?: 0f, if (selected == null) 0f else 0.9f)
-        forVisible(camera.frustum, terrain) { draw(it.terrain, terrain) }
+        drawVisible(camera.frustum, terrain) { draw(it.terrain, terrain) }
         overlays.renderArrows(shaders.get("arrow"), camera.combined, wrapWidth, quality.multisampling > 1)
     }
 
@@ -545,7 +555,7 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
         water.sampler("u_scene", 3) { resolved!!.colorBufferTexture.bind(it) }
         water.sampler("u_sceneDepth", 4) { resolved!!.textureAttachments[1].bind(it) }
         if (water.has("u_planes")) water.setUniformf("u_planes", camera.near, camera.far)
-        forVisible(camera.frustum, water) { chunk -> chunk.water?.let { draw(it, water) } }
+        drawVisible(camera.frustum, water) { chunk -> chunk.water?.let { draw(it, water) } }
     }
 
     /** Position of a map plane point within the near shadow map in texels, for verifying shadow stability */
@@ -559,7 +569,6 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
         chunk.terrain.mesh.dispose()
         chunk.water?.mesh?.dispose()
         chunk.decals.forEach { it.mesh.dispose() }
-        chunk.props.forEach { it.full.mesh.dispose(); if (it.simple !== it.full) it.simple.mesh.dispose() }
     }
 
     private fun clearChunks() {
@@ -580,6 +589,8 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
     override fun dispose() {
         clearChunks()
         disposeTargets()
+        props.dispose()
+        disposeShadowProps()
         units.dispose()
         effects.dispose()
         cascades.dispose()

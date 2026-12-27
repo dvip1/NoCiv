@@ -407,10 +407,7 @@ class UnitLayer(private val effects: BattleEffects? = null) : Disposable {
     private fun createBatch(model: String, capacity: Int): Batch {
         val geometry = ModelLibrary.get("units", model, 0)!!
         fun floats(count: Int, name: String) = VertexAttribute(Usage.Generic, count, name)
-        val mesh = Mesh(true, geometry.vertices.size / 9, geometry.indices.size, floats(3, "a_position"), floats(3, "a_normal"), floats(2, "a_uv"),
-            VertexAttribute(Usage.Generic, 4, GL20.GL_UNSIGNED_BYTE, true, "a_color"))
-        mesh.setVertices(geometry.vertices)
-        mesh.setIndices(geometry.indices)
+        val mesh = geometry.toMesh()
         mesh.enableInstancedRendering(false, capacity, floats(4, "i_position"), floats(4, "i_look"), floats(4, "i_first"), floats(4, "i_second"), floats(4, "i_action"))
         return Batch(mesh, geometry.indices.size / 3, capacity, UnitMotion.of(model))
     }
