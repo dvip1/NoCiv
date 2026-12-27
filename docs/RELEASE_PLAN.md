@@ -8,11 +8,12 @@ Written on 25 December 2026. Reviewed by Claude and by GPT 6.3 Astra. The claims
 
 ## Continue here
 
-Last worked on: 26 December 2026.
+Last worked on: 27 December 2026.
 
 - **Done:** steps 1 and 2, and the first half of [step 3](#step-3-one-great-turn).
 - **Next, for the owner:** play one full game and write down what annoys.
-- **Next, for whoever codes:** [measure properly](#1-measure-properly-first), which doesn't have to wait for that game. Then the five worst annoyances.
+- **Next, for whoever codes:** [make Low really low](#2-make-low-really-low), beginning with a smaller 3D picture and the shadows. The benchmark is there, see [Performance](PERFORMANCE.md). Then the five worst annoyances.
+- **On each other computer:** run the benchmark once and add its results.
 - **Still open:** a weak computer to test on, and the name NoCiv in the trademark registers.
 - **On another computer:** clone `https://github.com/dvip1/NoCiv.git`, then `./gradlew :desktop:run`. It needs JDK 21 or newer (25 is in use here), and the Android SDK only for Android. Saves and settings don't come along: from the sources they are in `android/assets`. The branch `experimental` is only on the owner's laptop.
 - **How we work:** large things in the main thread, small ones by helpers. Test windows run invisibly with `renderer-3d/dev/headless.sh` (Linux with GNOME's `mutter`), not on the owner's desktop. The checks are listed in [Design](DESIGN.md#checking-a-change). Speed counts a lot: 60 frames per second on weak computers, with code that stays simple.
@@ -103,33 +104,33 @@ The big investment. Everybody whose computer can't run it is a player and a poss
 
 The oldest that can work at all has OpenGL 3.3 (Intel: about 2012). Below that, and whenever 3D fails, the game goes on in 2D as now.
 
-**Where we are:** Radeon 860M, High, 1440p, on battery, one run:
+**Where we are:** Radeon 860M on mains power, 95% of frames below, from [Performance](PERFORMANCE.md):
 
-| Zoom | Median | Draw calls | Triangles |
+| Zoom | Low, 1080p | High, 1440p | Ultra, 1440p |
 |---|---|---|---|
-| near | 15.2 ms | 388 | 1.60M |
-| middle | 16.6 ms | 612 | 1.78M |
-| far | 16.2 ms | 1,055 | 2.29M |
+| near | 9.5 ms | 18.5 ms | 23.3 ms |
+| middle | 9.2 ms | 19.3 ms | 26.2 ms |
+| far | 9.2 ms | 19.6 ms | 26.0 ms |
 
-Our own code needs about 1 ms of that. The rest is the graphics card and its driver, which the test can't tell apart yet. By its specifications a UHD 620 has roughly a seventh of the computing power, so **Low at 1080p has to come down to about 2 ms here**. That is a rough guide until there is a real weak computer.
+The graphics card decides, the processor needs 2 to 6 ms. By its specifications a UHD 620 has roughly a seventh of the computing power, so **Low at 1080p has to come down to about 2 ms here**. Its median is 7.6 ms now. That is a rough guide until there is a real weak computer.
 
 ### 1. Measure properly first
 
-- [ ] Benchmark with a chosen quality and size, at least 500 frames for each zoom, a moving camera, and median, 95% and worst frame
-- [ ] Time on the graphics card for each part (shadows, props, ground, water, smoke, final picture), separate from the driver
-- [ ] Time from "next turn" until you can play again, time to load, and memory. Old computers have slow processors, too.
-- [ ] Results go into `docs/PERFORMANCE.md`, with computer, date and commit
-- [ ] Write down the numbers of all computers we have before changing anything
+- [x] Benchmark with a chosen quality and size, 600 frames for each zoom, a moving camera, and median, 95% and worst frame
+- [x] Time on the graphics card for each part (shadows, props, ground, water, smoke, final picture), separate from the processor and the driver
+- [x] Time from "next turn" until you can play again, time to load, and memory. Old computers have slow processors, too.
+- [x] Results go into [Performance](PERFORMANCE.md), with computer, date and commit
+- [ ] Write down the numbers of all computers we have before changing anything: the laptop is done, the RTX 5060 Ti and the Windows computer are missing
 
 ### 2. Make Low really low
 
-Now Low has smaller shadow maps, no antialiasing and simpler models closer up, but it draws the same passes with the same shaders in full size. Medium differs from High only in antialiasing. Candidates, to be ordered by what the measurements say:
+Now Low has smaller shadow maps, no antialiasing and simpler models closer up, but it draws the same passes with the same shaders in full size. Medium differs from High only in antialiasing. Candidates, the most promising first. The first alone is [not enough](PERFORMANCE.md#what-the-numbers-say):
 
 | Idea | Helps |
 |---|---|
 | Draw the 3D picture smaller than the window and enlarge it. Interface and texts stay sharp. | Graphics card, probably the most |
 | Low without the second shadow map, or with simple round shadows only | Both |
-| Cheaper ground and water on Low: fewer texture reads, no refraction, no cloud shadows. The ground reads 7 textures, water 13 in its code. | Graphics card |
+| Cheaper ground and water on Low: fewer texture reads, no refraction, no cloud shadows. The ground reads textures 16 to 61 times for a pixel, water 32 to 45 times. | Graphics card |
 | Without antialiasing, don't copy the finished picture once more | Graphics card |
 | Fewer draw calls when zoomed out: join props of neighboring chunks | Driver, old processors |
 | Simpler models far away, also for units, which have only one level now | Triangles |

@@ -52,6 +52,7 @@ Scripted games take pictures and click through the screens, with settings and sa
 | `--reasons` | Reasons of disabled buttons |
 | `--turn` | What comes up during an ordinary turn: messages, decisions, panels beside the map, a deal |
 | `--whole-game` | A game to the last era, played by the computer (some minutes) |
+| `--benchmark` | How fast it is, see [Performance](PERFORMANCE.md) (5 minutes) |
 | `--2d`, `--hotseat` | The flat map, two players |
 | `--ui=Small`, `--window=700x1000` | Together with the others: size of the interface and the window |
 

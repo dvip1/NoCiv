@@ -55,7 +55,8 @@ Sandbox options: `--columns=66 --rows=42 --wrap` (larger, wrapping map), `--qual
   or shadows are drawn anew each frame; let `u_idle` do it in the shader.
 - Light by region: `ClimateGrid` is a small blurred texture of how warm, humid and cold explored land is, used by `finish` in `common.glsl`.
 - Flags and city labels: `MapLabels` (core) keeps them apart. Icons of resources that `Scenery.hasModel` knows shrink when zoomed in.
-- Cost: `--late` plays a crowded late game and prints draw calls, triangles by kind and CPU time without drawing. Compare before and after larger changes.
+- Cost: `--late` plays a crowded late game and prints draw calls, triangles by kind and CPU time without drawing. `--benchmark` measures
+  frames by quality, zoom and part of the picture, see [Performance](../docs/PERFORMANCE.md). Compare before and after larger changes.
 - Atmosphere: cloud shadows are part of `sunlight()` in `common.glsl`. `Atmosphere` adds birds and smoke, only over what the player sees and only
   with "Animate the 3D map".
 - Sounds: `make_sounds.py` cuts them from CC0 recordings, which are listed in `docs/Credits.md`. `Soundscape` decides what is to be heard from

@@ -46,7 +46,7 @@ Details: [renderer-3d/README.md](renderer-3d/README.md)
 - No bloom, no glossy materials, calm colors.
 - Models and textures are generated: change the scripts in `renderer-3d/assets-src`, not the files.
 - Only use assets with an open license, and list them in [docs/Credits.md](docs/Credits.md).
-- Target: 60 frames per second, also on weak computers ([release plan, step 4](docs/RELEASE_PLAN.md#step-4-fast-on-weak-computers)). Compare the cost before and after larger changes.
+- Target: 60 frames per second, also on weak computers ([release plan, step 4](docs/RELEASE_PLAN.md#step-4-fast-on-weak-computers)). Run the benchmark before and after larger changes ([docs/PERFORMANCE.md](docs/PERFORMANCE.md)).
 
 ## Sound and music
 
