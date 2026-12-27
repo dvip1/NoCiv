@@ -1,173 +1,43 @@
 # NoCiv
 
-A fork of [Unciv](https://github.com/yairm210/Unciv), the open source turn-based strategy game, which shows the **world map in 3D** on the desktop. It is the same game with the same rules, saves and mods; only the map looks different, and it can be switched back to 2D at any time.
+A free, open source, turn-based strategy game about building an empire, from the first settlers to the space age, on a **3D world map**. It is a fork of [Unciv](https://github.com/yairm210/Unciv) with the same rules, saves and mods, and a new map and interface for the desktop.
 
 ![Cities, improvements and resources around a capital](/docs/images/readme-map.jpg)
 
-- Terrain with hills, mountains, rivers, forests and water, and fog of war that hides exactly what it hides in 2D
-- Cities that grow with their population, change with their era and region, and show walls and wonders
-- Units as small groups of figures that march, fight and fall, with 28 unique units of their own
-- Ambient sounds of the landscape in view, and some music for later eras
-- Four levels of graphics quality, and a map that can be turned (`[`, `]`, or dragging with the middle mouse button)
+- A landscape with hills, mountains, rivers, forests and seas, where cities grow and change with their era and region
+- Units as small groups of figures that march, fight and fall
+- An interface made for a large screen and a mouse, which explains its numbers
+- Runs on modest computers: it chooses its quality by itself, and has a classic 2D map as well
 
 | | |
 |---|---|
 | ![City styles](/docs/images/city-styles.jpg) | ![Unique units](/docs/images/unique-units.jpg) |
 | ![World wonders](/docs/images/wonders-0.jpg) | ![Units attacking](/docs/images/battle-b.jpg) |
 
-### Build and run
+## Play
 
-You need a JDK (21 or newer; 25 is known to work) and a graphics card with OpenGL 3.3. There are no ready-made downloads of this fork.
+There is no download yet. With [git](https://git-scm.com) and Java 21 or newer (a JDK, such as [Temurin](https://adoptium.net)), it takes three lines:
 
 ```bash
-git clone https://github.com/dvip1/NoCiv.git
+git clone --depth 1 https://github.com/dvip1/NoCiv.git
 cd NoCiv
 ./gradlew :desktop:run
 ```
 
-The map is in 3D unless you already had settings, then turn it on in the options under Graphics. If 3D does not work on your computer, the game goes on in 2D. How the renderer works and how to test it is described in [renderer-3d/README.md](/renderer-3d/README.md).
+On Windows, the last one is `gradlew.bat :desktop:run`. If you had Unciv settings there already, turn the 3D map on under Options, Graphics.
 
-### Credits and license
+**This is an early version.** It has only been tested on Linux so far. It should run on Windows, and macOS only has the 2D map. The 3D map needs OpenGL 3.3, which computers since about 2012 have. Single player and hotseat only, no online multiplayer. Please [report](https://github.com/dvip1/NoCiv/issues) what doesn't work, and whether it does on your computer.
 
-The game is the work of [Yair Morgenstern and the Unciv contributors](https://github.com/yairm210/Unciv/graphs/contributors); this fork only adds the 3D map. Like Unciv it is licensed under the [Mozilla Public License 2.0](/LICENSE). The 3D models were made for this fork. Textures, sounds and music come from public domain sources, listed in [docs/Credits.md](/docs/Credits.md). This fork is not affiliated with Unciv, nor with Firaxis or 2K. Please report problems with the 3D map here, not to Unciv.
+## Help
 
-Everything below is the original README of Unciv. Its downloads and links are about the original game, without 3D.
+| You are good at | Start here |
+|---|---|
+| **3D models** | The units were made by a script, and look like it. [Replace one with your own](/docs/3D_MODELS.md), with Blender and no code. |
+| **Playing** | Play 100 turns, and [tell us](https://github.com/dvip1/NoCiv/issues) the three worst annoyances. |
+| **Programming, design, sound** | [CONTRIBUTING.md](/CONTRIBUTING.md) |
 
----
+## Credits and license
 
-# Unciv - Civ V remake for Android & Desktop
+The game is the work of [Yair Morgenstern and the Unciv contributors](https://github.com/yairm210/Unciv/graphs/contributors); [their README](/docs/UNCIV_README.md) tells more about it. NoCiv adds the 3D map and the interface, which were made with a lot of help from AI. Like Unciv, it is licensed under the [Mozilla Public License 2.0](/LICENSE). Textures, sounds and music come from open sources, listed in [Credits](/docs/Credits.md).
 
-![](/extraImages/GithubPreviewImage.jpg)
-
-[![Google Play](https://img.shields.io/badge/Google-Play-blue?logo=google-play)](https://play.google.com/store/apps/details?id=com.unciv.app)
-[![F-Droid](https://img.shields.io/f-droid/v/com.unciv.app?logo=f-droid)](https://f-droid.org/en/packages/com.unciv.app/)
-[![itch.io](https://rarebadges.touhidur.bd/itch/yairm210/unciv/windows64)](https://yairm210.itch.io/unciv)
-[![Flathub](https://img.shields.io/flathub/v/io.github.yairm210.unciv?logo=flathub)](https://flathub.org/apps/details/io.github.yairm210.unciv)
-[![AUR](https://img.shields.io/aur/version/unciv-bin?logo=arch-linux)](https://aur.archlinux.org/packages/unciv-bin)
-[![pi-apps](https://img.shields.io/badge/dynamic/json?color=c51a4a&label=Pi-Apps&logo=raspberry-pi&query=%24.Unciv.Version&url=https%3A%2F%2Fraw.githubusercontent.com%2FBotspot%2Fpi-apps-analytics%2Fmain%2Fpackage_data_v2.json)](https://github.com/Botspot/pi-apps)
-![Brew](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fformulae.brew.sh%2Fapi%2Fformula%2Funciv.json&query=%24.versions.stable&logo=homebrew&label=Brew)
-[![Chocolatey](https://img.shields.io/chocolatey/v/unciv?logo=chocolatey)](https://community.chocolatey.org/packages/unciv)
-[![Scoop](https://img.shields.io/scoop/v/unciv?bucket=games)](https://scoop.sh/#/apps?q=unciv)
-
-[![Build status](https://github.com/yairm210/Unciv/actions/workflows/buildAndTest.yml/badge.svg)](https://github.com/yairm210/Unciv/actions/workflows/buildAndTest.yml)
-[![Discord](https://img.shields.io/discord/586194543280390151?color=%237289DA&logo=discord&logoColor=%23FFFFFF)](https://discord.gg/bjrB4Xw)
-
-
-## What is this?
-
-An open source, moddability-focused Android and Desktop remake of Civ V, made with [LibGDX](https://github.com/libgdx/libgdx).
-
-## Is this any good?
-
-Depends what you're looking for. If you're in the market for high-res graphics, amazing soundtracks, animations etc, I highly recommend Firaxis's Civ-V-like game, "Civilization V".
-
-If you want a small, fast, moddable, FOSS, in-depth 4X that can still run on a potato, you've come to the right place :)
-
-## How do I install?
-
-- **Android** - [Google Play](https://play.google.com/store/apps/details?id=com.unciv.app) or [F-droid](https://f-droid.org/en/packages/com.unciv.app/)
-- **Linux** - [itch.io](https://yairm210.itch.io/unciv), Flatpak via [Flathub](https://flathub.org/apps/details/io.github.yairm210.unciv), or [AUR](https://aur.archlinux.org/packages/unciv-bin)
-- **Windows** - [Grab the MSI](https://github.com/yairm210/Unciv/releases/latest/download/Unciv.msi), or get from [itch.io](https://yairm210.itch.io/unciv), [Chocolatey](https://community.chocolatey.org/packages/unciv), or [Scoop](https://scoop.sh/#/apps?q=unciv)
-- **Raspberry Pi** - [Pi-apps](https://github.com/Botspot/pi-apps)
-- **MacOS** - Via [Brew](https://brew.sh/) (`brew update && brew install unciv`) or install [with this guide](https://yairm210.github.io/Unciv/Other/Installing-on-macOS/) 
-- Jars, APKs and Windows/Linux builds also available in [Releases](https://github.com/yairm210/Unciv/releases) (run jar with `java -jar Unciv.jar`) - *not recommended* since we update frequently and you will quickly become out-of-date
-- [Build from scratch](https://yairm210.github.io/Unciv/Developers/Building-Locally/#without-android-studio) if that's your thing
-
-## What's the roadmap?
-
-In this order:
-
-* Polish!
-    * UI+UX improvements ([suggestions welcome!](https://github.com/yairm210/Unciv/issues/new?assignees=&labels=feature&template=feature_request.md&title=Feature+request%3A+))
-    * Better automation, AI etc. in-game
-* G&K mechanics - see [#4697](https://www.github.com/yairm210/Unciv/issues/4697)
-* BNW mechanics - trade routes, world congress, etc.
-
-At the moment, no one is explicitly working to add these mechanics in - you could be the one! :D
-
-## Contributing
-
-Programmers start [here](https://yairm210.github.io/Unciv/Developers/Building-Locally/)!
-
-Translators start [here](https://yairm210.github.io/Unciv/Translating/Translating/)! Language completion status [here](https://github.com/yairm210/Unciv/blob/master/android/assets/jsons/translations/completionPercentages.properties) 
-
-Modders start [here](https://yairm210.github.io/Unciv/Modders/Mods/)!
-
-You can join us in any of the open issues, or work on improving anything you want - once you're finished, issue a pull request and it'll go into the next version!
-
-If not, you can help by spreading the word - vote for Unciv where you can, mention it on Reddit or Twitter etc, and help us with new ideas of how to get the word out!
-
-
-## FAQ
-
-### How about iOS?
-
-I'm not planning on it. It means paying money to Apple, yet another release path, and since I don't have an iOS device it means I can't test it properly.
-
-### Steam release?
-
-Steam has decided that they don't want to host Unciv, they probably don't want to risk legal issues with Firaxis (although those should be non-existent, see below).
- 
-### Will you implement {feature}?
-
-If it's in the original Civ V, then yes!
-
-If not, then the feature won't be added to the base game - possibly it will be added as a way to mod the game, which is constantly expanding.
-
-#### Why not? This is its own game, why not add features that weren't in Civ V?
-
-Having a clear vision is important for actually getting things done.
-
-Anyone can make a suggestion. Not all are good, viable, or simple. Not many can actually implement stuff.
-
-As an open source project, this stuff is done in our spare time, of which there isn't much.
-
-We need a clear-cut criteria to decide what to work on and what not to work on.
-
-#### Will you implement Civ VI?
-
-Considering how long it took to get this far, no.
-
-### How can I learn to play? Where's the wiki?
-
-All the tutorial information is available in-game at menu > civilopedia > tutorials
-
-All the information is included in the amazing [Civ V wiki](https://civilization.fandom.com/wiki/)
-
-Since this is a Civ V clone, you can search Google for how to play Civ V and there are loads of answers =)
-
-Alternatively, you could [join us on Discord](https://discord.gg/bjrB4Xw) and ask there =D
-
-### Aren't you basically making a Civ V clone? Is that even legal?
-
-According to the [US Copyright Office FL-108](https://upload.wikimedia.org/wikipedia/commons/9/96/U.S._Copyright_Office_fl108.pdf), intellectual property rights *do not* apply to mechanics - as I'm sure you know, there are a billion Flappy Bird knockoffs.
-
-It is definitely illegal:
- - To use any assets from the original game (images, sound etc) - they belong to Firaxis
-
-It is probably illegal (no solid sources on this):
- - To use the Civilization name
- - To impersonate the Civ games (so calling yourself civi|zation with a similar logo, for instance)
-
-Interestingly, [Civilization is a registered trademark](https://tsdr.uspto.gov/#caseNumber=74166752&caseType=SERIAL_NO&searchType=statusSearch), but it looks like it's only *that particular logo* which is trademarked, so technically you could make another game called "Civilization" and it'll stick. In any case we're not going there :) 
-
-## Run with Docker [![Docker](https://github.com/yairm210/Unciv/actions/workflows/dockerPublish.yml/badge.svg)](https://github.com/yairm210/Unciv/actions/workflows/dockerPublish.yml)
-
-`docker run -d -p 6901:6901 -p 5901:5901 ghcr.io/yairm210/unciv`
-Then go to http://localhost:6901/vnc.html?password=headless
-
-For more details, e.g. installing Docker, keeping saves between runs and over image updates, building the image yourself,
-troubleshooting connection issues, or using a native VNC client instead of a browser, see [Building-Locally](https://yairm210.github.io/Unciv/Developers/Building-Locally/#running-via-docker).
-
-## Licensing and credits
-
-Unciv's source code is available under the Mozilla Public License 2.0
-(see [LICENSE](LICENSE)), except where otherwise noted.
-TextureArraySpriteBatch.java, forked from
-[carlislefox/libgdx-texture-array-batch](https://github.com/carlislefox/libgdx-texture-array-batch),
-is available under CC0 1.0 Universal
-(see [LICENSE-TextureArraySpriteBatch](LICENSE-TextureArraySpriteBatch)).
-
-The media files are authored by many people and are available under a mix of
-CC BY-SA 4.0, CC BY 3.0/4.0, CC0, and public domain terms
-(see [docs/Credits.md](docs/Credits.md)).
+NoCiv has nothing to do with the makers of Unciv, nor with Firaxis or 2K. Please report problems here, not to Unciv.

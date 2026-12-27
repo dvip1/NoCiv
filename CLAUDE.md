@@ -71,4 +71,4 @@ Details: [docs/DESIGN.md](docs/DESIGN.md#checking-a-change), [renderer-3d/README
 ## Git
 
 - `renderer-3d` is the default branch, on `dvip1/NoCiv`, which is public. There is no `main`.
-- Push only when asked. GitHub Actions stay off.
+- Push only when asked. GitHub Actions has one workflow, which builds and tests. Nothing publishes by itself.
