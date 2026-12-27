@@ -12,7 +12,7 @@ Last worked on: 27 December 2026.
 
 - **Done:** steps 1 and 2, and the first half of [step 3](#step-3-one-great-turn).
 - **Next, for the owner:** play one full game and write down what annoys.
-- **Next, for whoever codes:** the five worst annoyances, once they are known. Until then [step 5](#step-5-a-way-in-for-artists). Low is [three times as fast](PERFORMANCE.md#what-helped-and-what-didnt), High meets its target on the laptop, and the game chooses its quality by itself.
+- **Next, for whoever codes:** the five worst annoyances, once they are known, and the clip for step 7. Steps 5 and 6 are done as far as code goes.
 - **On each other computer:** run the benchmark once and add its results.
 - **Still open:** a weak computer to test on, and the name NoCiv in the trademark registers.
 - **On another computer:** clone `https://github.com/dvip1/NoCiv.git`, then `./gradlew :desktop:run`. It needs JDK 21 or newer (25 is in use here), and the Android SDK only for Android. Saves and settings don't come along: from the sources they are in `android/assets`. The branch `experimental` is only on the owner's laptop.
@@ -24,7 +24,7 @@ Last worked on: 27 December 2026.
 |---|---|
 | 3D map, interface, speed on weak computers | Rules, AI, new mechanics, trade routes |
 | Handmade 3D models by pull request | Mods that bring their own 3D models |
-| One tested download for Windows | Download for Linux, 3D on macOS and Android |
+| Downloads for Linux (tested) and Windows (not tested) | 3D on macOS and Android |
 | Single player and hotseat | Online multiplayer |
 
 **Rule while this plan runs:** no new panel, option or feature unless it is listed here. Taking something away is always allowed.
@@ -33,10 +33,10 @@ Last worked on: 27 December 2026.
 
 | # | Question | Recommendation | Needed for |
 |---|---|---|---|
-| 1 | Is there a Windows computer to test on? | **Yes**, a remote one with a 12th generation i5. Good for testing the Windows version, but not the weak computer of step 4. | Step 4 |
-| 2 | May models be made by hand? `CLAUDE.md` says to change the scripts, never the files. | Yes. Otherwise no 3D artist can contribute. | Step 5 |
-| 3 | May GitHub Actions run? `CLAUDE.md` says they stay off. | Yes, one workflow that builds and tests pull requests. | Step 6 |
-| 4 | Is work made with AI welcome from others? | Yes, if they say so, have tested it and can explain it. | Step 6 |
+| 1 | Is there a Windows computer to test on? | **Decided:** not needed. The first post says that it was only tested on Linux. | Done |
+| 2 | May models be made by hand? | **Yes**, [this is how](3D_MODELS.md). | Done |
+| 3 | May GitHub Actions run? | **Yes**, one workflow that builds and tests pull requests. | Done |
+| 4 | Is work made with AI welcome from others? | Yes, if they say so, have tested it and can explain it. `CONTRIBUTING.md` says this now. | Step 7 |
 | 5 | What does the app call itself? | **NoCiv.** Look it up in the trademark registers before step 7. | Done |
 
 A weak computer is needed as well, see step 4: about 2017 to 2019, with graphics inside the processor. Borrowed or used is fine.
@@ -62,7 +62,7 @@ A weak computer is needed as well, see step 4: about 2017 to 2019, with graphics
 - 3D is on for new players. Everybody else keeps the map they had.
 - `./gradlew :renderer-3d:newPlayerCheck` plays the built jar as a new player: 20 turns, with saves of "another game" in the home folder.
 
-**Left as it is:** Unciv's texts and translations still say "Unciv" in the files, and our name is put in when they are shown. Mods are still found by Unciv's topics on GitHub. The Android version was not touched. The packaged Windows version is not tested yet, see step 6.
+**Left as it is:** Unciv's texts and translations still say "Unciv" in the files, and our name is put in when they are shown. Mods are still found by Unciv's topics on GitHub. The Android version was not touched. The packaged Windows version is not tested, see step 6.
 
 ## Step 3: One great turn
 
@@ -152,24 +152,30 @@ If that isn't enough there: simpler models far away, also for units, which have 
 - **Budgets for models** follow from this: triangles for a unit, a building, a prop. Step 5 gives them to artists.
 - Run the benchmark before every release. More than 10% slower needs a reason.
 
-**Done when:** all three targets are met on real computers, one of them with Windows. If two changes in a row gain less than 5% and a target is still missed, stop and decide: lower what Low shows, or accept the number. Don't go on polishing blindly.
+**Done when:** all three targets are met on real computers. If two changes in a row gain less than 5% and a target is still missed, stop and decide: lower what Low shows, or accept the number. Don't go on polishing blindly.
 
 ## Step 5: A way in for artists
 
 Mods with their own models would need safe loading, checks, memory handling and a change to how mods are downloaded. That is too much before anybody has asked for it. A pull request with one model is enough to start.
 
-1. Replace **one** weak model with a handmade one yourself, from Blender to the game. Write down every obstacle, and remove the worst.
-2. Put that `.blend` file and a small export script into the repository. The script has to set which vertices belong to which limb and to the team colors. This hides in the transparency of the vertex colors, and nobody can paint it by hand.
-3. `docs/3D_MODELS.md`, one page: size, direction, triangle limit (from step 4), names, colors, no textures of your own, how to see it in the game.
+- [x] Any unit can be opened in Blender, changed and written for the game: `edit_unit.py`. Limbs are vertex groups, the colors of the nation are materials. Tried with all 88 units: opened and written unchanged, they are the same as before.
+- [x] It says what is wrong: too many triangles, floating above the ground, no color of the nation, misspelled names
+- [x] `sandbox --unit=swordsman` shows one unit walking and attacking
+- [x] The guide: [Making a unit by hand](3D_MODELS.md)
+- [ ] **One real model made by hand**, best by somebody who has not seen the code. Only then it is known whether the guide is enough.
 
 **Done when:** somebody else can replace a model with that page alone.
 
 ## Step 6: Ready for visitors
 
-1. **Download for Windows:** `./gradlew :desktop:dist :desktop:zipWindows64`, from a fresh checkout so that no saves or mods of yours get in. Add license, credits and a link to the source. Test on a computer without Java: start, 20 turns, save, load, a newer version over the old one.
-2. **Automatic tests:** delete the workflows inherited from Unciv, which publish to stores and Docker and close old issues. Add one that builds and tests with read access only. Then turn Actions on.
-3. **README:** clip, download, three sentences, how to help. Unciv's README moves behind a link. Keep the line that this has nothing to do with Unciv's team, Firaxis or 2K.
-4. **`CONTRIBUTING.md`**, one page: what fits, how to build (`git clone --depth 1`, the whole history is 1.4 GB), how to test, where to change what, license and source of models and sounds, how AI was and may be used.
+1. **Downloads (built, not published):** from a fresh checkout, so that no saves or mods of yours get in:
+
+       ./gradlew :desktop:dist :desktop:zipLinux64 :desktop:zipWindows64
+
+   They are in `deploy`, about 160 MB each, with Java, license and credits. The one for Linux starts. The one for Windows was never started by anybody, so say so next to it.
+2. **Automatic tests (done):** `.github/workflows/build.yml` builds and tests every pull request, and offers the game to try. Unciv's workflows, which publish and close issues, are gone. Its commands were tried in a fresh checkout without a screen.
+3. **README (done)**, still without a clip. Once there is a download, "Play" has to name it.
+4. **`CONTRIBUTING.md` (done)**
 5. **Three issues**, small, real, and checked against the code on that day:
    - 3D artist: replace one named model
    - Sound: something of its own for adding a unit to the queue, which plays the promotion sound now
@@ -184,7 +190,7 @@ Mods with their own models would need safe loading, checks, memory handling and 
 
 1. Read each subreddit's rules on self-promotion and AI first. Start where Unciv players are, then r/4Xgaming. r/civ comes once the first complaints are fixed.
 2. **The post:** 30 seconds of play, map and interface. Download and source. **One** request: "I'm looking for people who make better unit models than I can."
-3. Say plainly: made with a lot of AI help, played and maintained by you, based on Unciv. No online multiplayer, and mods and macOS are hardly tested. Windows will warn about an unknown publisher.
+3. Say plainly: made with a lot of AI help, played and maintained by you, based on Unciv. Only tested on Linux so far. No online multiplayer, and mods and macOS are hardly tested. Windows will warn about an unknown publisher.
 4. **Keep the two weeks after free.** Answer within a day, merge the first good contribution quickly, publish one update that names those who helped.
 
 **Worked if, after a month:** somebody else has had something merged, and people finish games. Stars don't count.
@@ -194,7 +200,7 @@ Mods with their own models would need safe loading, checks, memory handling and 
 What people ask for decides. The likely candidates:
 
 - **Mods with their own 3D models.** Needs limits on size, checked indices and attributes, paths that stay inside the mod, a fixed order when two mods replace the same unit, freeing memory, and falling back per unit. The mod download also has to know the folder `models3d`.
-- Download for Linux, and online multiplayer if Unciv's developers agree
+- Online multiplayer, if Unciv's developers agree
 - Color themes, fewer `Hud3D.isActive` checks (117 in 29 files; don't add new ones)
 - The AI and rules work on `experimental`
 

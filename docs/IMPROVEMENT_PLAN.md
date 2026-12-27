@@ -110,7 +110,7 @@ Measure each change by letting AI players play many games against the old versio
 - [ ] Sounds of horses, ships, vehicles and explosions in a real game, and whether piano music fits
 - [ ] Is it clear that the resource button at the minimap looks switched off in 3D, as the icons are small there?
 - [ ] Mods with their own units and nations, online multiplayer
-- [ ] A packaged download that runs without the source code
+- [x] A packaged download that runs without the source code (built and started on Linux, never started on Windows)
 
 ## 7. Sea and trade (idea, optional rules)
 
