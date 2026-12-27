@@ -173,15 +173,12 @@ Mods with their own models would need safe loading, checks, memory handling and 
        ./gradlew :desktop:dist :desktop:zipLinux64 :desktop:zipWindows64
 
    They are in `deploy`, about 160 MB each, with Java, license and credits. The one for Linux starts. The one for Windows was never started by anybody, so say so next to it.
-2. **Automatic tests (done):** `.github/workflows/build.yml` builds and tests every pull request, and offers the game to try. Unciv's workflows, which publish and close issues, are gone. Its commands were tried in a fresh checkout without a screen.
+2. **Automatic tests (done):** `.github/workflows/build.yml` builds and tests every pull request, and offers the game to try. Unciv's workflows, which publish and close issues, are gone. The first run passed, in 5 minutes.
 3. **README (done)**, still without a clip. Once there is a download, "Play" has to name it.
 4. **`CONTRIBUTING.md` (done)**
-5. **Three issues**, small, real, and checked against the code on that day:
-   - 3D artist: replace one named model
-   - Sound: something of its own for adding a unit to the queue, which plays the promotion sound now
-   - Anyone: one annoyance left from the full game
+5. **Three issues (done):** [a warrior made by hand](https://github.com/dvip1/NoCiv/issues/1), [a sound for adding a unit to the queue](https://github.com/dvip1/NoCiv/issues/2), [does it run on Windows](https://github.com/dvip1/NoCiv/issues/3).
 
-   And one pinned thread: "Play 100 turns and tell us the three worst annoyances."
+   - [ ] One pinned thread: "Play 100 turns and tell us the three worst annoyances."
 6. **Three testers** play 30 minutes from the download without help. Fix what stops them.
 
 **Done when:** those three got through, and somebody else built the game from the README.
@@ -200,6 +197,7 @@ Mods with their own models would need safe loading, checks, memory handling and 
 What people ask for decides. The likely candidates:
 
 - **Mods with their own 3D models.** Needs limits on size, checked indices and attributes, paths that stay inside the mod, a fixed order when two mods replace the same unit, freeing memory, and falling back per unit. The mod download also has to know the folder `models3d`.
+- **Android.** Unciv's app is still in the source, but without the 3D map, and so without the new interface, which only comes with it. An app with only the 2D map would need a name and id of its own (it still says "Unciv" and `com.unciv.app`, the id of the real Unciv) and a key to sign it. For 3D: shaders for OpenGL ES (they are written for `#version 330`), one call in `GameMapRenderer3D` that only exists on desktop, touch, an interface for small screens, and speed on phones.
 - Online multiplayer, if Unciv's developers agree
 - Color themes, fewer `Hud3D.isActive` checks (117 in 29 files; don't add new ones)
 - The AI and rules work on `experimental`

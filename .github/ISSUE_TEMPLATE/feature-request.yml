@@ -1,6 +1,6 @@
 name: Idea
 description: Something that could be better
-labels: [feature]
+labels: [enhancement]
 
 body:
   - type: markdown
