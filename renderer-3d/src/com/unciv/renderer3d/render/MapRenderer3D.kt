@@ -54,7 +54,7 @@ class QualitySettings(
     companion object {
         val presets = linkedMapOf(
             "low" to QualitySettings(1024, 0, shadowMaps = 1, detail = 0.5f, resolution = 0.6f, simpleShaders = true),
-            "medium" to QualitySettings(2048, 2),
+            "medium" to QualitySettings(2048, 2, detail = 0.75f, resolution = 0.75f),
             "high" to QualitySettings(2048, 4),
             "ultra" to QualitySettings(4096, 4),
         )
