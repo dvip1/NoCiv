@@ -53,8 +53,7 @@ internal object MenusCheck {
         Automated units move on turn start;Automated units can upgrade;Automatically choose promotions;Cities auto-bombard at end of turn
         Auto-assign specialists in new cities;Show AutoPlay button;AutoPlay until victory;Multi-turn AutoPlay amount
         Number of autosave files stored;Turns between autosaves;Font family;Font size multiplier;Long press delay;Double tap interval;Max zoom out
-        Enable Easter Eggs;Enlarge selected notifications;Enable experimental A* pathing;User ID;Sound effects volume;City ambient sound volume
-        Enable multiplayer status button in singleplayer games
+        Enable Easter Eggs;Enlarge selected notifications;Enable experimental A* pathing;Sound effects volume;City ambient sound volume
     """.trim().split(';', '\n').map { it.trim() }
 
     private fun popup() = UncivGame.Current.screen!!.stage.actors.toList().filterIsInstance<OptionsPopup>().last()
