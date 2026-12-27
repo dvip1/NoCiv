@@ -216,6 +216,8 @@ for (platform in Platform.entries) {
                 }
             }
         }
+        // The licenses ask for these
+        from("$rootDir/LICENSE", "$rootDir/docs/Credits.md", "$rootDir/desktop/README.txt")
         destinationDirectory.set(deployFolder)
     }
 }
