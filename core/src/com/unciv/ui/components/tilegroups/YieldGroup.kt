@@ -2,13 +2,13 @@ package com.unciv.ui.components.tilegroups
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch
-import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.utils.Align
 import com.unciv.models.stats.Stats
 import com.unciv.models.translations.tr
 import com.unciv.ui.images.ImageGetter
+import com.unciv.ui.components.NonTransformGroup
 import com.unciv.ui.components.extensions.addToCenter
 import com.unciv.ui.components.extensions.surroundWithCircle
 import com.unciv.ui.components.extensions.toLabel
@@ -53,7 +53,7 @@ class YieldGroup : HorizontalGroup() {
             }
             else -> {
 
-                val group = Group().apply { setSize(22f, 22f) }
+                val group = NonTransformGroup().apply { setSize(22f, 22f) } // With a transform it would not be drawn on its tile in 3D
                 val largeImage = ImageGetter.getStatIcon(statName).surroundWithCircle(22f)
                     .apply { circle.color = ImageGetter.CHARCOAL;circle.color.a = 0.5f }
                 group.addToCenter(largeImage)

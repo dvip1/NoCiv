@@ -43,6 +43,8 @@ internal object CityCheck {
             civ.addGold(230)
             for (tile in city.getCenterTile().getTilesInDistance(9)) tile.setExplored(civ, true)
             for (tile in city.getCenterTile().getTilesAtDistance(2).take(5)) city.expansion.takeOwnership(tile)
+            // Yields of five and more have an icon of their own
+            city.getCenterTile().neighbors.first { it.isLand && !it.isImpassible() && it.resource == null }.setImprovement("Academy")
             val second = city.getCenterTile().getTilesAtDistance(5).first { it.isLand && !it.isImpassible() && it.getOwner() == null }
             civ.addCity(second.position)
             city.cityConstructions.removeAll()
@@ -99,6 +101,7 @@ internal object CityCheck {
     }
 
     private fun checkTiles() {
+        checkIconsStayOnTiles()
         fun groups() = onGL { mapHolder().tileGroupsForHarness().filter { it.layerMisc.workedIcon != null } }
         fun onScreen(group: CityTileGroup) = onGL {
             val icon = group.layerMisc.workedIcon!!
@@ -119,6 +122,19 @@ internal object CityCheck {
         check("asks whether to buy the tile", popup != null)
         onGL { popup?.close() }
         Thread.sleep(300)
+    }
+
+    /** A group with a transform of its own ignores the projection, and is drawn somewhere else than its tile */
+    private fun checkIconsStayOnTiles() = onGL {
+        fun hasTransform(actor: Actor): Boolean = actor is Group && (actor.isTransform || actor.children.any { hasTransform(it) })
+        var icons = 0
+        val astray = mapHolder().tileGroupsForHarness().filter { group ->
+            val actors = listOfNotNull(group.layerMisc.workedIcon).toMutableList()
+            group.layerYield.forEachOwnedActor { actors += it }
+            icons += actors.size
+            actors.any { hasTransform(it) }
+        }
+        check("$icons icons, on ${astray.size} tiles they are drawn elsewhere: ${astray.map { it.tileView.position() }}", icons > 0 && astray.isEmpty())
     }
 
     /** Not covered by a panel */

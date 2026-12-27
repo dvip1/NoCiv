@@ -2,7 +2,6 @@ package com.unciv.ui.components.tilegroups
 
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
-import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.utils.Align
 import com.unciv.UncivGame
 import com.unciv.view.CityView
@@ -58,11 +57,12 @@ class CityTileGroup(val cityView: CityView, tileView: TileView, tileSetStrings: 
                 if (cityView.canBuyTile(tileView)) {
 
                     val price = cityView.getGoldCostOfTile(tileView)
+                    // Smaller in 3D, but not by scaling it: a group with a transform would not be drawn on its tile there
                     val label = price.tr().toLabel(fontSize = 9, alignment = Align.center)
                     val image = ImageGetter.getImage("TileIcons/Buy")
-                    icon = image.toGroup(26f).apply { isTransform = false }
+                    icon = image.toGroup(if (isLandscape3D) 18f else 26f).apply { isTransform = false }
                     icon.addToCenter(label)
-                    label.y -= 15f
+                    label.y -= if (isLandscape3D) 12f else 15f
 
                     // Can be purchased now?
                     if (!cityView.owningCivView.hasStatToBuy(Stat.Gold, price)) {
@@ -144,11 +144,6 @@ class CityTileGroup(val cityView: CityView, tileView: TileView, tileSetStrings: 
         if (icon != null) {
             if (!isLandscape3D) icon.setSize(26f, 26f)
             else if (tileState == CityTileState.WORKABLE || tileState == CityTileState.BLOCKADED) icon.setSize(16f, 16f)
-            else {
-                icon.setOrigin(icon.width / 2, icon.height / 2)
-                (icon as? Group)?.isTransform = true
-                icon.setScale(0.7f)
-            }
             // Position absolutely: tile origin (x,y) + tile-local offset
             icon.setPosition(x + width/2 - icon.width/2, y + height*0.85f - icon.height/2)
             layerMisc.addWorkedIcon(icon)
