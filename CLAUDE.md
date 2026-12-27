@@ -44,7 +44,7 @@ Details: [docs/SIMPLICITY.md](docs/SIMPLICITY.md), [plan, section 3](docs/IMPROV
 Details: [renderer-3d/README.md](renderer-3d/README.md)
 
 - No bloom, no glossy materials, calm colors.
-- Models and textures are generated: change the scripts in `renderer-3d/assets-src`, not the files.
+- Models and textures are generated: change the scripts in `renderer-3d/assets-src`, not the files. Units may also be made by hand, which replaces the generated one ([docs/3D_MODELS.md](docs/3D_MODELS.md)). Never overwrite these.
 - Only use assets with an open license, and list them in [docs/Credits.md](docs/Credits.md).
 - Target: 60 frames per second, also on weak computers ([release plan, step 4](docs/RELEASE_PLAN.md#step-4-fast-on-weak-computers)). Run the benchmark before and after larger changes ([docs/PERFORMANCE.md](docs/PERFORMANCE.md)).
 

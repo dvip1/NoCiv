@@ -3,6 +3,7 @@ package com.unciv.renderer3d.sandbox
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration
 import com.unciv.renderer3d.render.QualitySettings
+import com.unciv.renderer3d.units.UnitModel
 import java.io.File
 
 class SandboxOptions(args: Array<String>) {
@@ -20,7 +21,9 @@ class SandboxOptions(args: Array<String>) {
     val rows = int("rows", 20)
     val wrap = values["wrap"] == "true"
     /** All improvements, features and natural wonders instead of a landscape */
-    val showcase = values["showcase"] == "true"
+    val showcase = values["showcase"] == "true" || "unit" in values
+    /** Shows only this unit, by the name of its model: standing, and attacking again and again */
+    val unit = values["unit"]?.let { name -> requireNotNull(UnitModel.values().firstOrNull { it.model == name || it.crew == name }) { "No unit has the model $name" } }
     /** In the showcase: captures units moving and attacking instead, as rows of pictures */
     val battle = values["battle"] == "true"
     /** Lets some time pass before each picture, so there are birds and smoke */

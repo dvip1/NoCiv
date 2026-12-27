@@ -92,7 +92,7 @@ class Sandbox(private val options: SandboxOptions) : ApplicationAdapter() {
         field = TerrainField(map)
         val start = System.nanoTime()
         renderer.setMap(map)
-        (map as? ShowcaseMap)?.let { renderer.units.update(it.units(), 0f, height = field::height) }
+        if (options.unit == null) (map as? ShowcaseMap)?.let { renderer.units.update(it.units(), 0f, height = field::height) }
         println("Meshed ${map.explored.size} explored tiles in ${(System.nanoTime() - start) / 1_000_000} ms")
 
         if (options.overlays) showOverlays()
@@ -103,6 +103,10 @@ class Sandbox(private val options: SandboxOptions) : ApplicationAdapter() {
         icons = TextureAtlas(Gdx.files.internal("ConstructionIcons.atlas"))
         createHud()
         jumpTo(views[1])
+        if (options.unit != null) {
+            renderer.camera.jump(shownUnit.x, shownUnit.y, 0f)
+            renderer.camera.fieldOfView /= 1.6f // Closer than in the game
+        }
         if (options.capture == null) {
             installInput()
             if (options.drawer) Gdx.app.postRunnable(::toggleDrawer)
@@ -250,6 +254,7 @@ class Sandbox(private val options: SandboxOptions) : ApplicationAdapter() {
             return
         }
         val delta = Gdx.graphics.deltaTime
+        if (options.unit != null) moveUnit(delta)
         if (stage.keyboardFocus == null) {
             if (Gdx.input.isKeyPressed(Input.Keys.Q)) renderer.camera.targetYaw += delta * 1.5f
             if (Gdx.input.isKeyPressed(Input.Keys.E)) renderer.camera.targetYaw -= delta * 1.5f
@@ -277,6 +282,43 @@ class Sandbox(private val options: SandboxOptions) : ApplicationAdapter() {
         if (options.capture == null) stage.viewport.update(width, height, true)
     }
 
+    // region A single unit
+
+    private val shownUnit by lazy { ShowcaseMap().units().first { it.model == options.unit } }
+    private var unitTime = 0f
+
+    /** Walks to one side, attacks, walks back, and attacks again */
+    private fun moveUnit(delta: Float) {
+        val before = unitTime % UNIT_ROUND
+        unitTime += delta
+        val time = unitTime % UNIT_ROUND
+        val way = when {
+            time < 1.5f -> time / 1.5f
+            time < UNIT_ROUND / 2 -> 1f
+            else -> max(0f, 1 - (time - UNIT_ROUND / 2) / 1.5f)
+        } - 0.5f
+        val unit = shownUnit
+        for (start in listOf(UNIT_ATTACK, UNIT_ATTACK + UNIT_ROUND / 2))
+            if (start > before && start <= time) renderer.units.attack(unit.id, Fight(unit.model.weapon, 0f, 0f, 0f, -HexGeometry.SQRT3))
+        renderer.units.idleTime += delta
+        renderer.units.update(listOf(PlacedUnit(unit.id, unit.model, unit.x + way * 0.4f, unit.y, 0f, 0f, 100, unit.first, unit.second, isWorking = unit.model == UnitModel.Worker)), delta, height = field::height)
+    }
+
+    private fun captureUnit(directory: File, target: FrameBuffer) {
+        val step = 1 / 40f
+        for ((name, moment) in listOf("walking" to 0.8f, "standing" to 1.9f, "attack-1" to UNIT_ATTACK + 0.4f, "attack-2" to UNIT_ATTACK + 0.7f, "attack-3" to UNIT_ATTACK + 1.0f, "walking-back" to UNIT_ROUND / 2 + 0.8f)) {
+            while (unitTime < moment) {
+                moveUnit(step)
+                renderer.update(step)
+            }
+            repeat(3) { frame(0f, target, target.width, target.height) }
+            save(target, File(directory, "${options.unit!!.model}-$name.png"))
+            check(Gdx.gl.glGetError() == GL20.GL_NO_ERROR) { "GL error while drawing $name" }
+        }
+        target.dispose()
+    }
+
+    // endregion
     // region Capture
 
     private fun capture(directory: File) {
@@ -287,6 +329,7 @@ class Sandbox(private val options: SandboxOptions) : ApplicationAdapter() {
         stage.viewport.update(width, height, true)
         status.setText("Unciv 3D sandbox    HUD drawn with Unciv's own sprite batch")
         if (options.drawer) toggleDrawer()
+        if (options.unit != null) return captureUnit(directory, target)
         if (options.battle) return captureBattle(directory, target)
         for (view in views.filter { options.views in it.name }) {
             jumpTo(view)
@@ -393,5 +436,11 @@ class Sandbox(private val options: SandboxOptions) : ApplicationAdapter() {
         icons.dispose()
         renderer.dispose()
         shaders.dispose()
+    }
+
+    private companion object {
+        /** Seconds */
+        const val UNIT_ROUND = 9f
+        const val UNIT_ATTACK = 2.2f
     }
 }

@@ -18,7 +18,7 @@ use a real one. Its options are described in `GameHarness`. As always when runni
 Without a GPU, `dev/software.sh <command>` does so on a virtual screen with software rendering (needs xvfb). Judge looks there, not speed.
 
 Sandbox options: `--columns=66 --rows=42 --wrap` (larger, wrapping map), `--quality=low|medium|high|ultra`, `--msaa=0|2|4`, `--shadows=1024|2048|4096`,
-`--preset=file.json`, `--overlays` (borders, highlights and arrows), `--showcase --battle` (all units attacking, as series of pictures), `--drawer` (open sliders), `--views=text` (capture only views with that in their name), `--seconds=N` (measurement time per view when capturing, 0 to skip).
+`--preset=file.json`, `--overlays` (borders, highlights and arrows), `--unit=swordsman` (only that one, walking and attacking), `--showcase --battle` (all units attacking, as series of pictures), `--drawer` (open sliders), `--views=text` (capture only views with that in their name), `--seconds=N` (measurement time per view when capturing, 0 to skip).
 
 ## In the game
 
@@ -33,7 +33,7 @@ Sandbox options: `--columns=66 --rows=42 --wrap` (larger, wrapping map), `--qual
 
 ## Assets
 
-`resources/models3d` and `resources/textures3d` are generated, so change the scripts rather than the files:
+Units can be made by hand, see [Making a unit by hand](../docs/3D_MODELS.md). Everything else in `resources/models3d` and `resources/textures3d` is generated, so change the scripts rather than the files:
 
     python3 assets-src/make_textures.py <folder with Poly Haven maps>     # needs numpy and Pillow
     blender --background --factory-startup --python assets-src/make_models.py       # likewise make_structures.py, make_cities.py, make_styles.py, make_resources.py, make_wonders.py, make_units.py

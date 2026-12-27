@@ -14,6 +14,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.File
 
 class UnitModelTest {
     @Before
@@ -52,6 +53,20 @@ class UnitModelTest {
             // See code() in make_units.py: these bits survive packing
             val teams = (0 until count).map { (vertices[it * PropGeometry.FLOATS + 8].toRawBits() ushr 24) / 2 and 3 }.toSet()
             assertTrue("$model has no part in the colors of its nation", 1 in teams)
+        }
+    }
+
+    /** Everything else about them is checked like for all others, as they come before the generated ones */
+    @Test
+    fun `models made by hand are units of the game, with a source and not too detailed`() {
+        val models = UnitModel.values().flatMap { listOfNotNull(it.model, it.crew) }.toSet()
+        for (file in File("../../renderer-3d/resources/models3d/units").listFiles().orEmpty()) {
+            val model = file.name.removeSuffix(".glb")
+            assertTrue("${file.name} is not the name of a unit", model in models)
+            assertEquals(file.name, setOf("${model}_lod0"), ModelLibrary.parse(file.readBytes()).keys)
+            assertTrue("$model.blend is missing", File("../../renderer-3d/assets-src/units/$model.blend").exists())
+            val triangles = ModelLibrary.get("units", model, 0)!!.indices.size / 3
+            assertTrue("$model has $triangles triangles", triangles <= 2500)
         }
     }
 

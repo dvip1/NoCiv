@@ -31,9 +31,15 @@ class PropGeometry(val vertices: FloatArray, val indices: ShortArray) {
 object ModelLibrary {
     private val files = HashMap<String, Map<String, PropGeometry>>()
 
-    /** @return `null` if there is no such level of detail */
+    /** A model made by hand has a file of its own, such as units/swordsman.glb, and comes before the generated one in units.glb
+     *  @return `null` if there is no such level of detail */
     fun get(file: String, model: String, lod: Int): PropGeometry? =
-        files.getOrPut(file) { parse(javaClass.getResourceAsStream("/models3d/$file.glb")!!.use { it.readBytes() }) }["${model}_lod$lod"]
+        load("$file/$model").ifEmpty { load(file) }["${model}_lod$lod"]
+
+    /** @return Nothing if there is no such file */
+    private fun load(file: String) = files.getOrPut(file) {
+        javaClass.getResourceAsStream("/models3d/$file.glb")?.use { parse(it.readBytes()) }.orEmpty()
+    }
 
     fun parse(bytes: ByteArray): Map<String, PropGeometry> {
         val data = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
