@@ -58,6 +58,9 @@ class UnitLayer(private val effects: BattleEffects? = null) : Disposable {
         var shown = -1
         /** Way since dust was raised last */
         var way = 0f
+        /** Of all its instances, and when these were collected last */
+        var content = 0
+        var lastDrawn = 0L
         /** Where shots leave from, while fighting */
         val muzzles = ArrayList<Vector3>()
         /** When each of the [muzzles] fires, in seconds after the first */
@@ -94,8 +97,11 @@ class UnitLayer(private val effects: BattleEffects? = null) : Disposable {
         private set
     /** Figures and vehicles that are falling or sinking */
     val fallenCount get() = fallen.size
-    /** Whether the last [update] changed anything, and thus shadows */
+    /** Whether the last [update] changed anything of what is drawn */
     var hasChanged = false
+        private set
+    /** Whether it changed shadows. Not so if units just came into sight, as they still are outside of the picture then. */
+    var hasMovedShadows = false
         private set
     /** For profiling */
     var triangles = 0L
@@ -166,8 +172,9 @@ class UnitLayer(private val effects: BattleEffects? = null) : Disposable {
         isAnimating = false
         positions.clear()
         for (list in instances.values) list.size = 0
+        hasMovedShadows = fallen.isNotEmpty()
         for (unit in units) place(unit, delta, isInSight, height)
-        states.values.removeAll { it.lastSeen < frame }
+        if (states.values.removeAll { it.lastSeen < frame }) hasMovedShadows = true
         for (one in bombardments) advance(one.fight, one.muzzles, one.delays, one.x, one.y, delta, height)
         bombardments.removeAll { it.fight.isOver }
         for (one in fallen) {
@@ -250,6 +257,8 @@ class UnitLayer(private val effects: BattleEffects? = null) : Disposable {
             return
         }
         if (!model.isShip) { positions += x; positions += y }
+        val lastContent = state.content
+        state.content = 0
         val total = model.figures
         var alive = if (unit.health <= 0) 0 else if (total == 1) 1 else ceil(total * unit.health.coerceIn(1, 100) / 100f).toInt()
         // Wounds show when the blow lands
@@ -267,6 +276,8 @@ class UnitLayer(private val effects: BattleEffects? = null) : Disposable {
             val ahead = if (model == UnitModel.Settler) 0.10f else -0.10f
             add(unit, state, model.crew, 7 + side, 0, x, y, 0f, spot.scale, height, side * distance, -ahead * scale, alive == 0)
         }
+        if (isNew || state.lastDrawn == frame - 1 && state.content != lastContent) hasMovedShadows = true
+        state.lastDrawn = frame
     }
 
     private fun add(unit: PlacedUnit, state: State, model: String, i: Int, total: Int, x: Float, y: Float, spacing: Float, scale: Float, height: (Float, Float) -> Float,
@@ -329,6 +340,7 @@ class UnitLayer(private val effects: BattleEffects? = null) : Disposable {
             add(linear(unit.second.r)); add(linear(unit.second.g)); add(linear(unit.second.b)); add(0.88f + 0.24f * (random * 13 % 1))
             add(blow); add(0f); add(random); add(0f)
         }
+        for (value in values) state.content = state.content * 31 + value.toRawBits()
         if (target == null) fallen += Fallen(model, values.copyOf(), random) else for (value in values) target.add(value)
     }
 

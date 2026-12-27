@@ -292,7 +292,7 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
             staleShadows.clear()
             return all
         }
-        if (moved > 0.04f || units.hasChanged) staleShadows += all
+        if (moved > 0.04f || units.hasMovedShadows) staleShadows += all
         // A single one would otherwise be drawn in every frame
         val next = if (all.size > 1 || frame % 2 == 0) staleShadows.firstOrNull() else null
         // While only the wind blows, less than that will do

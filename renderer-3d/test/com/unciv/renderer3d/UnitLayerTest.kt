@@ -138,6 +138,23 @@ class UnitLayerTest {
     }
 
     @Test
+    fun `coming into sight does not move shadows, but moving and leaving the game does`() {
+        layer.idleTime = 1f
+        val units = List(20) { unit(UnitModel.Swordsman, id = it, x = it * 2f) }
+        run(*units.toTypedArray())
+        fun movesShadows(units: List<PlacedUnit>, isInSight: (Float, Float) -> Boolean): Boolean {
+            layer.update(units, 1 / 30f, isInSight) { _, _ -> 0.1f }
+            return layer.hasMovedShadows
+        }
+        assertFalse(movesShadows(units) { x, _ -> x < 9f })
+        assertTrue(layer.hasChanged)
+        assertFalse(movesShadows(units) { x, _ -> x < 19f })
+        assertTrue(layer.hasChanged)
+        assertTrue(movesShadows(units.map { if (it.id == 1) unit(UnitModel.Swordsman, id = 1, x = 2.5f) else it }) { x, _ -> x < 19f })
+        assertTrue(movesShadows(units.drop(1)) { x, _ -> x < 19f })
+    }
+
+    @Test
     fun `figures fall when they are hit, not before`() {
         run(unit(UnitModel.Swordsman))
         layer.hitAfter(1, 0.5f)
