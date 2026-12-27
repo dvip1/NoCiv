@@ -44,24 +44,6 @@ ivec2 overlayCell(vec2 p, out vec2 local) {
     return ivec2(cell.x, cell.y * 4);
 }
 
-int borderEdges(vec2 p, out vec2 local) {
-    ivec2 cell = overlayCell(p, local);
-    return cell.x < 0 ? 0 : int(texelFetch(u_overlay, cell, 0).a * 255.0 + 0.5) & 63;
-}
-
-// To the nearest border, on either side of it. Large if there is none close by.
-float borderDistance(vec2 p) {
-    if (u_overlayGrid.z == 0) return 9.0;
-    vec2 local, unused;
-    int edges = borderEdges(p, local);
-    float result = edges == 0 ? 9.0 : edgesDistance(local, edges);
-    int nearest = 0;
-    for (int i = 1; i < 6; i++) if (dot(local, EDGES[i]) > dot(local, EDGES[nearest])) nearest = i;
-    float toEdge = 0.8660254 - dot(local, EDGES[nearest]);
-    if (toEdge < 0.3 && (borderEdges(p + EDGES[nearest] * (toEdge + 0.1), unused) & (1 << ((nearest + 3) % 6))) != 0) result = min(result, toEdge);
-    return result;
-}
-
 // p: map plane position, pixel: size of a pixel there
 vec3 drawOverlay(vec3 color, vec2 p, vec2 pixel, float strength) {
     if (u_overlayGrid.z == 0 || strength <= 0.0) return color;

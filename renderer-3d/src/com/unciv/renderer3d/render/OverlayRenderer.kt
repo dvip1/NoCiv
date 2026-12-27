@@ -20,7 +20,8 @@ import kotlin.math.sqrt
 /** Markings on the ground: a texture that the scene's shaders paint onto everything, and ribbons for arrows */
 class OverlayRenderer : Disposable {
     private val texture = Gdx.gl.glGenTexture()
-    private var grid = OverlayGrid.EMPTY
+    var grid = OverlayGrid.EMPTY
+        private set
     private var arrows: Mesh? = null
     private var arrowIndices = 0
 

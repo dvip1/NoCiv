@@ -8,6 +8,8 @@ import com.unciv.renderer3d.map.OverlayGrid
 import com.unciv.renderer3d.map.RenderMap
 import com.unciv.renderer3d.map.RenderTile
 import com.unciv.renderer3d.map.normalizeWrapped
+import com.unciv.renderer3d.render.PropLayer
+import com.unciv.renderer3d.terrain.PropType
 import com.unciv.ui.screens.worldscreen.worldmap.TileOverlay3D
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -99,5 +101,44 @@ class OverlayGridTest {
         assertEquals(77, grid.alpha(0, 0, 3))
         assertEquals("Only an outline", 1, grid.alpha(ring[0].x, ring[0].y, 3))
         assertEquals(0, grid.alpha(ring[3].x, ring[3].y, 3))
+    }
+
+    @Test
+    fun `the distance to a border is the same from both sides`() {
+        val edge = 0 // Towards ring[0]
+        val grid = OverlayGrid.of(listOf(border(center).copy(borderEdges = 1 shl edge)), Map(ring.toSet() + center))
+        val x = HexGeometry.centerX(ring[0]) / 2
+        val y = HexGeometry.centerY(ring[0]) / 2
+        assertEquals(0f, grid.borderDistance(x, y), 0.001f)
+        // 0.1 inwards and outwards
+        val step = 0.2f / HexGeometry.SQRT3
+        assertEquals(0.1f, grid.borderDistance(x * (1 - step), y * (1 - step)), 0.001f)
+        assertEquals(0.1f, grid.borderDistance(x * (1 + step), y * (1 + step)), 0.001f)
+        // Neither in the middle of the tile nor at an edge without
+        assertEquals(OverlayGrid.FAR, grid.borderDistance(0f, 0f), 0f)
+        assertEquals(OverlayGrid.FAR, grid.borderDistance(-x, -y), 0f)
+        assertEquals(OverlayGrid.FAR, OverlayGrid.EMPTY.borderDistance(x, y), 0f)
+    }
+
+    @Test
+    fun `only trees make room for borders`() {
+        val grid = OverlayGrid.of(listOf(border(center).copy(borderEdges = 1)), Map(setOf(center)))
+        val x = HexGeometry.centerX(ring[0]) / 2
+        val y = HexGeometry.centerY(ring[0]) / 2
+        fun instance(x: Float, y: Float) = floatArrayOf(x, 0f, -y, 2f, 1f, 0f, 0.5f, 0f)
+        val props = mapOf(PropType.Conifer0 to instance(x, y) + instance(0f, 0f), PropType.House0 to instance(x, y))
+        val cleared = PropLayer.clearBorders(props, grid)
+        assertArrayEquals(instance(0f, 0f), cleared.getValue(PropType.Conifer0), 0f)
+        assertSame(props.getValue(PropType.House0), cleared.getValue(PropType.House0))
+        assertSame(props, PropLayer.clearBorders(props, OverlayGrid.EMPTY))
+    }
+
+    @Test
+    fun `highlights don't count as a change of borders`() {
+        val map = Map(ring.toSet() + center)
+        val borders = OverlayGrid.of(listOf(border(center)), map)
+        val highlighted = OverlayGrid.of(listOf(border(center).copy(areaColor = Color.WHITE), TileOverlay3D(ring[2], markerColor = Color.RED)), map)
+        assertEquals(borders.borders, highlighted.borders)
+        assertTrue(borders.borders != OverlayGrid.of(listOf(border(ring[1])), map).borders)
     }
 }

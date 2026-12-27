@@ -20,6 +20,7 @@ import com.unciv.renderer3d.map.ClimateGrid
 import com.unciv.renderer3d.map.HexGeometry
 import com.unciv.renderer3d.map.RenderMap
 import com.unciv.renderer3d.terrain.ChunkData
+import com.unciv.renderer3d.map.OverlayGrid
 import com.unciv.renderer3d.terrain.ChunkMesher
 import com.unciv.renderer3d.terrain.PropType
 import com.unciv.renderer3d.terrain.TerrainField
@@ -101,7 +102,19 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
 
     /** The mesh's indices hold [triangles] for the fine level, followed by [coarseTriangles] */
     private class Part(val mesh: Mesh, val triangles: Int, val coarseTriangles: Int = 0)
-    private class Chunk(val terrain: Part, val water: Part?, val props: Map<PropType, FloatArray>, val decals: List<Part>, val center: Vector3, val halfSize: Vector3)
+    private class Chunk(val terrain: Part, val water: Part?, val props: Map<PropType, FloatArray>, val decals: List<Part>, val center: Vector3, val halfSize: Vector3) {
+        private var cleared = props
+        private var borders = OverlayGrid.EMPTY.borders
+
+        /** The same object as long as borders stay the same */
+        fun getProps(grid: OverlayGrid): Map<PropType, FloatArray> {
+            if (grid.borders != borders) {
+                borders = grid.borders
+                cleared = PropLayer.clearBorders(props, grid)
+            }
+            return cleared
+        }
+    }
 
     private val chunks = ArrayList<Chunk>()
     private var wrapWidth = 0f
@@ -456,7 +469,7 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
         val props = ArrayList<Map<PropType, FloatArray>>()
         val offsets = ArrayList<Float>()
         forVisible(frustum) { chunk, offset ->
-            if (chunk.props.isNotEmpty()) { props += chunk.props; offsets += offset }
+            if (chunk.props.isNotEmpty()) { props += chunk.getProps(overlays.grid); offsets += offset }
         }
         layer.set(props, offsets, isSimple = StrategyCamera.distance(camera.zoom) > simpleBeyond * quality.detail)
         drawnTriangles += layer.draw(shader, small, clearingCount)
@@ -490,7 +503,6 @@ class MapRenderer3D(private val shaders: ShaderLibrary, quality: QualitySettings
             prop.put("u_time", time)
             prop.put("u_wind", look.wind)
             putClearings(prop)
-            overlays.bind(prop, 5)
             prop.sampler("u_props", 3) { textures.props.bind(it) }
             drawProps(shadowProps.getOrPut(light) { PropLayer() }, shadowCamera.frustum, prop, SHADOW_DETAIL, light !== cascades.far && !coarse)
             val unit = shaders.get("unit.vert", "depth_prop.frag")

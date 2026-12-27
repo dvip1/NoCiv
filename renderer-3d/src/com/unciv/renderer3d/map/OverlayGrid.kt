@@ -3,7 +3,11 @@ package com.unciv.renderer3d.map
 import com.badlogic.gdx.graphics.Color
 import com.unciv.logic.map.HexCoord
 import com.unciv.ui.screens.worldscreen.worldmap.TileOverlay3D
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /**
  * What overlay.glsl reads: an RGBA texture of [columns] x ([rows] * [LAYERS]), covering just the marked tiles.
@@ -37,7 +41,42 @@ class OverlayGrid private constructor(val firstColumn: Int, val firstRow: Int, v
         return pixels[offset(column, row, layer) + 3].toInt() and 0xFF
     }
 
+    /** The same for all grids with the same borders, whatever else is marked */
+    val borders: Int by lazy {
+        var hash = 0
+        for (row in firstRow until firstRow + rows) for (column in firstColumn until firstColumn + columns) {
+            val edges = pixels[offset(column, row, 0) + 3].toInt() and EDGES
+            if (edges != 0) hash = ((hash * 31 + column) * 31 + row) * 64 + edges
+        }
+        hash
+    }
+
+    /** From a map plane position to the nearest border, on either side of it. [FAR] if there is none close by. */
+    fun borderDistance(x: Float, y: Float): Float {
+        if (columns == 0) return FAR
+        val hex = HexGeometry.nearest(x, y)
+        val localX = x - HexGeometry.centerX(hex)
+        val localY = y - HexGeometry.centerY(hex)
+        val edges = alpha(hex.x, hex.y, 0) and EDGES
+        var result = FAR
+        for (i in 0 until 6) {
+            // Outwards
+            val normalX = HexGeometry.centerX(HexGeometry.neighborX[i], HexGeometry.neighborY[i]) / HexGeometry.SQRT3
+            val normalY = HexGeometry.centerY(HexGeometry.neighborX[i], HexGeometry.neighborY[i]) / HexGeometry.SQRT3
+            val toEdge = HexGeometry.SQRT3 / 2 - localX * normalX - localY * normalY
+            if (toEdge >= FAR) continue
+            val hasBorder = edges and (1 shl i) != 0
+                || alpha(hex.x + HexGeometry.neighborX[i], hex.y + HexGeometry.neighborY[i], 0) and (1 shl (i + 3) % 6) != 0
+            if (!hasBorder) continue
+            val beyondCorner = max(abs(localY * normalX - localX * normalY) - 0.5f, 0f)
+            result = min(result, sqrt(beyondCorner * beyondCorner + toEdge * toEdge))
+        }
+        return result
+    }
+
     companion object {
+        /** As much as [borderDistance] looks for */
+        const val FAR = 0.3f
         const val LAYERS = 4
         const val EDGES = 63
         const val AREA = 64

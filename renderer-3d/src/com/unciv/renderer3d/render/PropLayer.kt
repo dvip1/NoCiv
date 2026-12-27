@@ -6,8 +6,10 @@ import com.badlogic.gdx.graphics.VertexAttribute
 import com.badlogic.gdx.graphics.VertexAttributes.Usage
 import com.badlogic.gdx.graphics.glutils.ShaderProgram
 import com.badlogic.gdx.utils.Disposable
+import com.unciv.renderer3d.map.OverlayGrid
 import com.unciv.renderer3d.terrain.ChunkMesher
 import com.unciv.renderer3d.terrain.PropType
+import com.unciv.renderer3d.terrain.TerrainField
 
 /**
  * The props of all chunks in one view, which is the camera's or that of a shadow map. All of a type are drawn at once,
@@ -76,6 +78,30 @@ class PropLayer : Disposable {
             triangles += batch.triangles.toLong() * batch.count
         }
         return triangles
+    }
+
+    companion object {
+        /**
+         * Trees make room for borders, which have to stay visible in forests.
+         * Done here and not in the shader, as it would work that out for each corner of each tree in every frame.
+         */
+        fun clearBorders(props: Map<PropType, FloatArray>, grid: OverlayGrid): Map<PropType, FloatArray> {
+            if (grid.columns == 0) return props
+            return props.mapValues { (type, instances) -> if (type.yields) clearBorders(instances, grid) else instances }
+        }
+
+        private fun clearBorders(instances: FloatArray, grid: OverlayGrid): FloatArray {
+            val result = FloatArray(instances.size)
+            var size = 0
+            for (at in instances.indices step ChunkMesher.INSTANCE_FLOATS) {
+                val scale = TerrainField.smoothstep(0.09f, 0.25f, grid.borderDistance(instances[at], -instances[at + 2]))
+                if (scale == 0f) continue
+                instances.copyInto(result, size, at, at + ChunkMesher.INSTANCE_FLOATS)
+                result[size + 3] *= scale
+                size += ChunkMesher.INSTANCE_FLOATS
+            }
+            return result.copyOf(size)
+        }
     }
 
     override fun dispose() {
