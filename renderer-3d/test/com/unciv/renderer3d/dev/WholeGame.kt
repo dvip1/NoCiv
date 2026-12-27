@@ -160,7 +160,7 @@ internal object WholeGame {
     }
 
     /** Some decisions open a whole screen by themselves, like that for a free great person */
-    private fun closeOpenedScreens() {
+    internal fun closeOpenedScreens() {
         for (i in 1..5) {
             Thread.sleep(100)
             val name = onGL { UncivGame.Current.render(); UncivGame.Current.screen!!.javaClass.simpleName }

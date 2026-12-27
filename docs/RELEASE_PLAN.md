@@ -12,7 +12,7 @@ Last worked on: 27 December 2026.
 
 - **Done:** steps 1 and 2, and the first half of [step 3](#step-3-one-great-turn).
 - **Next, for the owner:** play one full game and write down what annoys.
-- **Next, for whoever codes:** the five worst annoyances, once they are known, and the clip for step 7. Steps 5 and 6 are done as far as code goes.
+- **Next, for whoever codes:** the five worst annoyances, once they are known. Steps 5 and 6 are done as far as code goes.
 - **On each other computer:** run the benchmark once and add its results.
 - **Still open:** a weak computer to test on, and the name NoCiv in the trademark registers.
 - **On another computer:** clone `https://github.com/dvip1/NoCiv.git`, then `./gradlew :desktop:run`. It needs JDK 21 or newer (25 is in use here), and the Android SDK only for Android. Saves and settings don't come along: from the sources they are in `android/assets`. The branch `experimental` is only on the owner's laptop.
@@ -186,7 +186,7 @@ Mods with their own models would need safe loading, checks, memory handling and 
 ## Step 7: Show it
 
 1. Read each subreddit's rules on self-promotion and AI first. Start where Unciv players are, then r/4Xgaming. r/civ comes once the first complaints are fixed.
-2. **The post:** 30 seconds of play, map and interface. Download and source. **One** request: "I'm looking for people who make better unit models than I can."
+2. **The post:** 30 seconds of play, map and interface ([the clip](CLIP.md), done, on the owner's laptop in `~/Videos`). Download and source. **One** request: "I'm looking for people who make better unit models than I can."
 3. Say plainly: made with a lot of AI help, played and maintained by you, based on Unciv. Only tested on Linux so far. No online multiplayer, and mods and macOS are hardly tested. Windows will warn about an unknown publisher.
 4. **Keep the two weeks after free.** Answer within a day, merge the first good contribution quickly, publish one update that names those who helped.
 

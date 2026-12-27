@@ -62,6 +62,7 @@ import kotlin.system.exitProcess
  * `--reasons` for what the user interface tells about buttons that are disabled,
  * `--late` for a huge map late in the game, with counts of draw calls and the time spent outside of drawing,
  * `--benchmark[=Low,High]` for how fast that is with each quality, written to `benchmark.md` - see [Benchmark],
+ * `--clip=old,modern` for films of scripted scenes, see [Clip],
  * `--city` for everything the city screen can do,
  * `--screens` for pictures of the other screens,
  * `--turn` for everything that wants attention during an ordinary turn,
@@ -191,7 +192,7 @@ object GameHarness {
         }
     }
 
-    private fun screenPosition(tile: Tile): Vector2 {
+    internal fun screenPosition(tile: Tile): Vector2 {
         val group = map.tileGroups[world.selectedGameView.getTile(tile)]!!
         return world.stage.stageToScreenCoordinates(map.tileToStageCoordinates(group, Vector2(27f, 26f)))
     }
@@ -246,6 +247,7 @@ object GameHarness {
         val hotseat = "hotseat" in options
         if ("benchmark" in options) return Benchmark.play(options)
         if ("late" in options) return LateGame.play(options)
+        if ("clip" in options) return Clip.play(options)
         if ("whole-game" in options) return WholeGame.play(options)
         val game = GameStarter.startNewGame(GameSetupInfo(GameParameters().apply {
             players = arrayListOf(Player("Rome", PlayerType.Human), Player("Greece", if (hotseat) PlayerType.Human else PlayerType.AI))
