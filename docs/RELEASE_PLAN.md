@@ -12,7 +12,7 @@ Last worked on: 27 December 2026.
 
 - **Done:** steps 1 and 2, and the first half of [step 3](#step-3-one-great-turn).
 - **Next, for the owner:** play one full game and write down what annoys.
-- **Next, for whoever codes:** [make Low really low](#2-make-low-really-low), beginning with a smaller 3D picture and the shadows. The benchmark is there, see [Performance](PERFORMANCE.md). Then the five worst annoyances.
+- **Next, for whoever codes:** a Medium that really is in the middle, then [choose the setting by itself](#3-choose-the-setting-by-itself). Low is [three times as fast](PERFORMANCE.md#what-helped-and-what-didnt), and High meets its target on the laptop. Then the five worst annoyances.
 - **On each other computer:** run the benchmark once and add its results.
 - **Still open:** a weak computer to test on, and the name NoCiv in the trademark registers.
 - **On another computer:** clone `https://github.com/dvip1/NoCiv.git`, then `./gradlew :desktop:run`. It needs JDK 21 or newer (25 is in use here), and the Android SDK only for Android. Saves and settings don't come along: from the sources they are in `android/assets`. The branch `experimental` is only on the owner's laptop.
@@ -108,11 +108,11 @@ The oldest that can work at all has OpenGL 3.3 (Intel: about 2012). Below that, 
 
 | Zoom | Low, 1080p | High, 1440p | Ultra, 1440p |
 |---|---|---|---|
-| near | 9.5 ms | 18.5 ms | 23.3 ms |
-| middle | 9.2 ms | 19.3 ms | 26.2 ms |
-| far | 9.2 ms | 19.6 ms | 26.0 ms |
+| near | 3.1 ms (was 9.5) | 13.2 ms (was 18.5) | 15.3 ms (was 23.3) |
+| middle | 3.6 ms (was 9.2) | 14.6 ms (was 19.3) | 17.3 ms (was 26.2) |
+| far | 4.7 ms (was 9.2) | 14.4 ms (was 19.6) | 17.1 ms (was 26.0) |
 
-The graphics card decides, the processor needs 2 to 6 ms. By its specifications a UHD 620 has roughly a seventh of the computing power, so **Low at 1080p has to come down to about 2 ms here**. Its median is 7.6 ms now. That is a rough guide until there is a real weak computer.
+**High on the usual computer is there.** By its specifications a UHD 620 has roughly a seventh of the computing power, so Low at 1080p should need about 2 ms here. Its median is 2.0 to 2.6 ms now, was 7.6. That is a rough guide until there is a real weak computer.
 
 ### 1. Measure properly first
 
@@ -124,18 +124,18 @@ The graphics card decides, the processor needs 2 to 6 ms. By its specifications 
 
 ### 2. Make Low really low
 
-Now Low has smaller shadow maps, no antialiasing and simpler models closer up, but it draws the same passes with the same shaders in full size. Medium differs from High only in antialiasing. Candidates, the most promising first. The first alone is [not enough](PERFORMANCE.md#what-the-numbers-say):
+What each change brought is in [Performance](PERFORMANCE.md#what-helped-and-what-didnt).
 
-| Idea | Helps |
-|---|---|
-| Draw the 3D picture smaller than the window and enlarge it. Interface and texts stay sharp. | Graphics card, probably the most |
-| Low without the second shadow map, or with simple round shadows only | Both |
-| Cheaper ground and water on Low: fewer texture reads, no refraction, no cloud shadows. The ground reads textures 16 to 61 times for a pixel, water 32 to 45 times. | Graphics card |
-| Without antialiasing, don't copy the finished picture once more | Graphics card |
-| Fewer draw calls when zoomed out: join props of neighboring chunks | Driver, old processors |
-| Simpler models far away, also for units, which have only one level now | Triangles |
-| Draw near chunks first, so hidden pixels are skipped | Graphics card |
-| Smaller texture formats | Memory, shared with the processor on weak laptops |
+- [x] Draw the 3D picture smaller than the window and enlarge it. Interface and texts stay sharp.
+- [x] One shadow map instead of two, and never more than one drawn anew in a frame, at any quality
+- [x] Fewer texture reads for ground and shadows
+- [x] Without antialiasing, no copy of the finished picture
+- [x] Fewer draw calls: all props of a kind at once, at any quality. Zoomed out about 225 instead of 1,770.
+- [ ] Try it on a real weak computer. **Nothing more before that**, as the last two changes brought little.
+
+If that isn't enough there: simpler models far away, also for units, which have only one level now. Near chunks first, so hidden pixels are skipped. Water without refraction. Smaller texture formats, for memory.
+
+**Medium** takes three times as long as Low and is nearly as slow as High. It needs a place in the middle before the game can choose by itself, such as a 3D picture of 0.75.
 
 ### 3. Choose the setting by itself
 

@@ -8,11 +8,11 @@ How fast the game is, measured. What is to be done about it is in the [release p
 
 On Windows, or to see it, without the first two words and with `gradlew.bat`. The screen must be at least as large as the window. `--benchmark=Low,High` measures only those. It takes about 5 minutes for all four, and writes `benchmark.md` with the tables below and a `.csv` for each with every single frame.
 
-It shows the crowded late game of `--late` (40 cities, 222 units), animated. The camera moves the same way every time: 480 frames of scrolling, then 120 of quick dragging, which needs both shadow maps in every frame.
+It shows the crowded late game of `--late` (40 cities, 222 units), animated. The camera moves the same way every time: 480 frames of scrolling, then 120 of quick dragging, which needs new shadows all the time.
 
 - **Median, 95%, Worst:** milliseconds from one finished frame to the next, by the clock of the graphics card. 60 frames per second are 16.7 ms.
 - **Processor:** preparing a frame, including the driver. It works at the same time as the graphics card, so the slower of the two decides.
-- **Parts:** what the graphics card needs for each. "Copy" is the finished picture without water, copied for the water to refract. With antialiasing it also gets smoothed there. "Final" puts all together.
+- **Parts:** what the graphics card needs for each, on average, as shadows are not drawn in every frame. "Copy" is the finished picture without water, copied for the water to refract, and smoothed. Low has no antialiasing and doesn't need it. "Final" puts all together.
 
 **To compare fairly:**
 
@@ -24,78 +24,86 @@ It shows the crowded late game of `--late` (40 cities, 222 units), animated. The
 
 ### Radeon 860M laptop
 
-AMD Ryzen AI 7 350 (16 threads), Fedora 45, Mesa 26.3.2, Java 25, mains power, "balanced" profile. 27 December 2026, commit `a90ca0374`.
+AMD Ryzen AI 7 350 (16 threads), Fedora 45, Mesa 26.3.2, Java 25, mains power, "balanced" profile. 27 December 2026, commit `dea8ae2c5`.
 
 | | 1920x1080 | 2560x1440 |
 |---|---|---|
-| Next turn until one can play, median (worst) of 7 | 1.1 s (1.5 s) | 1.1 s (1.5 s) |
-| Start until the main menu | 1.5 s | 1.7 s |
-| Loading the late game, until the map is complete | 1.5 s | 1.7 s |
-| Memory: Java objects, altogether | 69 MB, 939 MB | 69 MB, 1,022 MB |
+| Next turn until one can play, median (worst) of 7 | 0.7 s (1.0 s) | 0.8 s (1.1 s) |
+| Start until the main menu | 1.4 s | 1.3 s |
+| Loading the late game, until the map is complete | 0.8 s | 0.4 s |
+| Memory: Java objects, altogether | 65 MB, 987 MB | 66 MB, 971 MB |
 
 **1920x1080**
 
 | Quality | Zoom | Median | 95% | Worst | Processor | Graphics card | Draw calls | Triangles |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Low | near | 7.57 | 9.47 | 24.94 | 2.27 | 7.47 | 528 | 1.90M |
-| Low | middle | 7.56 | 9.19 | 12.90 | 2.76 | 7.50 | 917 | 2.65M |
-| Low | far | 7.70 | 9.23 | 9.65 | 3.52 | 7.70 | 1,772 | 3.64M |
-| Medium | near | 9.67 | 11.43 | 13.02 | 2.39 | 9.36 | 522 | 1.88M |
-| Medium | middle | 9.69 | 12.27 | 14.47 | 2.92 | 9.68 | 948 | 2.73M |
-| Medium | far | 9.90 | 12.26 | 12.68 | 3.81 | 9.90 | 1,773 | 3.64M |
-| High | near | 11.02 | 12.71 | 14.26 | 2.44 | 10.82 | 523 | 1.88M |
-| High | middle | 11.45 | 14.07 | 14.74 | 3.16 | 11.43 | 950 | 2.73M |
-| High | far | 11.75 | 14.14 | 14.69 | 4.23 | 11.75 | 1,769 | 3.64M |
-| Ultra | near | 14.34 | 18.14 | 20.71 | 2.72 | 14.00 | 522 | 1.88M |
-| Ultra | middle | 14.99 | 21.03 | 21.91 | 3.73 | 14.99 | 947 | 2.73M |
-| Ultra | far | 15.21 | 20.73 | 21.59 | 5.06 | 15.21 | 1,743 | 3.58M |
+| Low | near | 2.02 | 3.07 | 9.97 | 1.31 | 2.01 | 145 | 1.01M |
+| Low | middle | 2.07 | 3.59 | 5.97 | 1.45 | 2.02 | 177 | 1.06M |
+| Low | far | 2.55 | 4.72 | 6.78 | 1.76 | 2.53 | 224 | 1.81M |
+| Medium | near | 7.37 | 8.05 | 18.83 | 2.10 | 7.35 | 171 | 1.62M |
+| Medium | middle | 8.01 | 8.60 | 9.11 | 2.11 | 8.00 | 214 | 2.13M |
+| Medium | far | 7.66 | 8.25 | 9.77 | 2.57 | 7.64 | 265 | 2.34M |
+| High | near | 8.45 | 9.00 | 9.45 | 2.03 | 8.45 | 171 | 1.61M |
+| High | middle | 9.52 | 10.02 | 10.30 | 2.45 | 9.52 | 214 | 2.13M |
+| High | far | 9.02 | 9.88 | 10.49 | 2.93 | 9.02 | 265 | 2.34M |
+| Ultra | near | 10.28 | 11.00 | 11.83 | 2.17 | 10.27 | 171 | 1.62M |
+| Ultra | middle | 11.88 | 12.54 | 12.95 | 2.66 | 11.87 | 214 | 2.13M |
+| Ultra | far | 11.34 | 12.56 | 12.96 | 3.57 | 11.34 | 265 | 2.34M |
 
 | Quality | Zoom | Interface | Shadows | Units | Props | Ground | Copy | Water | Effects | Final |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Low | near | 0.23 | 0.91 | 0.20 | 2.22 | 1.86 | 0.55 | 0.57 | 0.01 | 0.26 |
-| Low | middle | 0.22 | 1.59 | 0.17 | 1.42 | 2.43 | 0.56 | 0.63 | 0.01 | 0.27 |
-| Low | far | 0.24 | 2.01 | 0.21 | 1.79 | 1.79 | 0.55 | 0.66 | 0.00 | 0.26 |
-| Medium | near | 0.24 | 1.68 | 0.31 | 2.63 | 2.26 | 0.70 | 0.59 | 0.01 | 0.26 |
-| Medium | middle | 0.23 | 2.36 | 0.28 | 2.08 | 3.00 | 0.73 | 0.70 | 0.01 | 0.27 |
-| Medium | far | 0.25 | 2.81 | 0.31 | 2.30 | 2.30 | 0.71 | 0.70 | 0.00 | 0.26 |
-| High | near | 0.24 | 1.71 | 0.37 | 3.16 | 2.80 | 1.01 | 0.63 | 0.01 | 0.26 |
-| High | middle | 0.23 | 2.43 | 0.33 | 2.53 | 3.75 | 1.08 | 0.73 | 0.01 | 0.27 |
-| High | far | 0.25 | 2.91 | 0.39 | 2.78 | 3.02 | 1.07 | 0.73 | 0.00 | 0.26 |
-| Ultra | near | 0.24 | 4.44 | 0.39 | 3.46 | 2.98 | 1.01 | 0.67 | 0.01 | 0.26 |
-| Ultra | middle | 0.23 | 5.52 | 0.34 | 2.80 | 4.00 | 1.08 | 0.78 | 0.01 | 0.27 |
-| Ultra | far | 0.25 | 5.89 | 0.40 | 2.98 | 3.21 | 1.07 | 0.76 | 0.00 | 0.26 |
+| Low | near | 0.24 | 0.22 | 0.10 | 0.51 | 0.66 | 0.00 | 0.26 | 0.00 | 0.18 |
+| Low | middle | 0.23 | 0.26 | 0.09 | 0.64 | 0.55 | 0.00 | 0.25 | 0.00 | 0.19 |
+| Low | far | 0.25 | 0.38 | 0.14 | 0.82 | 0.69 | 0.00 | 0.33 | 0.00 | 0.19 |
+| Medium | near | 0.24 | 0.71 | 0.32 | 2.05 | 2.27 | 0.71 | 0.59 | 0.01 | 0.26 |
+| Medium | middle | 0.23 | 1.00 | 0.25 | 1.57 | 2.89 | 0.73 | 0.69 | 0.01 | 0.27 |
+| Medium | far | 0.24 | 1.09 | 0.28 | 1.68 | 2.18 | 0.72 | 0.73 | 0.00 | 0.26 |
+| High | near | 0.23 | 0.68 | 0.35 | 2.35 | 2.76 | 1.01 | 0.58 | 0.01 | 0.26 |
+| High | middle | 0.22 | 0.99 | 0.30 | 1.94 | 3.62 | 1.08 | 0.68 | 0.01 | 0.26 |
+| High | far | 0.25 | 1.08 | 0.34 | 2.06 | 2.90 | 1.07 | 0.73 | 0.00 | 0.26 |
+| Ultra | near | 0.23 | 1.66 | 0.36 | 2.50 | 2.89 | 1.01 | 0.61 | 0.01 | 0.26 |
+| Ultra | middle | 0.22 | 2.22 | 0.30 | 2.13 | 3.82 | 1.08 | 0.72 | 0.01 | 0.27 |
+| Ultra | far | 0.24 | 2.38 | 0.34 | 2.23 | 3.08 | 1.07 | 0.76 | 0.00 | 0.26 |
 
 **2560x1440**
 
 | Quality | Zoom | Median | 95% | Worst | Processor | Graphics card | Draw calls | Triangles |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Low | near | 11.49 | 13.56 | 28.37 | 2.59 | 11.23 | 508 | 1.92M |
-| Low | middle | 11.78 | 13.36 | 17.42 | 3.22 | 11.65 | 902 | 2.68M |
-| Low | far | 11.75 | 13.20 | 13.51 | 3.97 | 11.75 | 1,729 | 3.59M |
-| Medium | near | 14.55 | 16.24 | 18.05 | 2.84 | 13.98 | 508 | 1.92M |
-| Medium | middle | 14.41 | 17.15 | 18.41 | 3.37 | 14.34 | 930 | 2.76M |
-| Medium | far | 14.56 | 17.01 | 17.64 | 4.50 | 14.56 | 1,759 | 3.65M |
-| High | near | 16.44 | 18.52 | 20.57 | 3.03 | 15.77 | 502 | 1.90M |
-| High | middle | 16.81 | 19.31 | 20.21 | 3.94 | 16.79 | 932 | 2.76M |
-| High | far | 17.37 | 19.61 | 23.04 | 5.01 | 17.37 | 1,729 | 3.59M |
-| Ultra | near | 20.27 | 23.32 | 25.53 | 3.02 | 18.82 | 507 | 1.92M |
-| Ultra | middle | 20.20 | 26.24 | 27.65 | 4.10 | 20.17 | 933 | 2.76M |
-| Ultra | far | 20.48 | 25.95 | 27.05 | 5.53 | 20.48 | 1,729 | 3.59M |
+| Low | near | 2.94 | 3.68 | 9.86 | 1.45 | 2.93 | 148 | 1.04M |
+| Low | middle | 3.06 | 4.15 | 7.67 | 1.71 | 3.05 | 179 | 1.11M |
+| Low | far | 3.52 | 5.38 | 6.20 | 2.13 | 3.51 | 226 | 1.86M |
+| Medium | near | 10.72 | 11.31 | 28.42 | 2.46 | 10.72 | 174 | 1.65M |
+| Medium | middle | 11.70 | 12.39 | 12.85 | 3.57 | 11.69 | 218 | 2.18M |
+| Medium | far | 11.24 | 11.92 | 12.17 | 3.39 | 11.23 | 268 | 2.41M |
+| High | near | 12.56 | 13.16 | 13.51 | 2.99 | 12.55 | 174 | 1.65M |
+| High | middle | 13.99 | 14.59 | 15.24 | 4.16 | 13.99 | 218 | 2.19M |
+| High | far | 13.38 | 14.40 | 14.77 | 4.77 | 13.38 | 268 | 2.41M |
+| Ultra | near | 14.53 | 15.28 | 15.70 | 4.20 | 14.53 | 174 | 1.65M |
+| Ultra | middle | 16.55 | 17.28 | 18.01 | 4.51 | 16.55 | 218 | 2.19M |
+| Ultra | far | 15.79 | 17.10 | 17.71 | 4.76 | 15.78 | 268 | 2.41M |
 
 | Quality | Zoom | Interface | Shadows | Units | Props | Ground | Copy | Water | Effects | Final |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Low | near | 0.39 | 0.95 | 0.32 | 3.21 | 3.12 | 0.99 | 1.00 | 0.01 | 0.45 |
-| Low | middle | 0.39 | 1.78 | 0.26 | 2.10 | 3.95 | 1.01 | 1.08 | 0.01 | 0.46 |
-| Low | far | 0.40 | 2.24 | 0.30 | 2.61 | 3.24 | 0.97 | 1.07 | 0.00 | 0.45 |
-| Medium | near | 0.40 | 1.77 | 0.53 | 3.96 | 3.74 | 1.23 | 1.08 | 0.01 | 0.45 |
-| Medium | middle | 0.39 | 2.63 | 0.46 | 2.97 | 4.80 | 1.29 | 1.16 | 0.01 | 0.46 |
-| Medium | far | 0.41 | 3.08 | 0.51 | 3.30 | 4.01 | 1.25 | 1.14 | 0.00 | 0.45 |
-| High | near | 0.41 | 1.87 | 0.61 | 4.41 | 4.44 | 1.74 | 1.12 | 0.01 | 0.45 |
-| High | middle | 0.40 | 2.63 | 0.52 | 3.56 | 5.83 | 1.90 | 1.17 | 0.01 | 0.46 |
-| High | far | 0.41 | 3.12 | 0.60 | 3.82 | 5.06 | 1.85 | 1.17 | 0.00 | 0.45 |
-| Ultra | near | 0.40 | 4.74 | 0.62 | 4.75 | 4.62 | 1.74 | 1.14 | 0.01 | 0.46 |
-| Ultra | middle | 0.40 | 5.79 | 0.53 | 3.80 | 6.04 | 1.91 | 1.23 | 0.01 | 0.46 |
-| Ultra | far | 0.41 | 6.15 | 0.59 | 3.99 | 5.22 | 1.86 | 1.17 | 0.00 | 0.45 |
+| Low | near | 0.39 | 0.23 | 0.12 | 0.70 | 0.95 | 0.00 | 0.38 | 0.00 | 0.31 |
+| Low | middle | 0.39 | 0.28 | 0.12 | 0.85 | 0.92 | 0.00 | 0.37 | 0.00 | 0.32 |
+| Low | far | 0.40 | 0.36 | 0.16 | 1.03 | 1.02 | 0.00 | 0.51 | 0.00 | 0.31 |
+| Medium | near | 0.39 | 0.70 | 0.50 | 2.78 | 3.52 | 1.22 | 0.94 | 0.01 | 0.45 |
+| Medium | middle | 0.39 | 1.02 | 0.42 | 2.18 | 4.52 | 1.29 | 1.05 | 0.01 | 0.46 |
+| Medium | far | 0.39 | 1.12 | 0.45 | 2.34 | 3.69 | 1.25 | 1.10 | 0.00 | 0.45 |
+| High | near | 0.38 | 0.70 | 0.55 | 3.31 | 4.25 | 1.74 | 0.95 | 0.01 | 0.45 |
+| High | middle | 0.38 | 1.01 | 0.47 | 2.74 | 5.60 | 1.90 | 1.03 | 0.01 | 0.46 |
+| High | far | 0.40 | 1.11 | 0.52 | 2.87 | 4.80 | 1.85 | 1.09 | 0.00 | 0.45 |
+| Ultra | near | 0.39 | 1.70 | 0.57 | 3.51 | 4.44 | 1.74 | 0.97 | 0.01 | 0.45 |
+| Ultra | middle | 0.39 | 2.27 | 0.48 | 3.00 | 5.84 | 1.90 | 1.09 | 0.01 | 0.46 |
+| Ultra | far | 0.40 | 2.43 | 0.51 | 3.07 | 5.01 | 1.85 | 1.11 | 0.00 | 0.45 |
+
+**Before "[make Low really low](RELEASE_PLAN.md#2-make-low-really-low)"**, commit `a90ca0374`, median / 95%. All its numbers are in the history of this file.
+
+| Zoom | Low, 1080p | High, 1080p | High, 1440p | Ultra, 1440p | Draw calls |
+|---|---|---|---|---|---|
+| near | 7.57 / 9.47 | 11.02 / 12.71 | 16.44 / 18.52 | 20.27 / 23.32 | about 520 |
+| middle | 7.56 / 9.19 | 11.45 / 14.07 | 16.81 / 19.31 | 20.20 / 26.24 | about 940 |
+| far | 7.70 / 9.23 | 11.75 / 14.14 | 17.37 / 19.61 | 20.48 / 25.95 | about 1,750 |
 
 ### Still to be measured
 
@@ -105,13 +113,26 @@ AMD Ryzen AI 7 350 (16 threads), Fedora 45, Mesa 26.3.2, Java 25, mains power, "
 
 ## What the numbers say
 
-- **The graphics card decides**, at every quality. The processor needs 2 to 6 ms. An old one may need several times that, most of all when zoomed out, with about 1,750 draw calls.
-- **High at 1440p misses its target** by about 3 ms: 95% of frames take up to 19.6 ms.
-- **Low at 1080p needs about 7.6 ms**, and should come down to about 2.
-- **Drawing the 3D picture smaller helps most, but is not enough.** From 1080p to 1440p there are 1.8 times as many pixels, and Low takes 1.5 times as long. So about 2.4 ms don't depend on the size, mostly shadows and shapes. With half the width and height, Low would still need nearly 4 ms. This is a calculation, not a measurement.
-- **On Low, ground, props and shadows** take about three quarters of the time.
-- **Shadows on Ultra** take 4 to 6 ms, more than twice those of High.
-- **The first look at a place stutters:** single frames of 20 to 28 ms, only the first time and close up. The cause is not known yet.
+- **High at 1440p meets its target:** 95% of frames take at most 14.6 ms, of 16.7.
+- **Low at 1080p needs 2.0 to 2.6 ms**, a third of what it did. That is about where it should be for a weak computer, but this is an estimate. Only a real one can tell.
+- **Zoomed out is the slowest on Low**, for the graphics card and the processor. The slow frames are those with new shadows.
+- **There is a big gap between Low and Medium**, which takes three times as long and is nearly as slow as High. Computers in between have no good setting yet.
+- **The processor** needs 1.3 to 5 ms. An old one may need several times that.
+- **The first look at a place stutters:** one or two single frames of 10 ms on Low and up to 28 ms on Medium, only close up, and only after the start or a change of quality. No part of the picture accounts for it, so it probably is the driver moving models into graphics memory. Not proven.
+
+### What helped, and what didn't
+
+For Low at 1080p, median of near / middle / far:
+
+| Change | Afterwards |
+|---|---|
+| Before | 7.57 / 7.56 / 7.70 |
+| Smaller 3D picture (0.6), one shadow map, fewer texture reads, no copy without antialiasing, never two shadow maps in one frame | 3.41 / 3.13 / 3.77 |
+| All props of a kind in one draw call (`PropLayer`) | 2.13 / 2.21 / 2.90 |
+| Room for borders in forests made once on the processor, not for each corner of each tree | 2.03 / 2.08 / 2.55 |
+| Shadows only drawn anew for units that move, not for those that come into sight | The same, but 95% when zoomed out 6.1 to 5.6 |
+
+Tried and dropped: simpler light on props (0.1 ms).
 
 ### Texture reads for each pixel
 
@@ -122,4 +143,5 @@ Counted in the shaders, at least and at most. The most is only reached where eve
 | 16 to 61, unexplored 6 to 7 | 32 to 45 | 12 to 22 | 0 to 6 | 2 |
 
 - Shadows are 9 of these, or 18 where both shadow maps meet.
-- No shader has switches yet. Setting the strength of shadows, clouds or foam to 0 hides them, but still reads the textures.
+- These are for Medium and up. Low reads fewer: `SIMPLE` takes 4 instead of 9 for shadows and one texture for the ground, `ONE_SHADOW_MAP` leaves out the second.
+- Setting the strength of shadows, clouds or foam to 0 hides them, but still reads the textures.

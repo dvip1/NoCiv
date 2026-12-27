@@ -53,6 +53,8 @@ Sandbox options: `--columns=66 --rows=42 --wrap` (larger, wrapping map), `--qual
   default), for which `FramePacer` asks for about 30 frames per second as long as somebody can see the map. Everything else ends by itself, and
   without the setting the GPU is idle then. The harness counts frames. Idle movement must not change instance data (see `UnitLayer.hasChanged`),
   or shadows are drawn anew each frame; let `u_idle` do it in the shader.
+- Props of all chunks: `PropLayer` draws all of a kind at once, one layer for the camera and one for each shadow map. What a quality does is in `QualitySettings`;
+  its `switches` become `#define`s in the shaders (`SIMPLE`, `ONE_SHADOW_MAP`). Shadows are only drawn anew for `UnitLayer.hasMovedShadows`.
 - Light by region: `ClimateGrid` is a small blurred texture of how warm, humid and cold explored land is, used by `finish` in `common.glsl`.
 - Flags and city labels: `MapLabels` (core) keeps them apart. Icons of resources that `Scenery.hasModel` knows shrink when zoomed in.
 - Cost: `--late` plays a crowded late game and prints draw calls, triangles by kind and CPU time without drawing. `--benchmark` measures
