@@ -35,12 +35,14 @@ class Build:
             self.uvs.append(((cell % 4 + .02 + .96 * u) / 4, 1 - (cell // 4 + .02 + .96 * v) / ROWS))
 
     def wall(self, points, cell, color, texel=.22):
-        """Quad with world scaled texture, first edge horizontal"""
+        """Up to 5 corners with world scaled texture, first edge horizontal"""
         p = [Vector(q) for q in points]
         w = min((p[1] - p[0]).length / texel, 1)
         h = min((p[-1] - p[0]).length / texel, 1)
         u, v = self.rnd.random() * (1 - w), self.rnd.random() * (1 - h)
         uvs = [(u, v + h), (u + w, v + h), (u + w, v), (u, v)] if len(p) == 4 else [(u, v + h), (u + w, v + h), (u + w / 2, v)]
+        # More corners: halfway up the sides, and around the top
+        if len(p) == 5: uvs = [uvs[0], uvs[1], (u + w, v + h / 2), uvs[2], (u, v + h / 2)]
         self.face(p, uvs, cell, color)
 
     def box(self, m, w, d, h, cell, color, texel=.22, taper=1.0, top=True):
