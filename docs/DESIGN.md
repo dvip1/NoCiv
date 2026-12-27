@@ -1,6 +1,8 @@
 # Design of the interface
 
-How screens look and behave while the world map is shown in 3D. The model is Civ VI: calm, dark panels, clear order, the map stays in view.
+How screens look and behave while the world map is shown in 3D. Keep the map in view and make the next decision easy to find.
+
+For the proposed visual direction, see [Design references](DESIGN_REFERENCES.md) and [Leader portraits](LEADER_PORTRAITS.md). The conventions below describe the current interface.
 
 ## Principles
 

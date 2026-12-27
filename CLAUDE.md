@@ -1,6 +1,6 @@
 # NoCiv
 
-A fork of [Unciv](https://github.com/yairm210/Unciv) with a 3D world map and a new interface for desktop. Aim for the look, depth and simplicity of Civ VI.
+A fork of [Unciv](https://github.com/yairm210/Unciv) with a 3D world map and a new interface for desktop. See [Design references](docs/DESIGN_REFERENCES.md) for NoCiv's visual direction.
 
 **Current focus: a first release**, step by step in [docs/RELEASE_PLAN.md](docs/RELEASE_PLAN.md). Nothing that isn't in there.
 

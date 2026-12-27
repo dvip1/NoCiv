@@ -1,6 +1,6 @@
 # Simplicity: depth without clutter
 
-The goal is a game as deep as Civ VI and just as clear to play. Rich strategy should come from interesting decisions and systems that interact, not from wrestling with the interface, hunting through menus, or repeating chores every turn.
+The goal is a game where a player can understand a choice in one turn and feel its consequences many turns later. Keep the [interface](DESIGN.md) clear and let the depth come from how decisions interact.
 
 ## Principles
 

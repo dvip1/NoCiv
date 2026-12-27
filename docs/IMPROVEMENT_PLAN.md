@@ -193,4 +193,4 @@ So these three are ideas of our own rather than common requests. Unciv itself wo
 
 - Which "core things" are missed most? This list is a guess until there are more notes.
 - Should gameplay stay identical to Unciv, or may this fork go its own way?
-- Is Civ VI the model for the other screens too?
+- Which parts of the [visual direction](DESIGN_REFERENCES.md) carry across the map, menus and diplomacy?
