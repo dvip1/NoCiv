@@ -1,0 +1,50 @@
+# Builds and tests every pull request, and what gets merged. It can only read, and publishes nothing.
+name: Build and test
+
+on:
+  pull_request:
+  push:
+    branches: [ renderer-3d ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5.7.0
+        with:
+          distribution: 'temurin'
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6.4.1
+
+      # Android is not part of this project's releases, and is left out where there is no Android SDK
+      - name: Build and test
+        run: env -u ANDROID_HOME ./gradlew :tests:test :renderer-3d:test :desktop:dist --parallel --continue
+
+      - name: Keep the reports of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: test-reports
+          path: '*/build/reports/tests'
+          retention-days: 7
+
+      # So a change can be tried without building it: java -jar NoCiv.jar
+      - name: Keep the game
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: NoCiv.jar
+          path: desktop/build/libs/NoCiv.jar
+          retention-days: 14
