@@ -1,18 +1,20 @@
 """The bust below the chin, in the frame of the head (centimetres, eyes at height 0):
-white stock and ruffles, buff waistcoat, the blue coat with buff facings, epaulettes."""
+white stock and ruffles, buff waistcoat, the blue coat with buff facings and long tails, epaulettes."""
 import math, bpy
 from sculpt import *
 from scene import material, curve
 
-BOTTOM = -37.
+WAIST, HEM, TAILS = -64., -88., -122.
 
 def body(P):
-    """Shoulders and chest, the shape everything else is tailored to."""
+    """Shoulders, chest and hips, the shape everything else is tailored to."""
     x, y, z = P; ax = np.abs(x); S = (ax, y, z)
-    d = ell(P, (0, 2.6, -31), (13.5, 9.2, 13))
-    d = smin(d, chain(S, [(3.0, 3.0, -17.2, 4.6), (10.5, 3.2, -20.6, 4.3), (16.5, 2.8, -24.0, 3.7)], 3), 4)   # sloping shoulders
-    d = smin(d, ell(S, (16.0, 2.6, -30), (5.4, 6.0, 9)), 4)
-    d = smin(d, ell(S, (6.5, -2.6, -27), (7.2, 4.4, 7)), 4)                  # chest
+    d = ell(P, (0, 2.6, -32), (13.5, 9.2, 13))
+    d = smin(d, chain(S, [(3.0, 3.0, -17.2, 4.6), (10.5, 3.2, -20.6, 4.3), (16.5, 2.8, -25.0, 3.9)], 3), 4)   # sloping shoulders
+    d = smin(d, ell(S, (6.5, -2.6, -28), (7.6, 4.6, 8)), 4)                  # chest
+    d = smin(d, ell(P, (0, 1.8, -47), (14.0, 9.2, 15)), 5)                   # ribs
+    d = smin(d, ell(P, (0, 1.0, -63), (13.4, 9.4, 13)), 5)                   # belly
+    d = smin(d, ell(P, (0, 2.6, -76), (15.2, 10.0, 12)), 5)                  # hips
     d = smin(d, cap(P, (0, 2.6, -10), (0, 2.6, -22), 5.6, 6.6), 2.5)
     return d
 
@@ -26,40 +28,61 @@ def chest_y(x, z, off=0.):
         hi = np.where(inside, m, hi); lo = np.where(inside, lo, m)
     return lo
 
-def vee(x, z): return np.abs(x) - (1.7 + .30*np.clip(z + 34, 0, 20))       # the open front of the coat
-def lapel(x, z): return smax(-vee(x, z), vee(x, z) - F(3.3), .3)
+def vee(x, z):                                                             # the open front of the coat
+    return np.abs(x) - (1.7 + .30*np.clip(z + 34, 0, 20) + .30*np.clip(-56 - z, 0, 34))
+def lapel(x, z): return smax(smax(-vee(x, z), vee(x, z) - F(3.3), .3), F(WAIST + 1) - z, .3)
+
+def skirt(P):
+    """The skirts of the coat, flaring from the waist, the tails longer at the back."""
+    x, y, z = P
+    t = np.clip((F(WAIST) - z)/45, 0, 1)
+    ax_, ay = F(13.6) + F(8.0)*t, F(10.0) + F(5.9)*t
+    a = np.arctan2(y - F(2.6), x)
+    pleat = F(.9)*t*np.sin(a*11)*np.clip((y - 4)/6, 0, 1)
+    r = (np.sqrt((x/ax_)**2 + ((y - F(2.6))/ay)**2) - 1)*np.minimum(ax_, ay)
+    d = np.abs(r - pleat) - F(.55)
+    low = F(HEM - 8) - (F(HEM - 8) - F(TAILS))*np.clip((y - 1)/9, 0, 1)
+    d = smax(d, low - z, .5)
+    return smax(d, z - F(WAIST + 3), .4)
 
 def coat(P):
     x, y, z = P; ax = np.abs(x)
     n = noise(x, y, z, 4.)
     d = body(P) - F(.95) - F(.10)*n
-    d = d - F(.22)*np.exp(-((ax - 11.5 - .25*(z + 25))/1.0)**2)*np.clip((-z - 24)/6, 0, 1)   # fold at the armpit
-    d = d + F(.32)*np.exp(-((ax - 14.0 + .12*(z + 25))/.22)**2)*(z < -21)                      # sleeve seam
-    front = np.clip(-(y + 1)/2, 0, 1)
-    face = smax(lapel(x, z), y + F(0), .2)
-    d = smin(d, smax(body(P) - F(1.55), face, .25), .15)                                       # the lapels lie on top
-    hole = smax(smax(vee(x, z), y - F(0), .3), F(-40) - z, .2)
+    d = smax(d, F(WAIST - 8) - z, 4)
+    d = smin(d, skirt(P), 2.2)
+    d = d + F(.14)*np.exp(-(x/.2)**2)*(y > 0)*(z < -30)                                        # back seam
+    front = smax(lapel(x, z), y + F(0), .2)
+    d = smin(d, smax(body(P) - F(1.55), front, .25), .15)                                      # the lapels lie on top
+    hole = smax(smax(vee(x, z), y - F(1), .3), F(TAILS - 4) - z, .2)
     d = cut(d, hole, .25)
-    d = cut(d, cap(P, (0, 2.4, -8), (0, 2.0, -20.5), 6.5, 6.2), 1.0)
-    return smax(d, F(BOTTOM) + F(.011)*x*x - z, .8)
+    return cut(d, cap(P, (0, 2.4, -8), (0, 2.0, -20.5), 6.5, 6.2), 1.0)
 
 BLUE, BUFF = np.array((.016, .034, .095)), np.array((.52, .37, .15))
+def paint_coat_cloth(co, c1, c2):
+    n = noise(*co.T.astype(F), .5); m = noise(*co.T.astype(F), 5.)
+    c = np.tile(BLUE, (len(co), 1))*(1 + .10*n + .07*m)[:, None]
+    c = mix(c, c*.45, step(-.05, -.5, c1)*.6)
+    return mix(c, np.minimum(c*1.5, 1), step(.08, .45, c1)*.5)
 def paint_coat(co, c1, c2):
     x, y, z = (co[:, i].astype(F) for i in range(3))
     n = noise(x, y, z, .5); m = noise(x, y, z, 5.)
     buff = step(-.12, .12, -lapel(x, z))*step(0, -1.5, y)
-    c = mix(np.tile(BLUE, (len(co), 1)), np.tile(BUFF, (len(co), 1)), buff)
+    turnback = step(1.3, .7, vee(x, z))*step(WAIST + 2, WAIST - 1, z)*step(3, 1, y)       # the lining shows at the edges
+    c = mix(np.tile(BLUE, (len(co), 1)), np.tile(BUFF, (len(co), 1)), np.maximum(buff, turnback))
     c = c*(1 + .10*n + .07*m)[:, None]
     c = mix(c, c*.45, step(-.05, -.5, c1)*.6)
     return mix(c, np.minimum(c*1.5, 1), step(.08, .45, c1)*.5)
 
 def waistcoat(P):
     x, y, z = P
-    d = body(P) - F(.35)
+    d = body(P) - F(.35) - F(1.3)*np.clip((-66 - z)/10, 0, 1)             # over the breeches
     d = d + F(.3)*np.exp(-(x/.14)**2)*(y < 0)*(z < -28)
+    d = d - F(.5)*np.exp(-((z - WAIST)/.9)**2)                                  # a belt under it
     d = cut(d, smax(np.abs(x) - (.3 + .33*np.clip(z + 31, 0, 20)), y, .2), .3)     # opens for the ruffles
     d = cut(d, cap(P, (0, 2.4, -8), (0, 2.0, -20.5), 6.4, 6.1), .8)
-    return smax(d, F(BOTTOM + .1) - z, .3)
+    d = cut(d, smax(np.abs(x) - F(.45)*np.clip(-76 - z, 0, 12), y, .2), .2)
+    return smax(d, F(HEM) + F(4.5) - np.clip(np.abs(np.abs(x) - 5), 0, 4.5) - z, .3)
 def paint_buff(co, c1, c2):
     n = noise(*co.T.astype(F), .5)
     c = np.tile(BUFF*.95, (len(co), 1))*(1 + .09*n)[:, None]
@@ -194,12 +217,12 @@ def gold_bright():
 def buttons(gold):
     obs = []
     for s in (-1, 1):
-        for z in (-21.6, -25.0, -28.4, -31.8):
-            x = s*(1.7 + .30*(z + 34) + 2.45)
+        for z in (-21.6, -26.0, -30.4, -35.0, -40.0, -45.0, -50.0, -55.0, -60.0):
+            x = s*(1.7 + .30*min(max(z + 34, 0), 20) + 2.45)
             y = float(chest_y(x, z, 1.55)[0])
-            obs.append(button('Button coat', (x, y - .05, z), (x*.05, -1, .15), .8, gold))
-    for z in (-31.6, -34.4):
-        obs.append(button('Button waistcoat', (.75, float(chest_y(.75, z, .38)[0]), z), (0, -1, .1), .5, gold))
+            obs.append(button('Button coat', (x, y - .05, z), (x*.05, -1, .15 if z > -34 else 0), .8, gold))
+    for z in (-37, -42, -47, -52, -57, -62, -68, -73):
+        obs.append(button('Button waistcoat', (.75, float(chest_y(.75, z, .38)[0]), z), (0, -1, .05), .55, gold))
     return obs
 
 def ribbon(mat):
@@ -212,28 +235,15 @@ def ribbon(mat):
         obs.append(curve('Ribbon end', [(s*.5, y + 1.5, z - .3), (s*1.6, y + 2.5, z - 2.6), (s*2.2, y + 2.4, z - 5.4)], .38, mat, radii=(1, 1, .7)))
     return obs
 
-def socle(P):
-    """A turned wooden foot, as under a bust on a shelf."""
-    x, y, z = P; r = np.sqrt(x*x + (y - 2.4)**2)
-    h = z - F(BOTTOM)
-    prof = np.interp(np.clip(h, -12, 0), [-12, -10.2, -9.4, -7.5, -5, -2.4, -1.2, 0], [9.6, 9.4, 7.6, 5.0, 4.4, 6.2, 8.6, 8.8])
-    d = smax(r - prof.astype(F), h, .4)
-    return smax(d, F(-12) - h, .4)
-def paint_wood(co, c1, c2):
-    x, y, z = co.T; g = noise(np.arctan2(y, x).astype(F)*2, (z*.6).astype(F), (0*x).astype(F), .5)
-    c = np.tile(np.array((.085, .044, .025)), (len(co), 1))*(1 + .28*g)[:, None]
-    return mix(c, c*2.0, step(.08, .4, c1)*.5)
-
 def jobs(mats, k):
     wool, linen, wood = mats['wool'], mats['linen'], mats['wood']
-    later('Coat', coat, (-23, -13, BOTTOM - .5), (23, 15, -13), .22*k, paint_coat, wool)
-    later('Waistcoat', waistcoat, (-10, -12, BOTTOM - .3), (10, 2, -14), .22*k, paint_buff, wool,
-          clip=lambda c: (c[:, 1] < -1) & (np.abs(c[:, 0]) < 8))
+    later('Coat', coat, (-24, -15, TAILS - 1), (24, 22, -13), .25*k, paint_coat, wool)
+    later('Waistcoat', waistcoat, (-16, -12, HEM - 1), (16, 4, -14), .24*k, paint_buff, wool,
+          clip=lambda c: (c[:, 1] < 1) & (np.abs(c[:, 0]) < 11.5))
     later('Shirt', shirt, (-9, -12, -33.5), (9, 6, -12), .25*k, paint_linen, linen, clip=lambda c: (np.abs(c[:, 0]) < 8))
     later('Stock', stock, (-7.5, -6, -21.5), (7.5, 9.5, -9), .12*k, paint_linen, linen)
     later('Collar', collar, (-11, -8, -26), (11, 13, -11), .14*k, paint_collar, wool)
     later('Jabot', jabot, (-5, -15, -30.5), (5, -3, -17.5), .11*k, paint_linen, linen, cav=3)
-    later('Socle', socle, (-11, -9, BOTTOM - 12.5), (11, 14, BOTTOM + .5), .2*k, paint_wood, wood)
 
 def details():
     gold = material('Gold', .42, attr=False, rgb=(.62, .42, .12), spec=.5)

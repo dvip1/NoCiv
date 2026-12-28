@@ -44,6 +44,10 @@ Promotional trailer for Steam and other storefronts made by [letstalkaboutdune](
 
 Unless otherwise specified, all the following are from [the Noun Project](https://thenounproject.com) either licenced under CC BY 3.0 or released into the Public Domain.
 
+### Leader portraits
+
+- George Washington: made for NoCiv with [these scripts](../renderer-3d/assets-src/leaders/washington/README.md)
+
 ### Stat icons
 
 -   [Gear](https://thenounproject.com/term/gear/29368) by Alex Bickov for Production

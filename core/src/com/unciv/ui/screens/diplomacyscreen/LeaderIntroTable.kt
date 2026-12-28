@@ -5,6 +5,7 @@ import com.badlogic.gdx.utils.Align
 import com.unciv.Constants
 import com.unciv.UncivGame
 import com.unciv.logic.civilization.Civilization
+import com.unciv.logic.civilization.diplomacy.RelationshipLevel
 import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.images.ImageGetter
@@ -39,7 +40,7 @@ class LeaderIntroTable (
             nameTable.add(nationIndicator).pad(0f, 10f, 5f, 0f).row()
             if (hello.isNotEmpty())
                 nameTable.add(hello.toLabel()).colspan(2)
-            add(ImageGetter.getImage(leaderPortraitFile)).size(100f)
+            add(ImageGetter.getImage(portraitForMood(civInfo, leaderPortraitFile))).size(100f)
                 .padRight(10f)
             add(nameTable)
         } else {
@@ -51,6 +52,33 @@ class LeaderIntroTable (
 
         onClick {
             UncivGame.Current.screen?.openCivilopedia(civInfo.nation.makeLink())
+        }
+    }
+
+    /**
+     * A portrait can have faces for moods, named like "[portrait] - Angry".
+     * One is only used if it comes with the portrait itself, so that a mod's portrait keeps its own face.
+     */
+    private fun portraitForMood(civInfo: Civilization, portrait: String): String {
+        val mood = mood(civInfo) ?: return portrait
+        val moodPortrait = "$portrait - $mood"
+        val texture = ImageGetter.getDrawableOrNull(moodPortrait)?.region?.texture
+        return if (texture === ImageGetter.getDrawable(portrait).region.texture) moodPortrait else portrait
+    }
+
+    /** What an AI leader feels about the current player, which the diplomacy screen tells anyway */
+    private fun mood(civInfo: Civilization): String? {
+        if (civInfo.isDefeated()) return "Sad"
+        val viewingCiv = civInfo.gameInfo.getCurrentPlayerCivilization()
+        if (civInfo == viewingCiv || civInfo.isHuman() || !civInfo.knows(viewingCiv)) return null
+        if (civInfo.isAtWarWith(viewingCiv)) return "Angry"
+        return when (civInfo.getDiplomacyManager(viewingCiv)!!.relationshipLevel()) {
+            RelationshipLevel.Unforgivable -> "Disdainful"
+            RelationshipLevel.Enemy -> "Stern"
+            RelationshipLevel.Competitor -> "Doubtful"
+            RelationshipLevel.Afraid -> "Concerned"
+            RelationshipLevel.Friend, RelationshipLevel.Ally -> "Pleased"
+            RelationshipLevel.Neutral, RelationshipLevel.Favorable -> null
         }
     }
 }

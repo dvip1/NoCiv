@@ -27,14 +27,14 @@ def skull(P):
     d = smin(d, ell(P, (0, -2.4, -3.6), (6.5, 6.6, 7.0)), 2.5)              # broad face
     d = smin(d, cap(S, (5.0, -.6, -7.0), (2.1, -7.4, -10.4), 1.5, 1.65), 2.4)   # heavy jaw
     d = smin(d, ell(P, (0, -8.35, -10.55), (2.5, 1.85, 1.65)), 1.5)           # square chin
-    d = smin(d, ell(S, (4.5, -5.4, -2.3), (2.0, 2.2, 1.9)), 3.2)             # cheekbone
-    d = smin(d, ell(S, (3.5, -6.5, -5.4), (2.5, 2.3, 3.3)), 3.5)             # full cheek
-    d = smin(d, ell(S, (4.1, -4.2, -7.7), (1.9, 2.8, 2.4)), 3.0)             # jowl
+    d = smin(d, ell(S, (4.5, -5.5, -2.3), (1.95, 2.15, 1.8)), 2.6)             # cheekbone
+    d = smin(d, ell(S, (3.4, -6.4, -5.4), (2.3, 2.2, 3.2)), 3.0)             # full cheek
+    d = smin(d, ell(S, (4.0, -4.2, -7.7), (1.8, 2.8, 2.4)), 2.8)             # jowl
     d = smin(d, cap(S, (.6, -9.15, 1.75), (3.0, -9.3, 2.05), 1.05, .95), 1.3)  # brow ridge
     d = smin(d, cap(S, (3.0, -9.3, 2.05), (5.6, -6.9, 1.6), .95, .8), .9)
     d = cut(d, ell(S, (7.8, -4.4, 2.8), (1.2, 2.8, 2.8)), 2.0)               # temple
+    d = cut(d, ell(S, (6.9, -6.5, -6.0), (1.1, 1.9, 2.0)), 3.0)               # lean cheek
     d = cut(d, ell(S, (3.3, -9.55, -.1), (2.15, 1.9, 1.4)), 1.2)             # eye socket
-    d = cut(d, ell(S, (7.0, -6.4, -6.0), (1.0, 1.8, 1.8)), 3.0)
     return d
 
 def opening(S, grow=0.):
@@ -66,7 +66,7 @@ def head(P, detail=True):
     d = cut(d, sph(S, EYE, ER - .03), .05)
     d = cut(d, smax(op, y - F(EYE[1]) + .1, .1), .12)
     # the fold above the upper lid, and a soft pouch below
-    d = smin(d, chain(S, [(1.7, -8.4, .66, .2), (3.0, -8.95, 1.0, .34), (4.4, -8.35, .78, .36), (5.0, -7.5, .3, .2)], .4), .55)
+    d = smin(d, chain(S, [(1.7, -8.4, .72, .14), (3.0, -8.85, 1.02, .24), (4.4, -8.25, .8, .26), (5.0, -7.5, .3, .14)], .4), .9)
     d = smin(d, chain(S, [(2.1, -8.2, -1.35, .18), (3.4, -8.2, -1.6, .24), (4.6, -7.5, -1.2, .15)], .4), 1.0)
     # lips: long upper lip, thin and pressed
     m = mouth_z(ax); ly = mouth_y(ax)
@@ -80,7 +80,7 @@ def head(P, detail=True):
     d = cut(d, cap(P, (0, -11.55, -5.7), (0, -11.25, -6.85), .08, .16), .5)  # philtrum
     def crease(pts, r, k):
         return cut(d, chain(S, [(*p, r) for p in pts], .2), k)
-    d = crease([(2.55, -9.9, -4.5), (3.25, -9.65, -5.6), (3.75, -9.05, -7.0), (3.9, -8.4, -8.5)], .12, .9)
+    d = crease([(2.55, -9.9, -4.5), (3.25, -9.65, -5.6), (3.75, -9.2, -7.0), (3.85, -9.0, -7.8)], .06, 1.5)
     d = crease([(5.0, -7.2, -.1), (6.0, -6.0, .3)], .05, .3)
     d = crease([(4.95, -7.2, -.6), (5.9, -6.1, -1.0)], .05, .3)
     d = smin(d, ell(S, (5.0, -6.7, .9), (1.3, 1.3, 1.5)), 1.4)                # outer end of the brow
@@ -139,6 +139,20 @@ def paint_head(co, c1, c2):
     beard = step(-5.2, -7.8, z)*step(.5, -3, y)*step(-15, -13, z)*(1 - lip)*(1 - inside)
     return mix(c, V3(.22, .17, .16), beard*(.13 + .06*noise(*co.T.astype(F), .25)))
 
+def teeth(P, upper):
+    """A row of small teeth inside the mouth. At rest they are hidden in the lips."""
+    x, y, z = P; ax = np.abs(x)
+    m = mouth_z(np.minimum(ax, 2.4)); c = m + (.34 if upper else -.34)
+    d = np.abs(y - (mouth_y(ax) + 1.05 + .03*ax*ax)) - F(.16)
+    d = smax(d, np.abs(z - c) - F(.26), .08)
+    d = smax(d, ax - F(1.75 if upper else 1.6), .15)
+    gap = np.abs((ax/.55) % 1 - .5) - .46                              # thin lines between them
+    return smax(d, -np.maximum(gap, -(d + F(.1))), .03)
+def paint_teeth(co, c1, c2):
+    x = np.abs(co[:, 0])
+    c = np.tile(np.array((.42, .35, .22)), (len(co), 1))*(1 + .15*noise(*co.T.astype(F), .6))[:, None]
+    return mix(c, np.array((.12, .07, .04)), step(.40, .50, np.abs((x/.55) % 1 - .5)))
+
 def paint_brow(co, c1, c2):
     n = noise(*co.T.astype(F), .4)
     c = np.tile(V3(.26, .18, .125), (len(co), 1))*(1 + .2*n)[:, None]
@@ -165,11 +179,13 @@ def make_eyes():
         o.data.shade_smooth(); o.data.materials.append(w); obs.append(o)
     return obs
 
-def make(skin, hairm, h):
+def make(skin, hairm, teethm, h):
     hd = build('Head', head, (-10.5, -15, -19), (10.5, 12.5, 13.5), h, paint_head, skin,
                clip=lambda c: (c[:, 2] > -17.5))
     br = build('Eyebrows', brows, (-6.5, -12, .5), (6.5, -5, 4), min(h, .1), paint_brow, hairm, cav=3)
     obs = [hd, br]
+    for name, upper in (('Teeth upper', True), ('Teeth lower', False)):
+        obs.append(build(name, lambda P, u=upper: teeth(P, u), (-2.3, -11, -9.2), (2.3, -8, -6), .07, paint_teeth, teethm, cav=2))
     obs.append(strands('Eyebrow hair', br, 900, lambda p: np.concatenate([sgn(p), .2*np.abs(p[:, :1]), .45 - .24*np.abs(p[:, :1])], 1),
                        .7, .032, hairm, lambda c, n: (n[:, 1] < .3), lift=.3, tone=(.23, .16, .11)))
     return obs + make_eyes()

@@ -93,17 +93,25 @@ def move(co, m):
     return co + d
 
 EMOTIONS = {
-    'Stern':      dict(frown=.55, press=.6, squint=.35, lids_down=.15, flare=.2),
-    'Angry':      dict(frown=1.15, squint=.55, lids_wide=.25, flare=1., snarl=.6, corners_down=.6, open=.12),
-    'Pleased':    dict(smile=.8, cheek=.85, squint=.55, raise_=.25),
-    'Concerned':  dict(worry=1., corners_down=.55, chin_up=.35, lids_down=.12),
-    'Sad':        dict(worry=1.1, corners_down=1., chin_up=.6, lids_down=.75),
-    'Surprised':  dict(raise_=1.1, lids_wide=1., open=.8, round=.3),
-    'Doubtful':   dict(raise_left=1., squint=.4, press=.45, corners_down=.35, chin_up=.35),
-    'Disdainful': dict(lids_down=1., snarl=.45, chin_up=.45, corners_down=.45, raise_=.35, flare=.3),
+    'Stern':      dict(frown=.8, press=.85, squint=.5, lids_down=.2, flare=.35, corners_down=.25),
+    'Angry':      dict(frown=1.3, squint=.6, lids_wide=.3, flare=1.1, snarl=.85, corners_down=.65, open=.2),
+    'Pleased':    dict(smile=.95, cheek=1., squint=.65, raise_=.35),
+    'Concerned':  dict(worry=1.15, corners_down=.6, chin_up=.4, lids_down=.12),
+    'Sad':        dict(worry=1.3, corners_down=1.15, chin_up=.7, lids_down=.8),
+    'Surprised':  dict(raise_=1.3, lids_wide=1.15, open=.85, round=.3),
+    'Doubtful':   dict(raise_left=1.45, squint=.55, press=.6, corners_down=.5, chin_up=.5),
+    'Disdainful': dict(lids_down=1.1, snarl=.6, chin_up=.55, corners_down=.6, raise_=.45, flare=.35),
 }
 for e in EMOTIONS.values():
     if 'raise_' in e: e['raise'] = e.pop('raise_')
+
+def move_teeth(co, m, upper):
+    """Rows of teeth leave their hiding place in the lips when the mouth opens or the lip lifts."""
+    bare = min(1., m.get('open', 0.) + .55*m.get('snarl', 0.))
+    d = np.zeros_like(co)
+    if upper: d[:, 2] = -.36*bare
+    else: d[:, 2] = -1.15*m.get('open', 0.) + .30*bare
+    return co + d
 
 def add(obs, names=None):
     """Shape keys on every object given; all are in the frame of the head."""
@@ -112,10 +120,11 @@ def add(obs, names=None):
         n = len(me.vertices); co = np.empty(n*3, np.float32); me.vertices.foreach_get('co', co)
         co = co.reshape(-1, 3).astype(np.float64)/SCALE
         rest = o.shape_key_add(name='Basis', from_mix=False)
-        neutral = (move(co, {})*SCALE).astype(np.float32).ravel()
+        fn = (lambda c, mm, u=o.name.endswith('upper'): move_teeth(c, mm, u)) if o.name.startswith('Teeth') else move
+        neutral = (fn(co, {})*SCALE).astype(np.float32).ravel()
         rest.data.foreach_set('co', neutral); me.vertices.foreach_set('co', neutral)
         for name, muscles in EMOTIONS.items():
             k = o.shape_key_add(name=name, from_mix=False)
-            k.data.foreach_set('co', (move(co, muscles)*SCALE).astype(np.float32).ravel())
+            k.data.foreach_set('co', (fn(co, muscles)*SCALE).astype(np.float32).ravel())
             k.value = 0.
         me.update()

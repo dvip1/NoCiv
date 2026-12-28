@@ -2,7 +2,7 @@
 
 **Proposed art direction.** Treat each leader as a hand-painted miniature bust. Sculpt the head, shoulders and upper chest in Blender. Keep the editable model and render a square portrait for the game. The player should recognize the face and posture even at the size of a diplomacy greeting.
 
-The [design references](DESIGN_REFERENCES.md) explain the tabletop approach. This is an art workflow proposal. NoCiv already accepts still portraits, and the base game currently ships without a set.
+The [design references](DESIGN_REFERENCES.md) explain the tabletop approach. This is an art workflow proposal. NoCiv shows still portraits. The base game has one so far, of George Washington.
 
 ## What the game already does
 
@@ -13,6 +13,22 @@ A nation defines a `leaderName`. The interface looks for an image under `LeaderI
 - Both map modes share this interface. One image can serve both. A mod that uses the same leader name can share the image too. Two nations with the same leader name cannot select distinct portraits through this key alone.
 
 The [unit exporter](3D_MODELS.md) is for figures on the map. It has different scale, material and movement constraints. A portrait needs no rig, game mesh export or change to the rules. A live 3D bust would require a new viewer in the interface, including lighting, camera, model loading and a fallback for systems without 3D.
+
+## Faces for moods
+
+Next to `George Washington.png` there can be more faces, named like `George Washington - Angry.png`. All are optional, and only AI leaders change theirs.
+
+| File ends in | Shown when the leader |
+|---|---|
+| `- Angry` | is at war with you |
+| `- Disdainful` | finds you unforgivable |
+| `- Stern` | is your enemy |
+| `- Doubtful` | sees you as a competitor |
+| `- Concerned` | is afraid |
+| `- Pleased` | is your friend or ally |
+| `- Sad` | has been defeated |
+
+A mod which replaces a portrait doesn't get the base game's faces for it; it brings its own.
 
 ## Make one first
 
@@ -48,7 +64,7 @@ For sharing, follow [Images and Audio](Modders/Images-and-Audio.md#adding-leader
 
 ## Figures built by script
 
-[Gandhi](../renderer-3d/assets-src/leaders/gandhi) is a whole figure. [George Washington](../renderer-3d/assets-src/leaders/washington/README.md) is a bust with sliders for emotions. Both use the sculpting tools in `renderer-3d/assets-src/leaders/common`.
+[Gandhi](../renderer-3d/assets-src/leaders/gandhi) is a whole figure. [George Washington](../renderer-3d/assets-src/leaders/washington/README.md) has sliders for emotions too. Both use the sculpting tools in `renderer-3d/assets-src/leaders/common`.
 
 ## Built-in roster
 

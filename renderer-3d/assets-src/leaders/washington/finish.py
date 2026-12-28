@@ -2,8 +2,9 @@
 import bpy, numpy as np
 import face
 
-GROUPS = {'Head': ('Head', 'Eyebrow', 'Eye ', 'Hair', 'Ribbon'), 'Uniform': ('Coat', 'Waistcoat', 'Shirt', 'Stock', 'Collar', 'Jabot', 'Epaulette', 'Button'),
-          'Base': ('Socle',)}
+GROUPS = {'Head': ('Head', 'Eyebrow', 'Teeth', 'Eye ', 'Hair', 'Ribbon'), 'Uniform': ('Coat', 'Waistcoat', 'Shirt', 'Stock', 'Collar', 'Jabot', 'Epaulette', 'Button',
+                      'Sleeve', 'Cuff', 'Frill', 'Breeches', 'Boot', 'Soles'),
+          'Body': ('Hands',), 'Carried': ('Cane', 'Sword', 'Hat'), 'Base': ('Ground', 'Plinth')}
 
 def sliders():
     """Properties on the 'Washington' object drive the shape keys of the same name."""
@@ -22,7 +23,8 @@ def sliders():
 def light_copy(out):
     """No single hairs, far fewer triangles; morph targets are made anew on the thinned meshes."""
     keep = {'Head': 14000, 'Hair': 5000, 'Coat': 7000, 'Waistcoat': 800, 'Shirt': 500, 'Stock': 900, 'Collar': 900, 'Jabot': 1500,
-            'Socle': 600, 'Eyebrows': 500, 'Eye right': 400, 'Eye left': 400}
+            'Hands': 3000, 'Sleeve right': 1200, 'Sleeve left': 1200, 'Cuff right': 300, 'Cuff left': 300, 'Frill right': 200, 'Frill left': 200,
+            'Breeches': 1800, 'Boots': 1800, 'Boot tops': 400, 'Soles': 300, 'Hat': 900, 'Ground': 900, 'Plinth': 700, 'Eyebrows': 500, 'Teeth upper': 250, 'Teeth lower': 250, 'Eye right': 400, 'Eye left': 400}
     dg = bpy.context.evaluated_depsgraph_get()
     bpy.ops.object.select_all(action='DESELECT')
     for o in list(bpy.data.objects):
@@ -34,7 +36,7 @@ def light_copy(out):
             n = sum(len(p.vertices) - 2 for p in o.data.polygons)
             m = o.modifiers.new('Light', 'DECIMATE'); m.ratio = min(1, keep[o.name]/n)
             bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier=m.name)
-            if o.name in ('Head', 'Eyebrows'): face.add([o])
+            if o.name in ('Head', 'Eyebrows') or o.name.startswith('Teeth'): face.add([o])
         o.select_set(True)
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get(); total = 0
