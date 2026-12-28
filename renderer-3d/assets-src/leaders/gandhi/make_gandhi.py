@@ -1,5 +1,5 @@
 """blender -b --python make_gandhi.py -- <existing outdir> [draft]    Builds gandhi.blend and gandhi-light.glb there. Pictures: render.py"""
-import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sys, os; here = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [here, here + '/../common']
 from sculpt import *; from scene import *; import head as H, body as B
 args = sys.argv[sys.argv.index('--')+1:]; out = args[0]; draft = 'draft' in args
 bpy.ops.wm.read_factory_settings(use_empty=True); s = setup(12 if draft else 96)

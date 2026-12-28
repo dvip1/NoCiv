@@ -165,3 +165,34 @@ def mix(a, b, t):
     return a*(1-t) + b*t
 def step(lo, hi, x):
     t = np.clip((x-lo)/(hi-lo), 0, 1); return t*t*(3-2*t)
+
+def strands(name, src, count, flow, length, radius, mat, mask=None, lift=.25, seed=1, tone=(.56, .53, .49)):
+    """Short tapered hairs, combed over a painted surface. flow(co) -> direction."""
+    rng = np.random.default_rng(seed); me = src.data
+    n = len(me.vertices); co = np.empty(n*3, F); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)/SCALE
+    no = np.empty(n*3, F); me.vertices.foreach_get("normal", no); no = no.reshape(-1, 3)
+    w = np.ones(n) if mask is None else mask(co, no).astype(float)
+    w[w < .12] = 0
+    pick = rng.choice(n, min(count, int((w > .02).sum())), replace=False, p=w/w.sum()); p, N = co[pick], no[pick]
+    p = p + rng.normal(0, .05, p.shape)
+    d = flow(p) + rng.normal(0, .16, p.shape); d -= (d*N).sum(1)[:, None]*N
+    d /= np.linalg.norm(d, axis=1)[:, None] + 1e-6; side = np.cross(d, N)
+    L = length*rng.uniform(.65, 1.25, len(p))[:, None]; m = len(p)
+    rings = []
+    for t, r in ((0, .9), (.4, 1.), (.75, .7)):
+        c = p + d*L*t + N*(L*lift*(t - .75*t*t) + radius*.3)
+        rings += [c + side*radius*r, c + N*radius*r*.9, c - side*radius*r]
+    tip = p + d*L + N*L*lift*.2
+    v = np.stack(rings + [tip], 1).reshape(-1, 3); b = np.arange(m)[:, None]*10
+    fs = []
+    for k in (0, 3):
+        for i, j in ((0, 1), (1, 2), (2, 0)): fs.append(b + np.array([[k+i, k+j, k+3+j, k+3+i]]))
+    quads = np.concatenate(fs); tris = np.concatenate([b + np.array([[6+i, 6+j, 9]]) for i, j in ((0, 1), (1, 2), (2, 0))])
+    out = bpy.data.meshes.new(name); out.from_pydata((v*SCALE).tolist(), [], quads.tolist() + tris.tolist())
+    c = np.array(tone)[None]*rng.uniform(.62, 1.22, (m, 1)); shade = np.array([.55]*3 + [.95]*3 + [1.05]*3 + [1.1])
+    c = (c[:, None, :]*shade[None, :, None]).reshape(-1, 3)
+    a = out.color_attributes.new("Paint", 'FLOAT_COLOR', 'POINT')
+    a.data.foreach_set("color", np.concatenate([c, np.ones((len(c), 1))], 1).astype(F).ravel())
+    out.materials.append(mat); out.shade_smooth()
+    o = bpy.data.objects.new(name, out); bpy.context.scene.collection.objects.link(o); return o
+

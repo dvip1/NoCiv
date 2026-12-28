@@ -46,6 +46,10 @@ android/assets/mods/NoCiv Portraits/
 
 For sharing, follow [Images and Audio](Modders/Images-and-Audio.md#adding-leader-portraits) for atlas files and [Contributing](../CONTRIBUTING.md) for licensing and attribution. The local mods folder is ignored by Git. Keep the editable artwork and source credits separately.
 
+## Figures built by script
+
+[Gandhi](../renderer-3d/assets-src/leaders/gandhi) is a whole figure. [George Washington](../renderer-3d/assets-src/leaders/washington/README.md) is a bust with sliders for emotions. Both use the sculpting tools in `renderer-3d/assets-src/leaders/common`.
+
 ## Built-in roster
 
 The [Vanilla ruleset](../android/assets/jsons/Civ%20V%20-%20Vanilla/Nations.json) has 25 named leaders. [Gods & Kings](../android/assets/jsons/Civ%20V%20-%20Gods%20%26%20Kings/Nations.json) includes those same 25 and nine more. A single set of 34 images covers both. Built-in city-states have no named leader. Mods may supply additional leaders.
