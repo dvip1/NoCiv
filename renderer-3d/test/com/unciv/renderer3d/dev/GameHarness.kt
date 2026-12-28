@@ -66,6 +66,7 @@ import kotlin.system.exitProcess
  * `--city` for everything the city screen can do,
  * `--screens` for pictures of the other screens,
  * `--turn` for everything that wants attention during an ordinary turn,
+ * `--layout[ --sizes=1600x900,700x900]` for the arrangement of the game screen, and whether its buttons open what they should,
  * `--whole-game[=300]` for a game played by the computer up to that turn, but shown like to a player,
  * `--new-player` for the first start without any settings, where the data dir is the home folder of that player - see [NewPlayerCheck],
  * `--soak[=50]` for whether memory grows over that many turns
@@ -206,7 +207,7 @@ object GameHarness {
 
     internal fun click(tile: Tile, button: Int = 0) = onGL { screenPosition(tile) }.let { click(it.x, it.y, button) }
 
-    private fun click(actor: Actor) = onGL {
+    internal fun click(actor: Actor) = onGL {
         // In 3D, overlays have a wrapper without a size of its own
         val target = if (actor is Group && actor.width == 0f) actor.children.first() else actor
         world.stage.stageToScreenCoordinates(target.localToStageCoordinates(Vector2(target.width / 2, target.height / 2)))
@@ -278,6 +279,7 @@ object GameHarness {
         if ("menus" in options) return MenusCheck.play(onlyScreens = options["menus"] == "screens")
         if ("reasons" in options) return ReasonsCheck.run()
         if ("turn" in options) return TurnCheck.play()
+        if ("layout" in options) return LayoutCheck.play((options["sizes"] ?: "1600x900,1280x720,700x900").split(','))
         if ("soak" in options) return soak(options.getValue("soak").toIntOrNull() ?: 50)
         checkMoveAndCity()
         repeat(options["turns"]?.toInt() ?: 5) { nextTurn() }

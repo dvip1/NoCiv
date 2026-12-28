@@ -2,6 +2,9 @@ package com.unciv.ui.screens.worldscreen
 
 import com.unciv.ui.screens.worldscreen.hud3d.HudLayout3D
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.unciv.ui.screens.worldscreen.hud3d.Launcher3D
+import com.unciv.ui.screens.worldscreen.hud3d.Goals3D
+import com.unciv.ui.screens.worldscreen.hud3d.PanelShape
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.scenes.scene2d.Actor
@@ -51,6 +54,10 @@ class TechPolicyDiplomacyButtons(val worldScreen: WorldScreen) : Table(BaseScree
     private val espionageButtonHolder = Container<Button?>()
     private val espionageButton = Button(skin)
 
+    private val launcher3D by lazy { Launcher3D(worldScreen) }
+    private val goals3D by lazy { Goals3D(worldScreen) }
+    private val tracker3D = Table()
+
     private val viewingCiv = worldScreen.selectedGameView.civView
     private val game = worldScreen.game
 
@@ -65,7 +72,11 @@ class TechPolicyDiplomacyButtons(val worldScreen: WorldScreen) : Table(BaseScree
             add().growX()  // Allows Policy and Diplo buttons to keep to the left
         } else {
             // In 3D mode, small global commands live in WorldScreenTopBar with automatic overflow; keep only active research here
-            add(techButtonHolder).left().row()
+            add(launcher3D).left().padBottom(HudLayout3D.GAP).row()
+            tracker3D.background = PanelShape.Panel.create(8f, 6f)
+            tracker3D.add(techButtonHolder).left().row()
+            tracker3D.add(goals3D).left().row()
+            add(tracker3D).left().row()
         }
 
         fogOfWarButton.label.setFontSize(if (Hud3D.isActive) 20 else 30)
@@ -114,6 +125,9 @@ class TechPolicyDiplomacyButtons(val worldScreen: WorldScreen) : Table(BaseScree
     fun update(): Boolean {
         updateTechButton()
         val result = if (Hud3D.isActive) {
+            launcher3D.update()
+            goals3D.update(264f)
+            tracker3D.isVisible = techButtonHolder.actor != null || goals3D.hasChildren()
             !(viewingCiv.isDefeated() || viewingCiv.isSpectator()
                 || viewingCiv.getKnownCivs().none { it != viewingCiv && !it.isBarbarian() })
         } else {
@@ -151,7 +165,7 @@ class TechPolicyDiplomacyButtons(val worldScreen: WorldScreen) : Table(BaseScree
         if (currentTech != null) {
             val innerButton = TechButton(currentTech, viewingCiv.getCiv().tech)
             innerButton.setButtonColor(colorFromRGB(7, 46, 43))
-            if (Hud3D.isActive) Hud3D.restyle(innerButton)
+            if (Hud3D.isActive) { Hud3D.restyle(innerButton); innerButton.background = null }
             techButtonHolder.actor = innerButton
             val turnsToTech = viewingCiv.turnsToTech(currentTech)
             innerButton.text.setText(currentTech.tr(true))

@@ -1,8 +1,10 @@
 package com.unciv.ui.screens.worldscreen.topbar
 
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.Touchable
+import com.badlogic.gdx.scenes.scene2d.ui.Cell
 import com.badlogic.gdx.scenes.scene2d.ui.Label
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.unciv.logic.civilization.Civilization
@@ -24,7 +26,8 @@ import com.unciv.ui.screens.overviewscreen.EmpireOverviewCategories
 import com.unciv.ui.screens.victoryscreen.VictoryScreen
 
 internal class WorldScreenTopBarResources(topbar: WorldScreenTopBar) : ScalingTableWrapper() {
-    private val turnsLabel = "Turns: 0/400".toLabel()
+    internal val turnsLabel = "Turns: 0/400".toLabel()
+    private var turnsCell: Cell<Actor>? = null
     private data class ResourceActors(val resource: TileResource, val label: Label, val icon: Group)
     private val resourceActors = ArrayList<ResourceActors>(12)
     private val resourcesWrapper = Table()
@@ -87,7 +90,16 @@ internal class WorldScreenTopBarResources(topbar: WorldScreenTopBar) : ScalingTa
             add(resourcesWrapper)
         }
 
-        if (Hud3D.isActive) add(turnsLabel).padTop(7f) // At the end, thus next to the overview button
+        if (Hud3D.isActive) turnsCell = add(turnsLabel as Actor).padTop(7f) // At the end, thus next to the overview button
+    }
+
+
+    /** Only for [Hud3D]: whether the turn is part of this row, or placed by the top bar */
+    internal fun showTurns(value: Boolean) {
+        val cell = turnsCell ?: return
+        if (value) cell.setActor(turnsLabel) else if (cell.actor === turnsLabel) cell.clearActor()
+        cell.space(if (value) extraPadBetweenLabelAndResources else 0f)
+        invalidateHierarchy()
     }
 
     fun update(civInfo: Civilization) {

@@ -32,6 +32,23 @@ internal object GlyphIcons {
         TextureRegionDrawable(texture)
     }
 
+    /** For symbols of any color on a plain disc */
+    fun getFromDisc(path: String): TextureRegionDrawable = cache.getOrPut("$path on disc") {
+        val glyph = read(ImageGetter.getDrawable(path).region)
+        val (w, h) = glyph.width to glyph.height
+        val disc = glyph.getPixel(w / 2, h / 14)
+        for (y in 0 until h) for (x in 0 until w) {
+            val pixel = glyph.getPixel(x, y)
+            val difference = (8..24 step 8).maxOf { kotlin.math.abs(((pixel shr it) and 0xff) - ((disc shr it) and 0xff)) }
+            val isInside = kotlin.math.hypot(x - w / 2f, y - h / 2f) < w * 0.45f
+            glyph.drawPixel(x, y, 0xffffff00.toInt() or if (isInside) (difference * 3).coerceAtMost(255) else 0)
+        }
+        val texture = Texture(glyph, true)
+        texture.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear)
+        glyph.dispose()
+        TextureRegionDrawable(texture)
+    }
+
     /** Only the graphics card still has the pixels of an atlas */
     private fun read(region: TextureRegion): Pixmap {
         val gl = Gdx.gl20

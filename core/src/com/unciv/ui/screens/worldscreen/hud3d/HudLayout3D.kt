@@ -9,7 +9,8 @@ import kotlin.math.max
 /**
  *  Arranges the widgets of the [WorldScreen] while [Hud3D] is active:
  *
- *  - Top: one slim bar. Below its left end research and the buttons for other screens, below its right end notifications.
+ *  - Top: one slim bar. Numbers at the left, turn, help and menu at the right.
+ *    Below its left end the buttons for other screens ([Launcher3D]), then research and goals ([Goals3D]). Below its right end notifications.
  *  - Bottom left: minimap, with information about the selected tile above it.
  *  - Bottom right: the next turn button. To its left, or above it if there is little room, the selected unit and what it can do.
  *  - Bottom center, in between: battle forecast.

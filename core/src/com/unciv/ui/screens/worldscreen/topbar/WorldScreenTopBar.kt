@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.worldscreen.topbar
 
+import com.unciv.ui.screens.worldscreen.hud3d.GlyphIcons
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch
@@ -9,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Button
 import com.badlogic.gdx.scenes.scene2d.ui.Cell
 import com.badlogic.gdx.scenes.scene2d.ui.Container
+import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.utils.Align
 import com.unciv.Constants
@@ -32,10 +34,7 @@ import com.unciv.ui.components.input.onRightClick
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.AnimatedMenuPopup
 import com.unciv.ui.screens.basescreen.BaseScreen
-import com.unciv.ui.screens.diplomacyscreen.DiplomacyScreen
-import com.unciv.ui.screens.espionage.EspionageScreen
 import com.unciv.ui.screens.overviewscreen.EmpireOverviewCategories
-import com.unciv.ui.screens.pickerscreens.PolicyPickerScreen
 import com.unciv.ui.screens.worldscreen.BackgroundActor
 import com.unciv.ui.screens.worldscreen.UndoHandler.Companion.canUndo
 import com.unciv.ui.screens.worldscreen.UndoHandler.Companion.restoreUndoCheckpoint
@@ -129,6 +128,7 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
         if (Hud3D.isActive) {
             if (updateSlimLayout()) return
             background = null
+            resourceTable.showTurns(true)
             statsTable.background = barBackground
             resourceTable.background = barBackground
         }
@@ -212,8 +212,9 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
         fun tryPlace(collapsed: Boolean): Boolean {
             if (commands3D.hasCommands) commands3D.setCollapsed(collapsed)
             val cmdWidth = if (commands3D.hasCommands) commands3D.prefWidth else 0f
+            resourceTable.showTurns(false)
             val baseWidths = listOf(selectedCivTable.minWidth, statsTable.prefWidth, resourceTable.prefWidth, overviewButton.minWidth)
-            val totalNeeded = baseWidths.sum() + (if (cmdWidth > 0f) cmdWidth + gap else 0f) + 3 * gap
+            val totalNeeded = baseWidths.sum() + resourceTable.turnsLabel.prefWidth + gap + (if (cmdWidth > 0f) cmdWidth + gap else 0f) + 3 * gap
             if (totalNeeded > stage.width) return false
 
             clear()
@@ -223,9 +224,10 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
             setPosition(0f, stage.height - slimHeight)
 
             val overviewX = stage.width - baseWidths[3]
-            val cmdX = if (cmdWidth > 0f) overviewX - cmdWidth - gap / 2f else overviewX
-            val resourcesX = cmdX - baseWidths[2] - gap
+            val cmdX = if (cmdWidth > 0f) overviewX - cmdWidth else overviewX
             val statsX = baseWidths[0] + gap
+            val resourcesX = statsX + baseWidths[1] + gap
+            val turnsX = cmdX - resourceTable.turnsLabel.prefWidth - gap
 
             selectedCivTable.setSize(baseWidths[0], slimHeight)
             selectedCivTable.setPosition(0f, 0f)
@@ -238,6 +240,10 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
             resourceTable.setSize(baseWidths[2], slimHeight)
             resourceTable.setPosition(resourcesX, 0f)
             addActor(resourceTable)
+
+            resourceTable.turnsLabel.setSize(resourceTable.turnsLabel.prefWidth, slimHeight)
+            resourceTable.turnsLabel.setPosition(turnsX, -2f)
+            addActor(resourceTable.turnsLabel)
 
             if (cmdWidth > 0f) {
                 commands3D.setSize(cmdWidth, slimHeight)
@@ -271,31 +277,12 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
         val hasCommands get() = activeCommands.isNotEmpty()
 
         fun update() {
-            val civView = worldScreen.selectedGameView.civView
             val list = ArrayList<CommandEntry>(6)
             // Gate spectator Fog of War on viewingCiv so inspecting another civ does not hide it
             if (worldScreen.viewingCiv.isSpectator) {
                 list += CommandEntry("Fog of War", "UnitPromotionIcons/Scouting", null, UncivSound.Paper) {
                     worldScreen.fogOfWar = !worldScreen.fogOfWar
                     worldScreen.shouldUpdate = true
-                }
-            }
-            if (civView.hasAdoptedPolicies() || civView.canAdoptPolicy()) {
-                list += CommandEntry("Policies", "OtherIcons/Policies", KeyboardBinding.SocialPolicies) {
-                    worldScreen.game.pushScreen { PolicyPickerScreen(worldScreen.selectedCiv, worldScreen.canChangeState) }
-                }
-            }
-            if (!civView.isDefeated() && !civView.isSpectator()
-                && civView.getKnownCivs().any { it != civView && !it.isBarbarian() }) {
-                list += CommandEntry("Diplomacy", "OtherIcons/DiplomacyW", KeyboardBinding.Diplomacy) {
-                    worldScreen.game.pushScreen { DiplomacyScreen(worldScreen.selectedGameView.civView) }
-                }
-            }
-            if (worldScreen.gameInfo.isEspionageEnabled() && worldScreen.selectedCiv.espionageManager.spyList.isNotEmpty()) {
-                list += CommandEntry("Espionage", "OtherIcons/Espionage", KeyboardBinding.Espionage) {
-                    if (worldScreen.bottomUnitTable.selectedSpy != null)
-                        worldScreen.bottomUnitTable.selectSpy(null)
-                    worldScreen.game.pushScreen { EspionageScreen(worldScreen.selectedCiv, worldScreen) }
                 }
             }
             if (worldScreen.canUndo()) {
@@ -352,7 +339,9 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
             } else {
                 for (cmd in activeCommands) {
                     val btn = Button(BaseScreen.skin)
-                    btn.add(ImageGetter.getImage(cmd.iconPath)).size(20f).pad(4f)
+                    // The question mark is black, so it would hardly be seen
+                    val icon = if (cmd.iconPath == "OtherIcons/Question") Image(GlyphIcons.get(cmd.iconPath)) else ImageGetter.getImage(cmd.iconPath)
+                    btn.add(icon).size(20f).pad(4f)
                     if (cmd.binding != null) btn.onActivation(cmd.sound, cmd.binding) { cmd.onActivate() }
                     else btn.onActivation(cmd.sound) { cmd.onActivate() }
                     // Attach descriptive tooltip AFTER onActivation so binding tooltip doesn't overwrite it
@@ -374,15 +363,19 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
                 worldScreen.openEmpireOverview(EmpireOverviewCategories.Units)
             }
 
-            val overviewButton = "Overview".toTextButton()
-            overviewButton.onActivation(binding = KeyboardBinding.EmpireOverview) {
-                worldScreen.openEmpireOverview()
+            // In 3D the overview is next to the other large screens, and this end belongs to the game itself
+            val overviewButton = if (Hud3D.isActive) Button(BaseScreen.skin).apply {
+                add(ImageGetter.getImage("OtherIcons/MenuIcon")).size(20f).pad(4f)
+                onActivation(binding = KeyboardBinding.Menu) { WorldScreenMenuPopup(worldScreen) }
+                onRightClick { WorldScreenMenuPopup(worldScreen, true) }
+                addTooltip("Menu", 24f, always = true, targetAlign = Align.bottomLeft, tipAlign = Align.topRight, hideIcons = true)
+            } else "Overview".toTextButton().apply {
+                onActivation(binding = KeyboardBinding.EmpireOverview) { worldScreen.openEmpireOverview() }
             }
 
             unitSupplyCell = add()
             if (Hud3D.isActive) {
-                overviewButton.pad(5f, 14f, 2f, 14f)
-                add(overviewButton).pad(4f, 0f, 5f, 8f)
+                add(overviewButton).size(32f).pad(4f, 2f, 4f, 8f)
             } else add(overviewButton).pad(10f)
             pack()
         }
@@ -417,7 +410,7 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
             menuButton.touchable = Touchable.disabled
             menuButtonWrapper.size(Constants.headingFontSize * if (Hud3D.isActive) 1.2f else 1.5f)
             menuButtonWrapper.center()
-            menuButtonHitArea.onActivation(binding = KeyboardBinding.Menu) { WorldScreenMenuPopup(worldScreen) }
+            if (!Hud3D.isActive) menuButtonHitArea.onActivation(binding = KeyboardBinding.Menu) { WorldScreenMenuPopup(worldScreen) }
             menuButtonHitArea.onRightClick { WorldScreenMenuPopup(worldScreen, true) }
 
             val onNationClick = {
@@ -427,10 +420,12 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
             selectedCivLabel.onClick(onNationClick)
             selectedCivIcon.onClick(onNationClick)
 
-            add(menuButtonWrapper)
-            addActor(menuButtonHitArea) // Will be positioned over menuButtonWrapper in [update]
-            selectedCivIconCell = add(selectedCivIcon).padLeft(Constants.defaultFontSize / 1.5f)
-            add(selectedCivLabel).padTop(10f - Fonts.getDescenderHeight(Constants.headingFontSize))
+            if (!Hud3D.isActive) {
+                add(menuButtonWrapper)
+                addActor(menuButtonHitArea) // Will be positioned over menuButtonWrapper in [update]
+            }
+            selectedCivIconCell = add(selectedCivIcon).padLeft(if (Hud3D.isActive) 0f else Constants.defaultFontSize / 1.5f)
+            if (!Hud3D.isActive) add(selectedCivLabel).padTop(10f - Fonts.getDescenderHeight(Constants.headingFontSize))
                 .padLeft(Constants.defaultFontSize / 2.0f)
             pack()
         }
@@ -445,6 +440,7 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
             selectedCivLabel.setText(newCiv.tr(hideIcons = true))
             invalidate()
             pack()
+            if (Hud3D.isActive) return
             menuButtonHitArea.center(menuButtonWrapper)
             menuButtonHitArea.moveBy(menuButtonWrapper.x, menuButtonWrapper.y)
         }

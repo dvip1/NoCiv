@@ -12,6 +12,8 @@ For the proposed visual direction, see [Design references](DESIGN_REFERENCES.md)
 - **Rows:** name at the left, control in a column of fixed width at the right. Never center lists or check boxes.
 - **Sections** start with a small gold heading in capitals and a line.
 - **Say why:** a disabled button or option gives its reason.
+- **Game screen:** numbers at the top left, turn, help and menu at the top right. Below the numbers one row of buttons for the large screens, then what you work towards, each with turns left.
+- **Flat:** panels have a thin edge and hardly any gradient. No glow, no shine.
 - **Mouse first:** compact buttons, explanations on hover, keys for everything common. Escape always goes back.
 
 ## Where it is in the code
@@ -24,6 +26,7 @@ In `core/src/com/unciv/ui`:
 | Shapes of panels and buttons | `hud3d/PanelShape.kt` |
 | Title, buttons, headings and rows of menus | `hud3d/MenuFrame.kt` |
 | Arrangement of the game screen | `hud3d/HudLayout3D.kt` |
+| Buttons for the large screens, next policy and golden age | `hud3d/Tracker3D.kt` |
 | Row with name, control, explanation, default | `popups/options/OptionRow.kt` |
 | Reasons of disabled buttons | `disable(reason)`, `enableUnless(reason)` |
 
@@ -53,6 +56,7 @@ Scripted games take pictures and click through the screens, with settings and sa
 | `--screens` | Pictures of the other screens |
 | `--reasons` | Reasons of disabled buttons |
 | `--turn` | What comes up during an ordinary turn: messages, decisions, panels beside the map, a deal |
+| `--layout`, `--sizes=1600x900,700x900` | Buttons and goals below the top bar, clicked one after the other |
 | `--whole-game` | A game to the last era, played by the computer (some minutes) |
 | `--benchmark` | How fast it is, see [Performance](PERFORMANCE.md) (5 minutes) |
 | `--2d`, `--hotseat` | The flat map, two players |

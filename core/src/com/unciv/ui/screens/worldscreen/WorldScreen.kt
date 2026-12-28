@@ -195,7 +195,7 @@ class WorldScreen(
     internal val nextTurnButton = NextTurnButton(this)
     internal val statusButtons = StatusButtons(nextTurnButton)
     internal val smallUnitButton = SmallUnitButton(this, statusButtons)
-    private val tutorialTaskTable = TutorialTaskTable(this)
+    internal val tutorialTaskTable = TutorialTaskTable(this)
     internal var activeContextualDrawer: ContextualDrawer? = null
         private set
 

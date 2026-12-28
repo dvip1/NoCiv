@@ -33,7 +33,7 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
     private val goldPerTurnLabel = "+0"
         .toLabel(colorFromRGB(225, 217, 71), 14)
 
-    private val scienceLabel = "0".toLabel(colorFromRGB(78, 140, 151)) // #4e8c97
+    private val scienceLabel = "0".toLabel(if (Hud3D.isActive) colorFromRGB(126, 170, 235) else colorFromRGB(78, 140, 151)) // #4e8c97
     private val happinessLabel = "0".toLabel()
     private val cultureLabel = "0".toLabel(colorFromRGB(210, 94, 210)) // #d25ed2
 
@@ -178,6 +178,7 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
 
     private fun getCultureText(civInfo: Civilization, nextTurnStats: Stats): String {
         var cultureString = rateLabel(nextTurnStats.culture)
+        if (Hud3D.isActive) return cultureString // Progress is shown below research
         // kotlin Float division by Zero produces `Float.POSITIVE_INFINITY`, not an exception
         val turnsToNextPolicy = (civInfo.policies.getCultureNeededForNextPolicy() - civInfo.policies.storedCulture) / nextTurnStats.culture
         cultureString += when {
@@ -190,6 +191,7 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
 
     private fun getHappinessText(civInfo: Civilization): String {
         var happinessText = civInfo.getHappiness().tr()
+        if (Hud3D.isActive) return happinessText
         val goldenAges = civInfo.goldenAges
         happinessText +=
             if (goldenAges.isGoldenAge())

@@ -64,6 +64,7 @@ In order of how often they are used:
 - [x] Options: pages at the left, aligned rows with explanations, search, reset per page; everything sorted anew
 - [x] Pause menu, saving and loading, new game and main menu in the same frame: close at the top right, main button at the bottom right. Small windows, upright ones and the 2D mode keep the old arrangement.
 - [x] Game screen: small commands in the top bar, panels at both sides, nothing floating
+- [x] Game screen, second pass: numbers at the left, menu at the right, one row of buttons for the large screens, next policy and golden age below research, flatter panels
 - [ ] Main menu with a 3D backdrop: the menu is new, but the old flat map is still behind it
 - [ ] Civilopedia, showing the 3D models: the layout is done, the models are not in it
 

@@ -10,6 +10,8 @@ import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.widgets.AutoScrollPane
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
+import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.unciv.ui.screens.worldscreen.hud3d.Launcher3D
 import com.unciv.ui.screens.worldscreen.topbar.WorldScreenTopBar
 import kotlin.math.max
 import kotlin.math.min
@@ -42,6 +44,7 @@ internal class TutorialTaskTable(private val worldScreen: WorldScreen) : Table()
         // use clearChildren(), which drops the cells only - clear() would take the listeners with them.
         onClick {
             UncivGame.Current.isTutorialTaskCollapsed = !UncivGame.Current.isTutorialTaskCollapsed
+            if (Hud3D.isActive) worldScreen.shouldUpdate = true // For the button that replaces it
             update()
         }
     }
@@ -50,6 +53,7 @@ internal class TutorialTaskTable(private val worldScreen: WorldScreen) : Table()
      *  task to show. Safe to call as often as [WorldScreen] updates. */
     fun update() {
         val task = getCurrentTask() ?: return setInvisible()
+        if (isCollapsed3D()) return setInvisible()
 
         if (!UncivGame.Current.isTutorialTaskCollapsed) {
             if (!buildTask(task)) return setInvisible()
@@ -63,6 +67,9 @@ internal class TutorialTaskTable(private val worldScreen: WorldScreen) : Table()
         y = worldScreen.topBar.getYForTutorialTask() - height
         isVisible = true
     }
+
+    /** Then it is one of the buttons of [Launcher3D] */
+    internal fun isCollapsed3D() = Hud3D.isActive && UncivGame.Current.isTutorialTaskCollapsed && getCurrentTask() != null
 
     private fun setInvisible() {
         isVisible = false
