@@ -197,7 +197,7 @@ Mods with their own models would need safe loading, checks, memory handling and 
 What people ask for decides. The likely candidates:
 
 - **Mods with their own 3D models.** Needs limits on size, checked indices and attributes, paths that stay inside the mod, a fixed order when two mods replace the same unit, freeing memory, and falling back per unit. The mod download also has to know the folder `models3d`.
-- **Android.** Unciv's app is still in the source, but without the 3D map, and so without the new interface, which only comes with it. An app with only the 2D map would need a name and id of its own (it still says "Unciv" and `com.unciv.app`, the id of the real Unciv) and a key to sign it. For 3D: shaders for OpenGL ES (they are written for `#version 330`), one call in `GameMapRenderer3D` that only exists on desktop, touch, an interface for small screens, and speed on phones.
+- **Android.** The inherited 2D app builds with Unciv's name and ID. A temporary experiment ran the 3D map and NoCiv interface on an emulator. See the [Android assessment and release checks](ANDROID.md) for how to share the renderer, keep 2D available and test on phones.
 - Online multiplayer, if Unciv's developers agree
 - Color themes, fewer `Hud3D.isActive` checks (117 in 29 files; don't add new ones)
 - The AI and rules work on `experimental`
