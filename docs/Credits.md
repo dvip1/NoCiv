@@ -46,7 +46,7 @@ Unless otherwise specified, all the following are from [the Noun Project](https:
 
 ### Leader portraits
 
-- George Washington: made for NoCiv with [these scripts](../renderer-3d/assets-src/leaders/washington/README.md)
+- George Washington: made for NoCiv with Blender scripts, which are in the git history (commit `08c5a42a6`)
 
 ### Stat icons
 

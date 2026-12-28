@@ -64,7 +64,7 @@ For sharing, follow [Images and Audio](Modders/Images-and-Audio.md#adding-leader
 
 ## Figures built by script
 
-[Gandhi](../renderer-3d/assets-src/leaders/gandhi) is a whole figure. [George Washington](../renderer-3d/assets-src/leaders/washington/README.md) has sliders for emotions too. Both use the sculpting tools in `renderer-3d/assets-src/leaders/common`.
+Gandhi and George Washington were first sculpted by script. Faces made that way don't look good enough, so the scripts were taken out again (they are in the git history, commit `08c5a42a6`). New portraits should be made by an artist.
 
 ## Built-in roster
 
