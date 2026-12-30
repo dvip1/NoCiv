@@ -1,0 +1,754 @@
+[
+{
+"name": "Afrikaans",
+"file": "Afrikaans",
+"own": "Afrikaans",
+"done": 36.9,
+"words": [
+"Next turn",
+"Pick construction",
+"Washington",
+"Worker",
+"Grassland",
+"Forest",
+"Options",
+"Research"
+]
+},
+{
+"name": "Bangla",
+"file": "Bangla",
+"own": "বাংলা",
+"done": 46.3,
+"words": [
+"চাল দিন",
+"Pick construction",
+"ওয়াশিংটন",
+"Worker",
+"Grassland",
+"Forest",
+"সেটিংস",
+"Research"
+]
+},
+{
+"name": "Belarusian",
+"file": "Belarusian",
+"own": "Беларуская",
+"done": 41.6,
+"words": [
+"Next turn",
+"Pick construction",
+"Washington",
+"Worker",
+"Grassland",
+"Forest",
+"Налады",
+"Research"
+]
+},
+{
+"name": "Bosnian",
+"file": "Bosnian",
+"own": "Bosanski",
+"done": 32.9,
+"words": [
+"Next turn",
+"Pick construction",
+"Washington",
+"Worker",
+"Grassland",
+"Forest",
+"Options",
+"Research"
+]
+},
+{
+"name": "Brazilian Portuguese",
+"file": "Brazilian_Portuguese",
+"own": "Português (Brasil)",
+"done": 100.0,
+"words": [
+"Próximo turno",
+"Escolher construção",
+"Washington",
+"Trabalhador",
+"Pradaria",
+"Floresta",
+"Opções",
+"Research"
+]
+},
+{
+"name": "Bulgarian",
+"file": "Bulgarian",
+"own": "Български",
+"done": 60.7,
+"words": [
+"Следващ Ход",
+"Изберете конструкция",
+"Вашингтон",
+"Работник",
+"Пасища",
+"Гора",
+"Настойки",
+"Research"
+]
+},
+{
+"name": "Catalan",
+"file": "Catalan",
+"own": "Català",
+"done": 98.7,
+"words": [
+"Proper torn",
+"Tria una construcció",
+"Washington",
+"Treballador",
+"Prat",
+"Bosc",
+"Opcions",
+"Research"
+]
+},
+{
+"name": "Croatian",
+"file": "Croatian",
+"own": "Hrvatski",
+"done": 94.9,
+"words": [
+"Sljedeći potez",
+"Odaberi izgradnju",
+"Washington",
+"Radnik",
+"Travnjak",
+"Šuma",
+"Opcije",
+"Research"
+]
+},
+{
+"name": "Czech",
+"file": "Czech",
+"own": "Čeština",
+"done": 79.6,
+"words": [
+"Další tah",
+"Vybrat produkci",
+"Washington",
+"Dělník",
+"Louky",
+"Les",
+"Nastavení",
+"Research"
+]
+},
+{
+"name": "Dutch",
+"file": "Dutch",
+"own": "Nederlands",
+"done": 97.0,
+"words": [
+"Volgende beurt",
+"Bouwwerk kiezen",
+"Washington",
+"Werker",
+"Grasland",
+"Woud",
+"Opties",
+"Research"
+]
+},
+{
+"name": "English",
+"file": "English",
+"own": "English",
+"done": 100,
+"words": [
+"Next turn",
+"Pick construction",
+"Washington",
+"Worker",
+"Grassland",
+"Forest",
+"Options",
+"Research"
+]
+},
+{
+"name": "Esperanto",
+"file": "Esperanto",
+"own": "Esperanto",
+"done": 97.7,
+"words": [
+"Sekva vico",
+"Elekti konstruaĵon",
+"Vaŝingtono",
+"Laboristo",
+"Herbejo",
+"Arbaro",
+"Agordoj",
+"Research"
+]
+},
+{
+"name": "Filipino",
+"file": "Filipino",
+"own": "Filipino",
+"done": 82.7,
+"words": [
+"Sunod na tira ",
+"Pumili ng konstruksyon",
+"Washington",
+"Manggagawa ",
+"Damuhan",
+"Kakahuyan",
+"Opsyons",
+"Research"
+]
+},
+{
+"name": "Finnish",
+"file": "Finnish",
+"own": "Suomi",
+"done": 55.7,
+"words": [
+"Seuraava vuoro",
+"Valitse tuotanto",
+"Washington",
+"Työmies",
+"Nurmi",
+"Metsä",
+"Asetukset",
+"Research"
+]
+},
+{
+"name": "French",
+"file": "French",
+"own": "Français",
+"done": 99.9,
+"words": [
+"Tour suivant",
+"Choisir une construction",
+"Washington",
+"Ouvrier",
+"Prairie",
+"Forêt",
+"Options",
+"Research"
+]
+},
+{
+"name": "Galician",
+"file": "Galician",
+"own": "Galego",
+"done": 99.1,
+"words": [
+"Seguinte quenda",
+"Elixe construción",
+"Washington ",
+"Traballador",
+"Pradeira",
+"Bosque",
+"Opcións",
+"Research"
+]
+},
+{
+"name": "German",
+"file": "German",
+"own": "Deutsch",
+"done": 99.9,
+"words": [
+"Nächste Runde",
+"Produktion auswählen",
+"Washington",
+"Arbeiter",
+"Wiese",
+"Wald",
+"Optionen",
+"Research"
+]
+},
+{
+"name": "Greek",
+"file": "Greek",
+"own": "Ελληνικά",
+"done": 41.1,
+"words": [
+"Επόμενος γύρος",
+"Pick construction",
+"Ουάσινγκτον",
+"Εργάτης ",
+"Grassland",
+"Δάσος",
+"Ρυθμίσεις",
+"Research"
+]
+},
+{
+"name": "Hindi",
+"file": "Hindi",
+"own": "हिन्दी",
+"done": 36.8,
+"words": [
+"Next turn",
+"Pick construction",
+"Washington",
+"Worker",
+"Grassland",
+"Forest",
+"Options",
+"Research"
+]
+},
+{
+"name": "Hungarian",
+"file": "Hungarian",
+"own": "Magyar",
+"done": 100.0,
+"words": [
+"Következő kör",
+"Válassz termelési feladatot",
+"Washington",
+"Munkás",
+"Rét",
+"Erdő",
+"Beállítások",
+"Research"
+]
+},
+{
+"name": "Indonesian",
+"file": "Indonesian",
+"own": "Bahasa Indonesia",
+"done": 100.0,
+"words": [
+"Giliran selanjutnya",
+"Pilih konstruksi",
+"Washington",
+"Pekerja",
+"Lahan Rumput",
+"Hutan",
+"Opsi",
+"Research"
+]
+},
+{
+"name": "Italian",
+"file": "Italian",
+"own": "Italiano",
+"done": 99.9,
+"words": [
+"Fine turno",
+"Scegli costruzione",
+"Washington",
+"Lavoratore",
+"Prateria",
+"Foresta",
+"Opzioni",
+"Research"
+]
+},
+{
+"name": "Japanese",
+"file": "Japanese",
+"own": "日本語",
+"done": 97.1,
+"words": [
+"次のターン",
+"生産するものを選択",
+"ワシントン",
+"労働者",
+"草原",
+"森林",
+"設定",
+"Research"
+]
+},
+{
+"name": "Korean",
+"file": "Korean",
+"own": "한국어",
+"done": 99.8,
+"words": [
+"다음 턴",
+"생산 선택",
+"워싱턴",
+"노동자",
+"초원",
+"숲",
+"설정",
+"Research"
+]
+},
+{
+"name": "Latin",
+"file": "Latin",
+"own": "Latina",
+"done": 82.4,
+"words": [
+"Perfectus est",
+"Eligas constructionem",
+"Vasingtonia",
+"Opifex",
+"Cæspes",
+"Silva",
+"Optiones",
+"Research"
+]
+},
+{
+"name": "Lithuanian",
+"file": "Lithuanian",
+"own": "Lietuvių",
+"done": 77.8,
+"words": [
+"Pirmyn",
+"Rinktis statybą",
+"Vašington",
+"Darbininkas",
+"Pievos",
+"Miškas",
+"Nustatymai",
+"Research"
+]
+},
+{
+"name": "Malay",
+"file": "Malay",
+"own": "Bahasa Melayu",
+"done": 55.4,
+"words": [
+"Giliran seterusnya",
+"Pilih pembinaan",
+"Washington",
+"Pekerja",
+"Grassland",
+"Hutan",
+"Pilihan",
+"Research"
+]
+},
+{
+"name": "Maltese",
+"file": "Maltese",
+"own": "Malti",
+"done": 96.7,
+"words": [
+"Id-dawra li jmiss",
+"Agħżel kostruzzjoni",
+"Washington",
+"Ħaddiem",
+"Bur",
+"Foresta",
+"Għażliet",
+"Research"
+]
+},
+{
+"name": "Navajo",
+"file": "Navajo",
+"own": "Diné bizaad",
+"done": 32.1,
+"words": [
+"Next turn",
+"Pick construction",
+"Washington",
+"Worker",
+"Grassland",
+"Forest",
+"Options",
+"Research"
+]
+},
+{
+"name": "Norwegian",
+"file": "Norwegian",
+"own": "Norsk",
+"done": 74.7,
+"words": [
+"Neste tur",
+"Vel konstruksjon",
+"Washington",
+"Arbeidar",
+"Grasslette",
+"Skog",
+"Innstillingar",
+"Research"
+]
+},
+{
+"name": "Persian (Pinglish-DIN)",
+"file": "Persian_(Pinglish-DIN)",
+"own": "Fārsi (Pinglish-DIN)",
+"done": 40.5,
+"words": [
+"Nobat e ba’adi",
+"Enteḵāb e sāḵt-o-sāz",
+"Washington",
+"Worker",
+"Grassland",
+"Forest",
+"Tanzimāt",
+"Research"
+]
+},
+{
+"name": "Persian (Pinglish-UN)",
+"file": "Persian_(Pinglish-UN)",
+"own": "Fārsi (Pinglish-UN)",
+"done": 56.3,
+"words": [
+"Nobat e ba’adi",
+"Entekhaab e saakht-o-saaz",
+"Vaashington",
+"Kaaregar",
+"Chaman",
+"Bishe",
+"Tanzimaat",
+"Research"
+]
+},
+{
+"name": "Polish",
+"file": "Polish",
+"own": "Polski",
+"done": 98.0,
+"words": [
+"Nowa tura",
+"Wybierz produkcję",
+"Waszyngton",
+"Robotnik",
+"Łąki",
+"Las",
+"Opcje",
+"Research"
+]
+},
+{
+"name": "Portuguese",
+"file": "Portuguese",
+"own": "Português (Portugal)",
+"done": 94.9,
+"words": [
+"Próximo turno",
+"Escolher edifício",
+"Washington",
+"Trabalhador",
+"Pastagem",
+"Floresta",
+"Opções",
+"Research"
+]
+},
+{
+"name": "Romanian",
+"file": "Romanian",
+"own": "Română",
+"done": 75.0,
+"words": [
+"Rândul următor",
+"Alege construcția",
+"Washington",
+"Muncitor",
+"Fâneață",
+"Pădure",
+"Opțiuni",
+"Research"
+]
+},
+{
+"name": "Russian",
+"file": "Russian",
+"own": "Русский",
+"done": 100.0,
+"words": [
+"Следующий ход",
+"Выбрать проект",
+"Вашингтон",
+"Рабочий",
+"Луга",
+"Лес",
+"Настройки",
+"Research"
+]
+},
+{
+"name": "Rusyn",
+"file": "Rusyn",
+"own": "Русиньскый",
+"done": 59.0,
+"words": [
+"Next turn",
+"Убрати проєкт",
+"Вошінґтон",
+"Робутник",
+"Лучина",
+"Хаща",
+"Options",
+"Research"
+]
+},
+{
+"name": "Simplified Chinese",
+"file": "Simplified_Chinese",
+"own": "简体中文",
+"done": 98.2,
+"words": [
+"下一回合",
+"选择建造/训练",
+"华盛顿",
+"工人",
+"草原",
+"森林",
+"选项",
+"Research"
+]
+},
+{
+"name": "Spanish",
+"file": "Spanish",
+"own": "Español",
+"done": 99.6,
+"words": [
+"Siguiente turno",
+"Elige construcción",
+"Washington ",
+"Trabajador",
+"Pradera",
+"Bosque",
+"Opciones",
+"Research"
+]
+},
+{
+"name": "Swedish",
+"file": "Swedish",
+"own": "Svenska",
+"done": 99.7,
+"words": [
+"Nästa drag",
+"Välj bygge",
+"Washington",
+"Arbetare",
+"Gräsmark",
+"Skog",
+"Alternativ",
+"Research"
+]
+},
+{
+"name": "Thai",
+"file": "Thai",
+"own": "ไทย",
+"done": 42.1,
+"words": [
+"รอบถัดไป",
+"Pick construction",
+"วอชิงตัน",
+"คนงาน",
+"ทุ่งหญ้า",
+"ป่า",
+"ตัวเลือก",
+"Research"
+]
+},
+{
+"name": "Toki Pona",
+"file": "Toki_Pona",
+"own": "Toki Pona",
+"done": 97.6,
+"words": [
+"tenpo musi kama",
+"o alasa e pali",
+"Washington",
+"jan pali",
+"ma kasi lili",
+"ma kasi",
+"nasin",
+"Research"
+]
+},
+{
+"name": "Traditional Chinese",
+"file": "Traditional_Chinese",
+"own": "繁體中文",
+"done": 97.4,
+"words": [
+"下一回合",
+"選擇建造/訓練項目",
+"華盛頓",
+"工人",
+"草原",
+"森林",
+"選項",
+"Research"
+]
+},
+{
+"name": "Turkish",
+"file": "Turkish",
+"own": "Türkçe",
+"done": 99.8,
+"words": [
+"Sonraki tur",
+"Yapı seç",
+"Vaşington",
+"İşçi",
+"Çayır",
+"Orman",
+"Seçenekler",
+"Research"
+]
+},
+{
+"name": "Ukrainian",
+"file": "Ukrainian",
+"own": "Українська",
+"done": 96.2,
+"words": [
+"Наступний хід",
+"Обрати споруду",
+"Вашингтон",
+"Робітник",
+"Луг",
+"Ліс",
+"Налаштування",
+"Research"
+]
+},
+{
+"name": "Vietnamese",
+"file": "Vietnamese",
+"own": "Tiếng Việt",
+"done": 99.9,
+"words": [
+"Lượt kế tiếp",
+"Chọn công trình",
+"Washington",
+"Công Nhân",
+"Đồng cỏ",
+"Rừng",
+"Cài đặt",
+"Research"
+]
+},
+{
+"name": "Zulu",
+"file": "Zulu",
+"own": "isiZulu",
+"done": 38.3,
+"words": [
+"Next turn",
+"Pick construction",
+"Washington",
+"Worker",
+"Grassland",
+"Forest",
+"Options",
+"Research"
+]
+}
+]

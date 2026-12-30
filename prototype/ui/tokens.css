@@ -1,0 +1,41 @@
+/* Colours, sizes and letters of the whole interface. Change them here, nowhere else. */
+@font-face{font-family:Jost;src:url(../art/font/Jost.ttf);font-weight:100 900}
+:root{
+  /* letters */
+  --text:#e9ecee;          /* normal, on leather and enamel */
+  --quiet:#a7b0b6;         /* second line, less important */
+  --off:#79828a;           /* can't be used now */
+  --on-wood:#f3e8d4;       /* titles on walnut */
+  --on-wood-quiet:#d9c7a3; /* small signs on walnut */
+  --on-bone:#2b2218;       /* on pale keys and on brass */
+  --bad:#e08a7d;           /* why something can't be done, a loss */
+  --good:#a9d67f;          /* growth, a gain */
+
+  /* what a number stands for */
+  --science:#8fd0ee; --culture:#c9a4ee; --faith:#eef0f2; --gold:#f2ce69; --happiness:#f3b65a; --food:#c4ea9c; --production:#efc27c;
+
+  /* enamel */
+  --blue:#1f5182; --violet:#4a2f86; --red:#7c2620; --green:#2f5c36; --ink:#0d141c;
+
+  /* sizes of letters. Nothing smaller than --s, it would be unreadable in a window of 1280 x 720 */
+  --s:14.5px; --m:16px; --l:18px; --xl:22px; --xxl:30px;
+
+  /* how much a thing stands out from what is under it */
+  --lift:drop-shadow(0 4px 7px #000a);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#050505;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;overflow:hidden;transform-origin:0 0;font:400 var(--m)/1.2 Jost;color:var(--text);user-select:none}
+:where(#stage) button{all:unset;box-sizing:border-box;cursor:pointer}
+/* a small window: the letters shrink less than everything else */
+#stage.small{--s:15.8px;--m:17px;--l:18.6px}
+/* words */
+.title{font-size:var(--xl);font-weight:500;color:var(--on-wood);text-shadow:0 1px 1px #000,0 0 5px #000a}
+.caps{text-transform:uppercase;letter-spacing:.09em;font-weight:500;font-size:var(--s);color:#e6d3ad;text-shadow:0 1px 1px #000,0 0 5px #000a}
+.name{font-size:var(--l);font-weight:500;text-shadow:0 1px 1px #000}
+.small{font-size:var(--s);color:var(--quiet);text-shadow:0 1px 1px #000}
+.num{font-weight:500;white-space:nowrap;text-shadow:0 1px 1px #000}
+.quiet{color:var(--quiet)}.bad{color:var(--bad)}.good{color:var(--good)}
+.science{color:var(--science)}.culture{color:var(--culture)}.faith{color:var(--faith)}.gold{color:var(--gold)}.happiness{color:var(--happiness)}.food{color:var(--food)}.production{color:var(--production)}
+.row{display:flex;align-items:center}.col{display:flex;flex-direction:column}.mid{display:flex;align-items:center;justify-content:center}.grow{flex:1}
+.abs{position:absolute}

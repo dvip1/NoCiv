@@ -203,3 +203,10 @@ __pycache__/
 
 # Backups of Blender
 *.blend1
+
+## Third-party asset staging and the script that searches it (never commit)
+assets_staging/
+/scripts/
+
+# The pictures of maps in the prototype, in spite of the rule for "maps/" above
+!/prototype/art/maps/

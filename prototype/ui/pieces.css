@@ -1,0 +1,23 @@
+/* The rendered pieces (art/pieces, made by make/pieces.py) and how each is stretched to any size.
+   border-image: url() slice / width / how far it reaches outside. Slices are pixels, twice the points. */
+.wood{background:url(../art/pieces/sheet-wood.jpg) var(--wx,0) var(--wy,0)/1600px 900px}
+.edge:after,.inlay:after,.picture:after,.screen-edge:after{content:"";position:absolute;inset:0;pointer-events:none;border-style:solid;border-color:transparent}
+.edge:after{border-width:10px;border-image:url(../art/pieces/edge.png) 24/12px/2px}
+.inlay:after{border-width:8px;border-image:url(../art/pieces/inlay.png) 20/10px/2px}
+.picture:after{border-width:12px;border-image:url(../art/pieces/picture.png) 28/14px/2px}
+.screen-edge:after{border-width:46px;border-image:url(../art/pieces/screen.png) 96/48px/2px}
+/* a seam of thread along the edge of larger pieces of leather */
+.seam:before{content:"";position:absolute;inset:4px;pointer-events:none;border:12px solid transparent;border-image:url(../art/pieces/seam.png) 20/10px round;opacity:.62}
+/* surfaces */
+.leather{background:url(../art/pieces/sheet-leather.jpg) 0 0/460px 260px}.leather-green{background:url(../art/pieces/sheet-leather-green.jpg) 0 0/460px 260px}.leather-violet{background:url(../art/pieces/sheet-leather-violet.jpg) 0 0/460px 260px}.leather-red{background:url(../art/pieces/sheet-leather-red.jpg) 0 0/460px 260px}.leather-brown{background:url(../art/pieces/sheet-leather-brown.jpg) 0 0/460px 260px}
+.enamel-blue{background:url(../art/pieces/sheet-enamel-blue.jpg) 0 0/460px 260px}.enamel-violet{background:url(../art/pieces/sheet-enamel-violet.jpg) 0 0/460px 260px}.enamel-red{background:url(../art/pieces/sheet-enamel-red.jpg) 0 0/460px 260px}.enamel-green{background:url(../art/pieces/sheet-enamel-green.jpg) 0 0/460px 260px}.bone{background:url(../art/pieces/sheet-bone.jpg) 0 0/380px 308px}
+/* keys and plates, filled. The colour behind them hides the hair lines between the slices in small windows */
+.key,.nameplate{background:linear-gradient(var(--under),var(--under)) center/calc(100% - 6px) calc(100% - 6px) no-repeat border-box}
+.key{--under:#23292e}.key.blue{--under:#1b5079}.key.red{--under:#77261e}.key.green{--under:#2b532f}.key.violet{--under:#423576}.key.pale{--under:#b9b3a7}.nameplate{--under:#a0814b}
+.key{border-style:solid;border-width:9px;border-color:transparent;border-image:url(../art/pieces/key-dark.png) 28 fill/14px/2px}
+.key.blue{border-image-source:url(../art/pieces/key-blue.png)}.key.red{border-image-source:url(../art/pieces/key-red.png)}.key.green{border-image-source:url(../art/pieces/key-green.png)}.key.violet{border-image-source:url(../art/pieces/key-violet.png)}.key.pale{border-image-source:url(../art/pieces/key-bone.png)}
+.nameplate{border-style:solid;border-width:8px 24px;border-color:transparent;border-image:url(../art/pieces/nameplate.png) 24 52 fill/12px 26px/2px}
+.strip{border-style:solid;border-width:3px 0;border-color:transparent;border-image:url(../art/pieces/strip.png) 6 2 fill/3px 1px}
+.rail{border-style:solid;border-width:4px;border-color:transparent;border-image:url(../art/pieces/rail.png) 12 fill/6px/2px}
+.scroll{border-style:solid;border-width:4px;border-color:transparent;border-image:url(../art/pieces/scroll.png) 12 fill/6px/2px}
+.wire{height:2px;background:linear-gradient(90deg,#8f8163cc,#8f816322)}

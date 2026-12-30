@@ -59,6 +59,7 @@ import kotlin.system.exitProcess
  *
  * Options: `--data-dir=` (required, gets its own settings and saves), `--out=` (required), `--2d`, `--radius=12`, `--hotseat`, `--turns=5`,
  * `--sound` with sounds at their usual volumes, `--hud[=language]` for just the user interface in several window sizes,
+ * `--quality=Low` for the 3D map, much faster without a graphics card,
  * `--reasons` for what the user interface tells about buttons that are disabled,
  * `--late` for a huge map late in the game, with counts of draw calls and the time spent outside of drawing,
  * `--benchmark[=Low,High]` for how fast that is with each quality, written to `benchmark.md` - see [Benchmark],
@@ -108,6 +109,7 @@ object GameHarness {
     private fun writeSettings(dataDir: File, options: Map<String, String>) {
         val settings = GameSettings().apply {
             worldMap3D = "2d" !in options
+            options["quality"]?.let { worldMap3DQuality = GameSettings.MapQuality3D.valueOf(it) }
             showTutorials = false
             screenSize = GameSettings.ScreenSize.valueOf(options["ui"] ?: "Large")
             val (width, height) = (options["window"] ?: "1600x900").split('x').map { it.toInt() }
