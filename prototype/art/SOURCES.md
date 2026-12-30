@@ -18,5 +18,9 @@ Before anything goes into the game it needs its entry in the game's `docs/Credit
 | `moments/` other paintings, `library` | 0 A.D., Wildfire Games, put together anew (`make/moments.py`); the library is our render of its model | CC BY-SA 3.0 |
 | `victory` | won and lost: paintings of 0 A.D., Wildfire Games, changed (`make/victory.py`); the ship and its smoke are ours. The wreath is ours | CC BY-SA 3.0 |
 | `outside` | ours, rendered in Blender (`make/outside.py`); views from the game, painted pictures from 0 A.D. | ours, CC BY-SA 3.0 |
-| `outside`, sounds | city by dheming (freesound), CC BY 4.0. Marching by craigsmith: the game's credits name no license, check before using it anywhere else | see left |
-| `font` | Jost | OFL |
+| `outside`, sounds | from the game: city by dheming (freesound), marching by craigsmith (freesound) | CC BY 4.0, CC0 |
+| `font` | [Jost](https://github.com/indestructible-type/Jost) by the Jost Project Authors. The three single weights are cut from `Jost.ttf` | SIL Open Font License 1.1 (`font/OFL.txt`) |
+
+**0 A.D.** is made by [Wildfire Games](https://wildfiregames.com) ([play0ad.com](https://play0ad.com)). Its art is under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), and so is everything here that was made from it: cropped, recoloured, put together anew or rendered from its models.
+
+The pictures in `pictures/` and `overview/` show all of the above and are under CC BY-SA 3.0 as well. `vendor/` has [Preact](https://github.com/preactjs/preact) (MIT) and [htm](https://github.com/developit/htm) (Apache 2.0).

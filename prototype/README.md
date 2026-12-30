@@ -8,7 +8,9 @@ The whole interface as pages in the browser: http://localhost:8150
 | All screens as small pictures | `#all` |
 | Every part, with its file | `#parts` |
 
-Not running? `systemd-run --user --unit=nociv-prototype --working-directory=$PWD python3 $PWD/server.py` in this folder. The page reloads when you save a file. There is nothing to install and nothing to build.
+In the repository of the game this folder is only the design: nothing here is part of the build. `pictures/` has every screen in full size. How it gets into the game: [docs/REDESIGN.md](../docs/REDESIGN.md). Start it with `python3 server.py`.
+
+Or in the background: `systemd-run --user --unit=nociv-prototype --working-directory=$PWD python3 $PWD/server.py` in this folder. The page reloads when you save a file. There is nothing to install and nothing to build.
 
 ## I want to change …
 

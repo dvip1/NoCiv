@@ -1,5 +1,7 @@
 # Design of the interface
 
+> **On the branch `redesign` this gets replaced.** The new look is in [the prototype](../prototype/RULES.md), how it gets into the game in [the redesign](REDESIGN.md). Below: how things are built today, and how to check a change.
+
 How screens look and behave while the world map is shown in 3D. Keep the map in view and make the next decision easy to find.
 
 For the proposed visual direction, see [Design references](DESIGN_REFERENCES.md) and [Leader portraits](LEADER_PORTRAITS.md). The conventions below describe the current interface.

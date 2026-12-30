@@ -7,6 +7,7 @@ The works listed in this document fall under various licenses. Here’s a list o
 * CC0: [Creative Commons Zero 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)
 * CC BY 3.0: [Creative Commons Attribution 3.0 Unported](https://creativecommons.org/licenses/by/3.0/)
 * CC BY 4.0: [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)
+* CC BY-SA 3.0: [Creative Commons Attribution-ShareAlike 3.0 Unported](https://creativecommons.org/licenses/by-sa/3.0/)
 * CC BY-SA 4.0 [Creative Commons Attribution-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/)
 * Public domain: The work has been released into the public domain.
 
@@ -841,6 +842,10 @@ HexaRealm tileset images by legacymtgsalvationuser69544 [here](https://github.co
 - [Reduce](https://www.flaticon.com/free-icon/reduce_1817377) by Freepik
 - [Increase](https://www.flaticon.com/free-icon/increase_1817463) by Freepik
 - [Corner](https://www.flaticon.com/free-icon/corner_11390067) by Muhamad Ulum
+
+### Prototype of the interface
+
+The folder `prototype` is a design, not part of the game. Its pictures and their licenses are listed in [prototype/art/SOURCES.md](https://github.com/dvip1/NoCiv/blob/redesign/prototype/art/SOURCES.md). Many are made from the art of [0 A.D.](https://play0ad.com) by [Wildfire Games](https://wildfiregames.com), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Whatever gets into the game needs an entry of its own here.
 
 ## Sound credits
 

@@ -2,7 +2,7 @@
 
 A fork of [Unciv](https://github.com/yairm210/Unciv) with a 3D world map and a new interface for desktop.
 
-**Current focus: a first release**, step by step in [docs/RELEASE_PLAN.md](docs/RELEASE_PLAN.md). Nothing that isn't in there.
+**On this branch (`redesign`): the new interface**, step by step in [docs/REDESIGN.md](docs/REDESIGN.md). Nothing that isn't in there. The design is [prototype/](prototype/README.md), its rules are in [prototype/RULES.md](prototype/RULES.md). The first release goes on in `renderer-3d`.
 
 This file holds rules and links only. Details go in `docs/`.
 
@@ -16,7 +16,7 @@ This file holds rules and links only. Details go in `docs/`.
 
 ## Assets
 
-**Before making or downloading any picture, model or sound, look for one:** `python3 scripts/find_asset.py granary`. More in [docs/ASSETS.md](docs/ASSETS.md).
+**Before making or downloading any picture, model or sound, look for one:** first in `prototype/art`, then `python3 scripts/find_asset.py granary` (only on the owner's computer). More in [docs/ASSETS.md](docs/ASSETS.md).
 
 - Only open licenses, listed in [docs/Credits.md](docs/Credits.md). Sounds and music are real recordings.
 - Never commit `assets_staging/` or `scripts/`, they are only on this computer. Copy only what is used.
@@ -26,8 +26,9 @@ This file holds rules and links only. Details go in `docs/`.
 
 [docs/DESIGN.md](docs/DESIGN.md), [docs/SIMPLICITY.md](docs/SIMPLICITY.md), [open points](docs/DESIGN_ISSUES.md), [references](docs/DESIGN_REFERENCES.md)
 
-- Reuse the shared look (`Hud3D`, `PanelShape`, `MenuFrame`, `OptionRow`). It only applies while `Hud3D.isActive`; 2D mode and other skins keep theirs.
-- Gold is for headings and for what is selected or important, nothing else.
+- Where these differ from the prototype, the prototype is right.
+- Reuse the shared parts in `hud3d/`. They only apply while `Hud3D.isActive`; 2D mode and other skins keep theirs.
+- Pale is on, dark is off. Real gold only for coins and what is most important now.
 - Show what matters now, the rest on hover or one click deeper. Remove clutter before adding to it.
 - Numbers and disabled buttons explain themselves in plain words.
 - Look at pictures of every change, also in small and upright windows and in 2D.

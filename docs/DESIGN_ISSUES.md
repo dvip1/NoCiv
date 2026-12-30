@@ -8,6 +8,8 @@ What is wrong with the drawn screens (Penpot, "NoCiv, all screens"), to be fixed
 
 ## First: the design language
 
+**Decided on 31 December 2026:** the map table, as drawn in [the prototype](../prototype/RULES.md). It gets built by [this plan](REDESIGN.md), which also solves most of the points below.
+
 The screens work, but look like a website: one navy material, thin lines, white symbols where pictures belong, and forms and lists instead of objects. Civilization V and VI are the owner's examples of what feels like a game. Take principles from them, never their art or ornaments.
 
 - [ ] Choose a language. Proposed, not decided:

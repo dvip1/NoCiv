@@ -1,0 +1,145 @@
+# The redesign: from the prototype into the game
+
+The owner likes the look of the prototype. This branch (`redesign`) builds it into the game, screen by screen. It is not part of the next release and is only merged when the owner says so.
+
+**The prototype is the design.** Where it differs from [Design](DESIGN.md) or [the open points](DESIGN_ISSUES.md), the prototype is right.
+
+| What | Where |
+|---|---|
+| How every screen has to look, 1600 x 900 | [`prototype/pictures/`](../prototype/pictures): `map.jpg`, `city-buy.jpg` … |
+| Rules of the look. Read them first | [`prototype/RULES.md`](../prototype/RULES.md) |
+| Which file draws what | [`prototype/README.md`](../prototype/README.md), `prototype/screens/index.js`, `pictures/parts.jpg` |
+| Positions, sizes, colours, words, what appears on pointing | the code of the screen in `prototype/screens`, `hud`, `ui`. Exact points, nothing to guess |
+| Pictures and pieces | `prototype/art`, where they come from in [`SOURCES.md`](../prototype/art/SOURCES.md) |
+| Numbers of the example | `prototype/data`. **In the game every number comes from the game**, never from there |
+
+To click through it: `cd prototype && python3 server.py`, then http://localhost:8150/#map.
+
+## Where it stands
+
+*Whoever works on this keeps this part up to date with every commit, so that anybody can go on from here.*
+
+- **Now:** nothing built yet.
+- **Next:** step 0.
+
+## How to work
+
+1. One step after the other. Within a step: build it, take its picture, put it **next to the picture of the prototype**, fix what differs, test, commit, push, tick it off here.
+2. A screen is done when somebody who sees both pictures says "the same design", its buttons do what they did before, and nothing on it is made up.
+3. The game has more cases than the example: long names, 15 cities, 40 messages, no gold, other languages, mods with things nobody drew. The arrangement must hold. A thing without a picture gets its game icon as a relief, like in the prototype.
+4. Whatever the game could do before must still be possible, if need be one click deeper.
+5. Better one screen that is right than three that are nearly right. What only looks half good is left as it was, and noted under "Left out".
+
+## Technical ground rules
+
+- **Only while `Hud3D.isActive`.** The 2D map, other skins, and small or upright windows (`MenuFrame.isFor`) keep what they have. Phones and tablets come later.
+- **Pictures:** what the game needs goes to `renderer-3d/resources/interface/`, which is in the desktop jar, but not in Android or the web. `:core` reads it with `Gdx.files.internal("interface/…")` and falls back to the painted `PanelShape` if it isn't there. They are made from `prototype/art` by one script (`prototype/make/to_game.py`), so that a changed picture is one command. Copy only what is used.
+- **libGDX can't read WebP.** The script turns it into PNG, or into JPG where nothing is transparent.
+- **Small pieces and signs in atlases** of at most 2048 x 2048 with mip maps (they are shown at 22 to 98 points). **Large pictures** (desk, wood, paintings, banners) one by one, loaded when their screen opens and disposed of when it closes.
+- **Stretched pieces** are nine-patches. Their slices are in `prototype/ui/pieces.css`: pixels are twice the points, and most reach 2 points outside of their box. Shadows are drawn into the piece or lie outside of the bounds, as `PanelShape` does it now.
+- **Sizes:** the prototype counts in points on 1600 x 900. The stage of the game has other sizes, by window and by the option for the size of the interface. Convert in one place, so that "Large" (what the harness uses) looks like the pictures at 1600 x 900, and the other sizes scale from there. In 1280 x 720 letters shrink less than the rest (`#stage.small` in `tokens.css`).
+- **Letters:** Jost, `prototype/art/font/Jost-Medium.ttf` and `Jost-Regular.ttf`. Java can't choose the weight of the variable `Jost.ttf`. It has no Greek, Arabic, Chinese, Japanese or Korean, and only part of Vietnamese, so other letters must come from the fonts of the system as now (`DesktopFont.findFallbackFont`), at a fitting size. A font chosen in the options or by a mod wins.
+- **Texts** go into `template.properties` once, and get translated with `.tr()`. Reuse the game's words where they exist. No text inside of pictures.
+- **Blur** (map behind the menu and behind events): draw the map once, small, and stretch it. Not a blur in every frame.
+- **Shared parts first.** The parts of the prototype (`ui/*.js`) become as many classes in `hud3d/`, with the same names. A screen only puts them together. If a screen is arranged altogether differently, it gets a new file, chosen in one place; no `if (Hud3D.isActive)` all over the old one.
+- **Rules of the game, saves, AI and the code of the map stay as they are.** Fog of war: a screen only shows what `CivView` and the old screen showed.
+- **Fast:** no new textures or objects in every frame, few texture changes. `gameHarness --late` counts draw calls and time on the processor: note it before step 1 and after each large step. Not more than 10% worse.
+
+## Steps
+
+In the order in which a player sees things. Stopping after any of them must leave a game that works.
+
+### 0. Prepare
+- [ ] On a rented computer: `renderer-3d/dev/cloud_setup.sh`, then build. All tests pass before anything is changed.
+- [ ] Pictures of today: `--screens`, `--layout`, `--city`, `--turn`, `--menus`, and `--2d` with `--screens`. Those of 2D are compared at the end: **they must not have changed.**
+- [ ] A new harness option `--look[=map,city,…]`: the example of the prototype as well as the game allows (America, about turn 29, two cities, the same units, known empires and technologies), one picture for each state in `screens/index.js`, with the same names as in `prototype/pictures`. Only the named ones if there are names, in about a minute. A script puts the two pictures side by side. Everything below is checked with it.
+
+### 1. The parts
+- [ ] `to_game.py`, loading, fallback
+- [ ] Letters and colours (`ui/tokens.css`)
+- [ ] Board, Well, Note, Nameplate, Heading, Picture (`ui/board.js`)
+- [ ] Button with its reason when it can't be pressed, Close, Keys (`ui/button.js`)
+- [ ] Disc, Symbol, Good, Amount, Nation (`ui/disc.js`), Round and Ring that fills (`ui/ring.js`), Thing with everything it can show (`ui/thing.js`)
+- [ ] Lever, Slider, Bar, Scroll, Across (`ui/control.js`), rows (`ui/row.js`), medals (`ui/medal.js`)
+- [ ] Screen: the framed desk with title and X (`ui/screen.js`), ChoiceBar (`ui/choice.js`), what appears on pointing (`ui/hover.js`)
+- [ ] A page with all of them in the harness, next to `pictures/parts.jpg`
+- [ ] The old `PanelShape`s, check boxes, sliders and lists in the new material, so that screens nobody has rebuilt yet already belong to it
+
+### 2. The map (`screens/map.js`, `hud/`)
+- [ ] Black strip at the top: `WorldScreenTopBar*`
+- [ ] Round buttons for the large screens, three dots for the rest: `Launcher3D` in `Tracker3D.kt`, `TechPolicyDiplomacyButtons`
+- [ ] World tracker: `Goals3D` in `Tracker3D.kt`
+- [ ] Empires with their lamp, at the top right
+- [ ] News: `NotificationsScroll`. Three, then three dots; no matter how many there are
+- [ ] The large round button: `NextTurnButton`. All actions of `NextTurnAction`, golden age, waiting. Opens the same menus as now
+- [ ] Small map with its shelf, what the map shows, the world map: `Minimap*`, `MapOverlayToggleButton`
+- [ ] The land you point at: `TileInfoTable`
+- [ ] City labels: `CityTable`, `CityButton`. Badges of units: `ui/unit.js`
+- [ ] Arrangement: `HudLayout3D`
+
+### 3. Units (`screens/units.js`)
+- [ ] Panel and orders: `UnitTable`, `UnitActionsTable`, `SummaryPresenter`. Several units, spies and cities, too
+- [ ] The forecast of a fight: `BattleTable`
+- [ ] What a worker can build, promotions: `ImprovementDrawer`, `PromotionDrawer`
+
+### 4. The city (`screens/city.js`)
+- [ ] Panel, what it can build, what it builds: `CityScreen`, `CityProductionPanel`, `CityStatsTable`, `ConstructionInfoCard`
+- [ ] Buying, the queue, specialists and buildings, land
+- [ ] Citizens on their land: `CityMapHolder` and the tile groups of the city
+
+### 5. Science and culture
+- [ ] Research: `TechPickerScreen`, `TechButton`
+- [ ] Policies: `PolicyPickerScreen`
+
+### 6. What comes up
+- [ ] Start of a turn and waiting (`screens/turn.js`)
+- [ ] Events (`screens/event.js`): `AlertPopup`, every `AlertType`. Those without a picture in the prototype get the closest one
+- [ ] All other small windows: `Popup`, `ConfirmPopup`, `ToastPopup`, `AskTextPopup`
+
+### 7. Other empires
+- [ ] Diplomacy: `DiplomacyScreen`, `MajorCivDiplomacyTable`, `CityStateDiplomacyTable`. Banners for all, no portraits
+- [ ] Trade and offers: `TradeTable`, `OfferColumnsTable`, `OffersListScroll`, `TradePopup`
+
+### 8. Outside of the game
+- [ ] Main menu: `MainMenuScreen`. Menu in the game: `WorldScreenMenuPopup`
+- [ ] Saved games: `LoadOrSaveScreen` and its two screens
+- [ ] New game: `NewGameScreen`, `GameOptionsTable`, `MapOptionsTable`, `NationPickerPopup`. Every setting of today stays reachable
+- [ ] Options: `OptionsPopup` and its pages
+- [ ] Loading and the next player: `LoadingScreen`, `PlayerReadyScreen`
+
+### 9. The other large screens
+- [ ] Religion: `PantheonPickerScreen`, `ReligiousBeliefsPickerScreen`, `ReligionOverviewTab`
+- [ ] Great people: `GreatPersonPickerScreen`, `GreatPersonPointsBreakdownPopup`
+- [ ] Spies: `EspionageScreen`
+- [ ] Victory, vote, won and lost: `VictoryScreen*`, `DiplomaticVotePickerScreen`, `DiplomaticVoteResultScreen`
+
+### 10. Your empire (`screens/empire/`)
+- [ ] The frame with the round buttons: `EmpireOverviewScreen`
+- [ ] Cities, units, statistics, politics, trades, wonders, resources, news: the `…OverviewTab`s
+
+### 11. Books and boxes
+- [ ] Civilopedia: `CivilopediaScreen`, all its categories, also for mods
+- [ ] Mods: `ModManagementScreen`
+
+### 12. The end
+- [ ] Every screen once more next to the prototype, in 1600 x 900 and 1280 x 720, a look at 2560 x 1440
+- [ ] German and Russian for long words and other letters, one language written from right to left or in Chinese for the fallback
+- [ ] 2D, small and upright windows as before
+- [ ] A whole game played by the computer (`--whole-game`), hotseat, `newPlayerCheck`, all tests
+- [ ] [Credits](Credits.md) name every picture that is now in the game. [Design](DESIGN.md) describes the new look
+- [ ] Code and pictures nobody uses any more are gone
+
+## Not now
+
+- Leader portraits, the map editor (it gets the new material, nothing else), online multiplayer, phones and tablets
+- Paintings for later eras. The reliefs are used there
+- Anything the prototype shows that the game can't do yet. Known: words for the outcome of a fight ("Victory likely"), a window for a new era, a window for ruins, pictures of saved games. If one is easy without touching rules or saves, do it. Otherwise leave it out and note it
+- Pictures from a generator, new models, new sounds
+
+## Left out
+
+*What was left as it was, and why.*
+
+## Questions for the owner
+
+*Only what somebody else can't decide.*
