@@ -4,4 +4,5 @@
 # Frame times say nothing about real hardware. Several can run at once, but slow each other down.
 set -u
 export LIBGL_ALWAYS_SOFTWARE=1
+export ALSOFT_DRIVERS=${ALSOFT_DRIVERS:-null} # No sound card either
 exec xvfb-run -a -s "-screen 0 ${SIZE:-1600x900}x24 +extension GLX" "$@"

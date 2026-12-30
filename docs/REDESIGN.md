@@ -30,6 +30,20 @@ To click through it: `cd prototype && python3 server.py`, then http://localhost:
 4. Whatever the game could do before must still be possible, if need be one click deeper.
 5. Better one screen that is right than three that are nearly right. What only looks half good is left as it was, and noted under "Left out".
 
+## On a rented computer
+
+Tried on a clean Ubuntu 24.04 with 8 processors and no graphics card: 71 seconds to build, 50 seconds for 20 pictures of the screens.
+
+    renderer-3d/dev/cloud_setup.sh
+    env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew :desktop:classes :renderer-3d:testClasses
+    SIZE=1600x900 renderer-3d/dev/software.sh ./gradlew :renderer-3d:gameHarness "-Pharness.args=--data-dir=/tmp/data --out=/tmp/shots --screens --quality=Low"
+    ./gradlew :tests:test :renderer-3d:test :desktop:classes --parallel --continue
+
+- `--quality=Low` always: it only changes the map, and drawing is slow without a graphics card. Speed can't be judged there, only counted (`--late`).
+- `SIZE` is the screen, `--window=1280x720` the window in it.
+- Each run needs a `--data-dir` of its own when two run at once. Not more than two.
+- If Maven Central refuses because of too many requests, wait or use Google's mirror in an init script of the user, not in the repository.
+
 ## Technical ground rules
 
 - **Only while `Hud3D.isActive`.** The 2D map, other skins, and small or upright windows (`MenuFrame.isFor`) keep what they have. Phones and tablets come later.
