@@ -11,16 +11,23 @@ import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.worldscreen.worldmap.WorldMapHolder
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.hover
 import com.unciv.view.MapUnitView
 
 class IdleUnitButton (
     private val unitTable: UnitTable,
     private val tileMapHolder: WorldMapHolder,
     val previous: Boolean,
-    keyShortcutBind: KeyboardBinding
+    keyShortcutBind: KeyboardBinding,
+    compact: Boolean = false,
 ) : Table() {
 
     val image = ImageGetter.getImage("OtherIcons/BackArrow")
+
+    private val compactButton = compact
+    private val face = if (compact) HudStyle.label(if (previous) "◀" else "▶", 11f, HudStyle.woodQuiet,
+        translate = false) else image
 
     init {
         val imageSize = 25f
@@ -30,7 +37,10 @@ class IdleUnitButton (
             image.rotateBy(180f)
         }
         touchable = Touchable.enabled
-        add(image).size(imageSize).pad(10f,20f)
+        if (compact) {
+            add(face).center()
+            hover(this, if (previous) "The unit before" else "The next unit")
+        } else add(image).size(imageSize).pad(10f,20f)
         enable()
         keyShortcuts.add(keyShortcutBind)
         onActivation (binding = keyShortcutBind) {
@@ -57,12 +67,12 @@ class IdleUnitButton (
     }
 
     fun enable() {
-        image.color= Color.WHITE
+        face.color = if (compactButton) HudStyle.woodQuiet else Color.WHITE
         setBlockedReason(null)
     }
 
     fun disable() {
-        image.color= Color.GRAY
+        face.color = if (compactButton) HudStyle.off else Color.GRAY
         setBlockedReason("No unit is waiting for orders")
     }
 }

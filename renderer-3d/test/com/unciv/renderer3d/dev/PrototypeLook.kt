@@ -393,6 +393,15 @@ internal class PrototypeLook(private val options: Map<String, String>) {
             prepare()
             select(unit("Worker"))
             shot("map-unit")
+            if (onGL { world.usesPrototypeHud }) {
+                clickNamed("unit-orders-more")
+                check(onGL { stageActors().any { it.name == "unit-orders-more-board" } }) { "More orders board did not open" }
+                onGL {
+                    Gdx.input.inputProcessor.keyDown(com.badlogic.gdx.Input.Keys.ESCAPE)
+                    Gdx.input.inputProcessor.keyUp(com.badlogic.gdx.Input.Keys.ESCAPE)
+                }
+                check(onGL { stageActors().none { it.name == "unit-orders-more-board" } }) { "Escape did not close More orders" }
+            }
         }
         route("map-next") {
             prepare()
@@ -463,23 +472,95 @@ internal class PrototypeLook(private val options: Map<String, String>) {
             select(unit("Warrior"))
             GameHarness.click(onGL { enemyNearWarrior() })
             check(onGL { world.battleTable.isVisible }) { "No battle forecast after selecting the enemy" }
+            if (onGL { world.usesPrototypeHud }) {
+                check(onGL { !world.bottomUnitTable.isVisible }) { "Unit panel should hide while battle forecast is open" }
+            }
             shot("units-attack")
+            if (onGL { world.usesPrototypeHud }) {
+                onGL {
+                    Gdx.input.inputProcessor.keyDown(com.badlogic.gdx.Input.Keys.ESCAPE)
+                    Gdx.input.inputProcessor.keyUp(com.badlogic.gdx.Input.Keys.ESCAPE)
+                }
+                waitFor("battle closed") { !world.battleTable.isVisible }
+                check(onGL { world.bottomUnitTable.isVisible }) { "Unit panel did not return after closing battle forecast" }
+            }
         }
-        for ((name, unit, action) in listOf(
-            Triple("units-build", "Worker", "Construct improvement"),
-            Triple("units-promote", "Archer", "Promote")
-        )) route(name) {
+        route("units-build") {
             prepare()
-            select(unit(unit))
-            onGL { UiOnlyUnitActions.getUnitActions(world.bottomUnitTable.selectedUnit!!).first { it.title.startsWith(action) }.action!!.invoke() }
-            shot(name)
+            val worker = unit("Worker")
+            val originalTile = onGL { worker.getTile() }
+            val buildTile = onGL {
+                fun ok(tile: Tile) = !tile.isCityCenter() && tile.isLand && !tile.isImpassible() &&
+                    tile.civilianUnit == null && tile.militaryUnit == null
+                capital.getTiles().firstOrNull { ok(it) && "Forest" in it.terrainFeatures }
+                    ?: capital.getTiles().firstOrNull { ok(it) && it.terrainFeatures.isEmpty() }
+                    ?: capital.getTiles().firstOrNull { ok(it) }
+                    ?: originalTile
+            }
+            onGL {
+                if (buildTile !== originalTile) {
+                    worker.removeFromTile()
+                    worker.putInTile(buildTile)
+                }
+            }
+            try {
+                select(worker)
+                if (onGL { world.usesPrototypeHud }) {
+                    clickNamed("unit-action-ConstructImprovement")
+                    check(onGL { world.activeContextualDrawer != null }) { "Build drawer did not open" }
+                    shot("units-build")
+                    clickNamed("unit-action-ConstructImprovement")
+                    check(onGL { world.activeContextualDrawer == null }) { "Build disc did not toggle drawer closed" }
+                } else {
+                    onGL { UiOnlyUnitActions.getUnitActions(world.bottomUnitTable.selectedUnit!!).first { it.title.startsWith("Construct improvement") }.action!!.invoke() }
+                    shot("units-build")
+                }
+            } finally {
+                onGL {
+                    if (worker.getTile() !== originalTile) {
+                        worker.removeFromTile()
+                        worker.putInTile(originalTile)
+                    }
+                }
+                restoreWorld()
+            }
+        }
+        route("units-promote") {
+            prepare()
+            select(unit("Archer"))
+            if (onGL { world.usesPrototypeHud }) {
+                clickNamed("unit-action-Promote")
+                check(onGL { world.activeContextualDrawer != null }) { "Promotion drawer did not open" }
+                val confirmBefore = onGL { stageActors().filterIsInstance<TextButton>().first { it.name == "promotion-confirm" } }
+                check(onGL { confirmBefore.isDisabled }) { "Promote button should start disabled before choosing a promotion" }
+                shot("units-promote")
+                val row = onGL { stageActors().first { it.name?.startsWith("promotion-row-") == true } }
+                clickActor(row)
+                val confirmAfter = onGL { stageActors().filterIsInstance<TextButton>().first { it.name == "promotion-confirm" } }
+                check(onGL { !confirmAfter.isDisabled }) { "Promote button did not enable after selecting a promotion" }
+                onGL {
+                    Gdx.input.inputProcessor.keyDown(com.badlogic.gdx.Input.Keys.ESCAPE)
+                    Gdx.input.inputProcessor.keyUp(com.badlogic.gdx.Input.Keys.ESCAPE)
+                }
+                check(onGL { world.activeContextualDrawer == null }) { "Escape did not close Promotion drawer" }
+            } else {
+                onGL { UiOnlyUnitActions.getUnitActions(world.bottomUnitTable.selectedUnit!!).first { it.title.startsWith("Promote") }.action!!.invoke() }
+                shot("units-promote")
+            }
             restoreWorld()
         }
         route("units-group") {
             prepare()
             select(unit("Warrior"))
             select(unit("Archer"), append = true)
+            select(unit("Worker"), append = true)
             shot("units-group")
+            if (onGL { world.usesPrototypeHud }) {
+                clickNamed("group-unit-Archer")
+                check(onGL { world.bottomUnitTable.selectedUnits.size == 1 && world.bottomUnitTable.selectedUnit?.name == "Archer" }) {
+                    "Clicking a unit in GroupPanel did not select only that unit"
+                }
+            }
             onGL { world.bottomUnitTable.selectUnit(); world.shouldUpdate = true }
         }
         route("turn") {

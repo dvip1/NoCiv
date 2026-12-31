@@ -33,6 +33,12 @@ internal class HudLayout3D(private val worldScreen: WorldScreen) {
         val margin = if (usesPrototypeHud) 0f else GAP
         statusButtons.setPosition(stage.width - margin, margin, Align.bottomRight)
         val leftEnd = max(minimapWrapper.rightEnd(), if (isTileInfoBesideMinimap()) bottomTileInfoTable.rightEnd() else 0f)
+
+        if (usesPrototypeHud) {
+            arrangePrototype(leftEnd)
+            return@with
+        }
+
         val besideStatus = statusButtons.x - GAP
         val isStacked = besideStatus - max(bottomUnitTable.width, unitActionsTable.width) < leftEnd
         val unitRight = if (isStacked) stage.width - GAP else besideStatus
@@ -40,6 +46,39 @@ internal class HudLayout3D(private val worldScreen: WorldScreen) {
         unitActionsTable.setPosition(unitRight, max(bottomUnitTable.topEnd(), if (isStacked) statusButtons.topEnd() else 0f), Align.bottomRight)
 
         placeBattleTable(leftEnd)
+        zoomControllerForHud.setPosition(leftEnd, GAP, Align.bottomLeft)
+    }
+
+    private fun arrangePrototype(leftEnd: Float) = with(worldScreen) {
+        val bottom = HudStyle.points(6f)
+        val showBattle = battleTable.isVisible
+        if (showBattle) {
+            bottomUnitTable.isVisible = false
+            unitActionsTable.isVisible = false
+            unitActionsTable.dismissMore()
+            val rightLimit = statusButtons.x - HudStyle.points(24f)
+            val free = rightLimit - leftEnd
+            if (free >= battleTable.width) {
+                val targetX = HudStyle.points(466f).coerceIn(leftEnd, rightLimit - battleTable.width)
+                battleTable.setPosition(targetX, bottom)
+            } else {
+                val centeredX = ((stage.width - battleTable.width) / 2f).coerceAtLeast(HudStyle.points(6f))
+                battleTable.setPosition(centeredX, max(minimapWrapper.topEnd(), bottom))
+            }
+        } else {
+            val besideDial = minOf(statusButtons.x - HudStyle.points(24f), stage.width - HudStyle.points(226f))
+            val isStacked = besideDial - bottomUnitTable.width < leftEnd
+            val unitRight = if (isStacked) stage.width - HudStyle.points(6f) else besideDial
+            val unitBottom = if (isStacked) statusButtons.topEnd() else bottom
+            bottomUnitTable.setPosition(unitRight, unitBottom, Align.bottomRight)
+            unitActionsTable.isVisible = bottomUnitTable.isVisible && unitActionsTable.hasChildren()
+            if (unitActionsTable.isVisible) {
+                val actionsX = bottomUnitTable.x + HudStyle.points(30f)
+                val actionsY = bottomUnitTable.y + bottomUnitTable.height + HudStyle.points(6f)
+                unitActionsTable.setPosition(actionsX, actionsY)
+                unitActionsTable.repositionMore()
+            }
+        }
         zoomControllerForHud.setPosition(leftEnd, GAP, Align.bottomLeft)
     }
 

@@ -11,6 +11,7 @@ import com.unciv.GUI
 import com.badlogic.gdx.utils.Align
 import kotlin.math.ceil
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.unciv.ui.screens.worldscreen.hud3d.UnitOrders
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.scenes.scene2d.Touchable
@@ -41,6 +42,13 @@ class UnitActionsTable(val worldScreen: WorldScreen) : Table() {
     private var numPages = 2
     private var shownForUnitHash = 0
     private var animationNotFinished = false
+    private val prototypeOrders = if (worldScreen.usesPrototypeHud) UnitOrders(worldScreen) else null
+
+    internal fun dismissMore(): Boolean = prototypeOrders?.dismissMore() == true
+
+    internal fun repositionMore() {
+        prototypeOrders?.repositionMore()
+    }
 
     companion object {
         /** Maximum for how many pages there can be. ([minButtonsPerPage]-1)*[maxAllowedPages]
@@ -80,6 +88,11 @@ class UnitActionsTable(val worldScreen: WorldScreen) : Table() {
             unitChanged = true
             currentPage = 0
             shownForUnitHash = newUnitHash
+        }
+
+        if (prototypeOrders != null) {
+            prototypeOrders.update(unit, this, ::activateAction, ::addUpgradeMenu, ::getBlockedText)
+            return
         }
 
         clear()

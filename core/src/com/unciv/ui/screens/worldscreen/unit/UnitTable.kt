@@ -4,6 +4,7 @@ import com.unciv.ui.components.extensions.getCloseButton
 import com.badlogic.gdx.scenes.scene2d.ui.Cell
 import com.badlogic.gdx.graphics.Color
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.unciv.ui.screens.worldscreen.hud3d.UnitPanel
 import com.unciv.view.isPreparingAirSweep
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.g2d.Batch
@@ -50,6 +51,8 @@ class UnitTable(val worldScreen: WorldScreen) : Table() {
     /** Within the title row, unlike in 2D */
     private var closeButtonCell3D: Cell<*>? = null
     internal val separator: Actor
+    private val legacyContent: Table
+    private val display: Cell<Table>
 
     /**
      * The unit table shows infos of selected units, cities, spies, and a summary if none of these
@@ -61,6 +64,12 @@ class UnitTable(val worldScreen: WorldScreen) : Table() {
     private val cityPresenter = CityPresenter(this, unitPresenter)
     private val spyPresenter = SpyPresenter(this)
     private val summaryPresenter = SummaryPresenter(this)
+    private val prototypePanel = if (worldScreen.usesPrototypeHud) UnitPanel(
+        worldScreen,
+        IdleUnitButton(this, worldScreen.mapHolder, true, KeyboardBinding.PrevIdleButton, compact = true),
+        IdleUnitButton(this, worldScreen.mapHolder, false, KeyboardBinding.NextIdleButton, compact = true),
+        unitPresenter::deselectUnit,
+    ) else null
 
 
     // This is so that not on every update(), we will update the unit table.
@@ -99,14 +108,16 @@ class UnitTable(val worldScreen: WorldScreen) : Table() {
             }
         }
 
+    private val legacyBackground = BaseScreen.skinStrings.getUiBackground(
+        "WorldScreen/UnitTable", BaseScreen.skinStrings.roundedEdgeRectangleMidShape
+    )
+
     init {
         presenter = summaryPresenter
 
         pad(5f)
         touchable = Touchable.enabled
-        background = BaseScreen.skinStrings.getUiBackground(
-            "WorldScreen/UnitTable", BaseScreen.skinStrings.roundedEdgeRectangleMidShape
-        )
+        background = legacyBackground
         if (!Hud3D.isActive) addActor(bg) // Otherwise the background has an edge already
 
         promotionsTable.touchable = Touchable.enabled
@@ -119,7 +130,7 @@ class UnitTable(val worldScreen: WorldScreen) : Table() {
             else addRoundCloseButton(this, ::close)
         closeButton.keyShortcuts.clear() // This is the only place we don't want the BACK keyshortcut getCloseButton assigns
 
-        add(Table().apply {
+        legacyContent = Table().apply {
             val moveBetweenUnitsTable = Table().apply {
                 add(prevIdleUnitButton)
                 unitIconNameGroup.add(unitIconHolder)
@@ -145,8 +156,8 @@ class UnitTable(val worldScreen: WorldScreen) : Table() {
                     )
                 }
             }
-        }).expand()
-
+        }
+        display = add(legacyContent).expand()
     }
 
 
@@ -187,7 +198,33 @@ class UnitTable(val worldScreen: WorldScreen) : Table() {
         isVisible = presenter != summaryPresenter || !Hud3D.isActive && worldScreen.selectedGameView.civView.getUnits().isNotEmpty()
 
         // more efficient to do this check once for both
-        if (worldScreen.selectedGameView.civView.getUnits().any { it.isIdle() }) {
+        val idleUnitsAvailable = worldScreen.selectedGameView.civView.getUnits().any { it.isIdle() }
+        val panel = prototypePanel?.takeIf { presenter !== summaryPresenter }
+        if (panel != null) {
+            if (display.actor !== panel) {
+                display.setActor(panel)
+                background = null
+                pad(0f)
+            }
+            if (shouldUpdate) {
+                resetUnitTable()
+                presenter.updateWhenNeeded()
+                shouldUpdate = false
+            }
+            when {
+                presenter === unitPresenter && selectedUnits.isNotEmpty() -> panel.update(selectedUnits, idleUnitsAvailable)
+                presenter === cityPresenter && selectedCity != null -> panel.updateCity(selectedCity!!)
+                presenter === spyPresenter && selectedSpy != null -> panel.updateSpy(selectedSpy!!)
+            }
+            pack()
+            return
+        } else if (display.actor !== legacyContent) {
+            display.setActor(legacyContent)
+            background = legacyBackground
+            pad(5f)
+        }
+
+        if (idleUnitsAvailable) {
             prevIdleUnitButton.enable()
             nextIdleUnitButton.enable()
         } else {

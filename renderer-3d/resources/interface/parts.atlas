@@ -37,222 +37,502 @@ flat/resource/Iron
   bounds: 1092, 620, 200, 200
 flat/unit/Spearman
   bounds: 1300, 620, 200, 200
-discs/alert-blue
-  bounds: 1508, 620, 196, 196
-discs/archer-red
-  bounds: 1712, 620, 196, 196
-discs/bell-blue
-  bounds: 4, 860, 196, 196
-discs/build-steel
-  bounds: 208, 860, 196, 196
-discs/castle-blue
-  bounds: 412, 860, 196, 196
-discs/chart-brown
-  bounds: 616, 860, 196, 196
-discs/faith-slate
-  bounds: 820, 860, 196, 196
-discs/flat-blue
-  bounds: 1024, 860, 196, 196
-discs/more-blue
-  bounds: 1228, 860, 196, 196
-discs/options-blue
-  bounds: 1432, 860, 196, 196
-discs/policies-violet
-  bounds: 1636, 860, 196, 196
-discs/politics-blue
-  bounds: 1840, 860, 196, 196
-discs/resources-blue
-  bounds: 4, 1064, 196, 196
-discs/science-sky
-  bounds: 208, 1064, 196, 196
-discs/show-impr-off
-  bounds: 412, 1064, 196, 196
-discs/show-impr-on
-  bounds: 616, 1064, 196, 196
-discs/show-moves-off
-  bounds: 820, 1064, 196, 196
-discs/show-moves-on
-  bounds: 1024, 1064, 196, 196
-discs/show-res-off
-  bounds: 1228, 1064, 196, 196
-discs/show-res-on
-  bounds: 1432, 1064, 196, 196
-discs/show-worked-off
-  bounds: 1636, 1064, 196, 196
-discs/show-worked-on
-  bounds: 1840, 1064, 196, 196
-discs/show-yields-off
-  bounds: 4, 1268, 196, 196
-discs/show-yields-on
-  bounds: 208, 1268, 196, 196
-discs/talk-blue
-  bounds: 412, 1268, 196, 196
-discs/trade-blue
-  bounds: 616, 1268, 196, 196
-discs/units-grey
-  bounds: 820, 1268, 196, 196
-discs/wonders-blue
-  bounds: 1024, 1268, 196, 196
-discs/worked-blue
-  bounds: 1228, 1268, 196, 196
-discs/world-blue
-  bounds: 1432, 1268, 196, 196
-goods/gold
-  bounds: 1636, 1268, 196, 196
-goods/production
-  bounds: 1840, 1268, 196, 196
-painted/building/Library
-  bounds: 4, 1472, 196, 196
-painted/improvement/Farm
-  bounds: 208, 1472, 196, 196
-painted/resource/Horses
-  bounds: 412, 1472, 196, 196
-painted/tech/Writing
-  bounds: 616, 1472, 196, 196
-painted/unit/Great Artist
-  bounds: 820, 1472, 196, 196
-pictures/archer
-  bounds: 1024, 1472, 196, 196
-pictures/granary
-  bounds: 1228, 1472, 196, 196
-pictures/monument
-  bounds: 1432, 1472, 196, 196
-pictures/scout
-  bounds: 1636, 1472, 196, 196
-pictures/settler
-  bounds: 1840, 1472, 196, 196
-pictures/shrine
-  bounds: 4, 1676, 196, 196
-pictures/temple
-  bounds: 208, 1676, 196, 196
-pictures/warrior
-  bounds: 412, 1676, 196, 196
-pictures/worker
-  bounds: 616, 1676, 196, 196
 nations/america
-  bounds: 820, 1676, 192, 192
+  bounds: 1508, 620, 192, 192
 nations/egypt
-  bounds: 1020, 1676, 192, 192
+  bounds: 1708, 620, 192, 192
 nations/france
-  bounds: 1220, 1676, 192, 192
+  bounds: 4, 860, 192, 192
 nations/greece
-  bounds: 1420, 1676, 192, 192
+  bounds: 204, 860, 192, 192
 nations/japan
-  bounds: 1620, 1676, 192, 192
-relief/branch/Tradition
-  bounds: 1820, 1676, 192, 192
+  bounds: 404, 860, 192, 192
+symbols/unit-archer
+  bounds: 604, 860, 192, 192
+symbols/unit-spearman
+  bounds: 804, 860, 192, 192
+symbols/unit-worker
+  bounds: 1004, 860, 192, 192
+pieces/slide
+  bounds: 1204, 860, 26, 188
+pieces/rim
+  bounds: 1238, 860, 184, 184
+pieces/rim-pale
+  bounds: 1430, 860, 168, 168
+discs/alert-blue
+  bounds: 1606, 860, 160, 160
+discs/archer-red
+  bounds: 1774, 860, 160, 160
+discs/auto-steel
+  bounds: 4, 1060, 160, 160
+discs/bell-blue
+  bounds: 172, 1060, 160, 160
+discs/build-steel
+  bounds: 340, 1060, 160, 160
+discs/castle-blue
+  bounds: 508, 1060, 160, 160
+discs/chart-brown
+  bounds: 676, 1060, 160, 160
+discs/faith-slate
+  bounds: 844, 1060, 160, 160
+discs/flat-blue
+  bounds: 1012, 1060, 160, 160
+discs/more-blue
+  bounds: 1180, 1060, 160, 160
+discs/more-on
+  bounds: 1348, 1060, 160, 160
+discs/more-steel
+  bounds: 1516, 1060, 160, 160
+discs/options-blue
+  bounds: 1684, 1060, 160, 160
+discs/out-steel
+  bounds: 1852, 1060, 160, 160
+discs/policies-violet
+  bounds: 4, 1228, 160, 160
+discs/politics-blue
+  bounds: 172, 1228, 160, 160
+discs/resources-blue
+  bounds: 340, 1228, 160, 160
+discs/science-sky
+  bounds: 508, 1228, 160, 160
+discs/show-impr-off
+  bounds: 676, 1228, 160, 160
+discs/show-impr-on
+  bounds: 844, 1228, 160, 160
+discs/show-moves-off
+  bounds: 1012, 1228, 160, 160
+discs/show-moves-on
+  bounds: 1180, 1228, 160, 160
+discs/show-res-off
+  bounds: 1348, 1228, 160, 160
+discs/show-res-on
+  bounds: 1516, 1228, 160, 160
+discs/show-worked-off
+  bounds: 1684, 1228, 160, 160
+discs/show-worked-on
+  bounds: 1852, 1228, 160, 160
+discs/show-yields-off
+  bounds: 4, 1396, 160, 160
+discs/show-yields-on
+  bounds: 172, 1396, 160, 160
+discs/skip-steel
+  bounds: 340, 1396, 160, 160
+discs/sleep-steel
+  bounds: 508, 1396, 160, 160
+discs/talk-blue
+  bounds: 676, 1396, 160, 160
+discs/trade-blue
+  bounds: 844, 1396, 160, 160
+discs/units-grey
+  bounds: 1012, 1396, 160, 160
+discs/wonders-blue
+  bounds: 1180, 1396, 160, 160
+discs/worked-blue
+  bounds: 1348, 1396, 160, 160
+discs/world-blue
+  bounds: 1516, 1396, 160, 160
+goods/food
+  bounds: 1684, 1396, 160, 160
+goods/gold
+  bounds: 1852, 1396, 160, 160
+goods/happiness
+  bounds: 4, 1564, 160, 160
+goods/production
+  bounds: 172, 1564, 160, 160
+moments/accuracy
+  bounds: 340, 1564, 160, 160
+moments/explore-steel
+  bounds: 508, 1564, 160, 160
+moments/fortify-steel
+  bounds: 676, 1564, 160, 160
+moments/found-steel
+  bounds: 844, 1564, 160, 160
+moments/promote-steel
+  bounds: 1012, 1564, 160, 160
+painted/unit/African Forest Elephant
+  bounds: 1180, 1564, 160, 160
+painted/unit/Archer
+  bounds: 1348, 1564, 160, 160
+painted/unit/Ballista
+  bounds: 1516, 1564, 160, 160
+painted/unit/Battering Ram
+  bounds: 1684, 1564, 160, 160
+painted/unit/Bowman
+  bounds: 1852, 1564, 160, 160
+painted/unit/Brute
+  bounds: 4, 1732, 160, 160
+painted/unit/Camel Archer
+  bounds: 172, 1732, 160, 160
+painted/unit/Cataphract
+  bounds: 340, 1732, 160, 160
+painted/unit/Catapult
+  bounds: 508, 1732, 160, 160
+painted/unit/Chariot Archer
+  bounds: 676, 1732, 160, 160
+painted/unit/Chu-Ko-Nu
+  bounds: 844, 1732, 160, 160
+painted/unit/Companion Cavalry
+  bounds: 1012, 1732, 160, 160
+painted/unit/Composite Bowman
+  bounds: 1180, 1732, 160, 160
+painted/unit/Crossbowman
+  bounds: 1348, 1732, 160, 160
+painted/unit/Fighter
+  bounds: 1516, 1732, 160, 160
+painted/unit/Galley
+  bounds: 1684, 1732, 160, 160
+painted/unit/Great Admiral
+  bounds: 1852, 1732, 160, 160
 
 parts-1.png
 size: 2048, 2048
 format: RGBA8888
 filter: MipMapLinearLinear, Linear
 repeat: none
-relief/building/Big Ben
-  bounds: 4, 4, 192, 192
-relief/citystate/Maritime
-  bounds: 204, 4, 192, 192
-relief/other/Spy_White
-  bounds: 404, 4, 192, 192
-relief/own/wreath
-  bounds: 604, 4, 192, 192
-relief/promotion/Medic
-  bounds: 804, 4, 192, 192
-relief/religion/Buddhism
-  bounds: 1004, 4, 192, 192
-relief/religion/Shinto
-  bounds: 1204, 4, 192, 192
-relief/resource/Wine
-  bounds: 1404, 4, 192, 192
-relief/tech/Globalization
-  bounds: 1604, 4, 192, 192
-relief/tech/Radio
-  bounds: 1804, 4, 192, 192
-relief/unit/Tank
-  bounds: 4, 204, 192, 192
-relief/victory/Cultural
-  bounds: 204, 204, 192, 192
-symbols/unit-archer
-  bounds: 404, 204, 192, 192
-symbols/unit-spearman
-  bounds: 604, 204, 192, 192
-symbols/unit-worker
-  bounds: 804, 204, 192, 192
-goods/food
-  bounds: 1004, 204, 190, 190
-pieces/slide
-  bounds: 1202, 204, 26, 188
-pieces/rim
-  bounds: 1236, 204, 184, 184
-pieces/rim-pale
-  bounds: 1428, 204, 168, 168
-goods/happiness
-  bounds: 1604, 204, 160, 160
+painted/unit/Great Artist
+  bounds: 4, 4, 160, 160
+painted/unit/Great General
+  bounds: 172, 4, 160, 160
+painted/unit/Great Merchant
+  bounds: 340, 4, 160, 160
+painted/unit/Great Scientist
+  bounds: 508, 4, 160, 160
+painted/unit/Hoplite
+  bounds: 676, 4, 160, 160
+painted/unit/Horse Archer
+  bounds: 844, 4, 160, 160
+painted/unit/Horseman
+  bounds: 1012, 4, 160, 160
+painted/unit/Legion
+  bounds: 1180, 4, 160, 160
+painted/unit/Marauder
+  bounds: 1348, 4, 160, 160
+painted/unit/Missionary
+  bounds: 1516, 4, 160, 160
+painted/unit/Pictish Warrior
+  bounds: 1684, 4, 160, 160
+painted/unit/Pikeman
+  bounds: 1852, 4, 160, 160
+painted/unit/Quinquereme
+  bounds: 4, 172, 160, 160
+painted/unit/Scout
+  bounds: 172, 172, 160, 160
+painted/unit/Settler
+  bounds: 340, 172, 160, 160
+painted/unit/Skirmisher
+  bounds: 508, 172, 160, 160
+painted/unit/Spearman
+  bounds: 676, 172, 160, 160
+painted/unit/Swordsman
+  bounds: 844, 172, 160, 160
+painted/unit/Trebuchet
+  bounds: 1012, 172, 160, 160
+painted/unit/Trireme
+  bounds: 1180, 172, 160, 160
+painted/unit/War Elephant
+  bounds: 1348, 172, 160, 160
+painted/unit/Warrior
+  bounds: 1516, 172, 160, 160
+painted/unit/Work Boats
+  bounds: 1684, 172, 160, 160
+painted/unit/Worker
+  bounds: 1852, 172, 160, 160
+pictures/archer
+  bounds: 4, 340, 160, 160
+pictures/granary
+  bounds: 172, 340, 160, 160
+pictures/monument
+  bounds: 340, 340, 160, 160
+pictures/scout
+  bounds: 508, 340, 160, 160
+pictures/settler
+  bounds: 676, 340, 160, 160
+pictures/shrine
+  bounds: 844, 340, 160, 160
+pictures/temple
+  bounds: 1012, 340, 160, 160
+pictures/warrior
+  bounds: 1180, 340, 160, 160
+pictures/worker
+  bounds: 1348, 340, 160, 160
 painted/belief/Pilgrimage
-  bounds: 1772, 204, 128, 128
+  bounds: 1516, 340, 128, 128
+painted/building/Library
+  bounds: 1652, 340, 128, 128
+painted/improvement/Academy
+  bounds: 1788, 340, 128, 128
+painted/improvement/Barbarian encampment
+  bounds: 4, 508, 128, 128
+painted/improvement/Citadel
+  bounds: 140, 508, 128, 128
+painted/improvement/City center
+  bounds: 276, 508, 128, 128
+painted/improvement/Customs house
+  bounds: 412, 508, 128, 128
+painted/improvement/Farm
+  bounds: 548, 508, 128, 128
+painted/improvement/Fishing Boats
+  bounds: 684, 508, 128, 128
+painted/improvement/Fort
+  bounds: 820, 508, 128, 128
+painted/improvement/Holy site
+  bounds: 956, 508, 128, 128
+painted/improvement/Landmark
+  bounds: 1092, 508, 128, 128
+painted/improvement/Lumber mill
+  bounds: 1228, 508, 128, 128
+painted/improvement/Manufactory
+  bounds: 1364, 508, 128, 128
+painted/improvement/Mine
+  bounds: 1500, 508, 128, 128
+painted/improvement/Pasture
+  bounds: 1636, 508, 128, 128
+painted/improvement/Polder
+  bounds: 1772, 508, 128, 128
+painted/improvement/Quarry
+  bounds: 1908, 508, 128, 128
+painted/improvement/Remove Forest
+  bounds: 4, 644, 128, 128
+painted/improvement/Remove Jungle
+  bounds: 140, 644, 128, 128
+painted/improvement/Remove Marsh
+  bounds: 276, 644, 128, 128
+painted/improvement/Repair
+  bounds: 412, 644, 128, 128
+painted/improvement/Trading post
+  bounds: 548, 644, 128, 128
 painted/policy/Legalism
-  bounds: 1908, 204, 128, 128
+  bounds: 684, 644, 128, 128
+painted/resource/Horses
+  bounds: 820, 644, 128, 128
 painted/tech/Bronze Working
-  bounds: 4, 404, 128, 128
+  bounds: 956, 644, 128, 128
+painted/tech/Writing
+  bounds: 1092, 644, 128, 128
+painted/unit/Great Engineer
+  bounds: 1228, 644, 128, 128
+painted/unit/Great Prophet
+  bounds: 1364, 644, 128, 128
+painted/unit/Persian Immortal
+  bounds: 1500, 644, 128, 128
+relief/branch/Tradition
+  bounds: 1636, 644, 128, 128
+relief/building/Big Ben
+  bounds: 1772, 644, 128, 128
+relief/citystate/Maritime
+  bounds: 1908, 644, 128, 128
+relief/improvement/Ancient ruins
+  bounds: 4, 780, 128, 128
+relief/improvement/Camp
+  bounds: 140, 780, 128, 128
+relief/improvement/Cancel improvement order
+  bounds: 276, 780, 128, 128
+relief/improvement/Circle
+  bounds: 412, 780, 128, 128
+relief/improvement/City ruins
+  bounds: 548, 780, 128, 128
+relief/improvement/Moai
+  bounds: 684, 780, 128, 128
+relief/improvement/Offshore Platform
+  bounds: 820, 780, 128, 128
+relief/improvement/Oil well
+  bounds: 956, 780, 128, 128
+relief/improvement/Pillaged
+  bounds: 1092, 780, 128, 128
+relief/improvement/Plantation
+  bounds: 1228, 780, 128, 128
+relief/improvement/Railroad
+  bounds: 1364, 780, 128, 128
+relief/improvement/Remove Fallout
+  bounds: 1500, 780, 128, 128
+relief/improvement/Remove Railroad
+  bounds: 1636, 780, 128, 128
+relief/improvement/Remove Road
+  bounds: 1772, 780, 128, 128
+relief/improvement/Road
+  bounds: 1908, 780, 128, 128
+relief/improvement/Terrace farm
+  bounds: 4, 916, 128, 128
+relief/other/Spy_White
+  bounds: 140, 916, 128, 128
+relief/own/wreath
+  bounds: 276, 916, 128, 128
+relief/promotion/Accuracy
+  bounds: 412, 916, 128, 128
+relief/promotion/Air Repair
+  bounds: 548, 916, 128, 128
+relief/promotion/Air Targeting
+  bounds: 684, 916, 128, 128
+relief/promotion/Ambush
+  bounds: 820, 916, 128, 128
+relief/promotion/Amphibious
+  bounds: 956, 916, 128, 128
+relief/promotion/Anti-Armor
+  bounds: 1092, 916, 128, 128
+relief/promotion/Armor Plating
+  bounds: 1228, 916, 128, 128
+relief/promotion/Barrage
+  bounds: 1364, 916, 128, 128
+relief/promotion/Besiege
+  bounds: 1500, 916, 128, 128
+relief/promotion/Blitz
+  bounds: 1636, 916, 128, 128
+relief/promotion/Boarding Party
+  bounds: 1772, 916, 128, 128
+relief/promotion/Bombardment
+  bounds: 1908, 916, 128, 128
+relief/promotion/Charge
+  bounds: 4, 1052, 128, 128
+relief/promotion/Coastal Raider
+  bounds: 140, 1052, 128, 128
+relief/promotion/Cover
+  bounds: 276, 1052, 128, 128
+relief/promotion/Dogfighting
+  bounds: 412, 1052, 128, 128
+relief/promotion/Drill
+  bounds: 548, 1052, 128, 128
+relief/promotion/Evasion
+  bounds: 684, 1052, 128, 128
+relief/promotion/Extended Range
+  bounds: 820, 1052, 128, 128
+relief/promotion/Fallback
+  bounds: 956, 1052, 128, 128
+relief/promotion/Flight Deck
+  bounds: 1092, 1052, 128, 128
+relief/promotion/Formation
+  bounds: 1228, 1052, 128, 128
+relief/promotion/Great Generals
+  bounds: 1364, 1052, 128, 128
+relief/promotion/Haka War Dance
+  bounds: 1500, 1052, 128, 128
+relief/promotion/Heal Instantly
+  bounds: 1636, 1052, 128, 128
+relief/promotion/Home Sweet Home
+  bounds: 1772, 1052, 128, 128
+relief/promotion/Ignore terrain cost
+  bounds: 1908, 1052, 128, 128
+relief/promotion/Indirect Fire
+  bounds: 4, 1188, 128, 128
+relief/promotion/Interception
+  bounds: 140, 1188, 128, 128
+relief/promotion/Landing Party
+  bounds: 276, 1188, 128, 128
+relief/promotion/Logistics
+  bounds: 412, 1188, 128, 128
+relief/promotion/March
+  bounds: 548, 1188, 128, 128
+relief/promotion/Medic
+  bounds: 684, 1188, 128, 128
+relief/promotion/Mobility
+  bounds: 820, 1188, 128, 128
+relief/promotion/Morale
+  bounds: 956, 1188, 128, 128
+relief/promotion/Operational Range
+  bounds: 1092, 1188, 128, 128
+relief/promotion/Pictish Courage
+  bounds: 1228, 1188, 128, 128
+relief/promotion/Quick Study
+  bounds: 1364, 1188, 128, 128
+relief/promotion/Rejuvenation
+  bounds: 1500, 1188, 128, 128
+relief/promotion/Scouting
+  bounds: 1636, 1188, 128, 128
+relief/promotion/Sentry
+  bounds: 1772, 1188, 128, 128
+relief/promotion/Shock
+  bounds: 1908, 1188, 128, 128
+relief/promotion/Siege
+  bounds: 4, 1324, 128, 128
+relief/promotion/Slinger Withdraw
+  bounds: 140, 1324, 128, 128
+relief/promotion/Sortie
+  bounds: 276, 1324, 128, 128
+relief/promotion/Supply
+  bounds: 412, 1324, 128, 128
+relief/promotion/Survivalism
+  bounds: 548, 1324, 128, 128
+relief/promotion/Targeting
+  bounds: 684, 1324, 128, 128
+relief/promotion/Volley
+  bounds: 820, 1324, 128, 128
+relief/promotion/Wolfpack
+  bounds: 956, 1324, 128, 128
+relief/promotion/Woodsman
+  bounds: 1092, 1324, 128, 128
+relief/religion/Buddhism
+  bounds: 1228, 1324, 128, 128
+relief/religion/Shinto
+  bounds: 1364, 1324, 128, 128
+relief/resource/Wine
+  bounds: 1500, 1324, 128, 128
+relief/tech/Globalization
+  bounds: 1636, 1324, 128, 128
+relief/tech/Radio
+  bounds: 1772, 1324, 128, 128
+relief/unit/Tank
+  bounds: 1908, 1324, 128, 128
+relief/victory/Cultural
+  bounds: 4, 1460, 128, 128
 pieces/key-blue
-  bounds: 140, 404, 328, 104
+  bounds: 140, 1460, 328, 104
   split: 28, 28, 28, 28
 pieces/key-bone
-  bounds: 476, 404, 328, 104
+  bounds: 476, 1460, 328, 104
   split: 28, 28, 28, 28
 pieces/key-dark
-  bounds: 812, 404, 328, 104
+  bounds: 812, 1460, 328, 104
   split: 28, 28, 28, 28
 pieces/key-green
-  bounds: 1148, 404, 328, 104
+  bounds: 1148, 1460, 328, 104
   split: 28, 28, 28, 28
 pieces/key-red
-  bounds: 1484, 404, 328, 104
+  bounds: 1484, 1460, 328, 104
   split: 28, 28, 28, 28
 pieces/key-violet
-  bounds: 4, 540, 328, 104
+  bounds: 4, 1596, 328, 104
   split: 28, 28, 28, 28
 pieces/nameplate
-  bounds: 340, 540, 488, 100
+  bounds: 340, 1596, 488, 100
   split: 52, 52, 24, 24
 symbols/archer
-  bounds: 836, 540, 100, 100
+  bounds: 836, 1596, 100, 100
 symbols/jungle
-  bounds: 944, 540, 100, 100
+  bounds: 944, 1596, 100, 100
 symbols/shield
-  bounds: 1052, 540, 100, 100
+  bounds: 1052, 1596, 100, 100
 symbols/steps
-  bounds: 1160, 540, 100, 100
+  bounds: 1160, 1596, 100, 100
 symbols/unit-scout
-  bounds: 1268, 540, 100, 100
+  bounds: 1268, 1596, 100, 100
 symbols/unit-settler
-  bounds: 1376, 540, 100, 100
+  bounds: 1376, 1596, 100, 100
 symbols/unit-warrior
-  bounds: 1484, 540, 100, 100
+  bounds: 1484, 1596, 100, 100
 symbols/warrior
-  bounds: 1592, 540, 100, 100
+  bounds: 1592, 1596, 100, 100
 symbols/worker
-  bounds: 1700, 540, 100, 100
+  bounds: 1700, 1596, 100, 100
 goods/culture
-  bounds: 1808, 540, 96, 96
+  bounds: 1808, 1596, 96, 96
 goods/faith
-  bounds: 1912, 540, 96, 96
+  bounds: 1912, 1596, 96, 96
 goods/heart
-  bounds: 4, 652, 96, 96
+  bounds: 4, 1708, 96, 96
 goods/horses
-  bounds: 108, 652, 96, 96
+  bounds: 108, 1708, 96, 96
 goods/science
-  bounds: 212, 652, 96, 96
+  bounds: 212, 1708, 96, 96
 goods/sun
-  bounds: 316, 652, 96, 96
+  bounds: 316, 1708, 96, 96
 pieces/strip
-  bounds: 420, 652, 484, 60
+  bounds: 420, 1708, 484, 60
   split: 2, 2, 6, 6
 pieces/knob
-  bounds: 912, 652, 56, 56
+  bounds: 912, 1708, 56, 56
 pieces/rail
-  bounds: 976, 652, 408, 28
+  bounds: 976, 1708, 408, 28
   split: 12, 12, 12, 12
 pieces/screw
-  bounds: 1392, 652, 24, 24
+  bounds: 1392, 1708, 24, 24
 pieces/fill
-  bounds: 1424, 652, 240, 12
+  bounds: 1424, 1708, 240, 12

@@ -3,7 +3,10 @@ package com.unciv.ui.screens.worldscreen.bottombar
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle
 import com.unciv.GUI
 import com.unciv.logic.map.mapunit.actions.UnitActionProblems
+import com.unciv.ui.screens.worldscreen.hud3d.BattleForecast
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.unciv.ui.screens.worldscreen.hud3d.battleOutcomeHeadline
+import com.unciv.ui.screens.worldscreen.hud3d.healthLossLine
 import com.unciv.view.getNukeBlastRadius
 import com.unciv.view.isCivilian
 import com.unciv.view.isNuclearWeapon
@@ -48,18 +51,29 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 class BattleTable(val worldScreen: WorldScreen) : Table() {
+    private val prototypeForecast = if (worldScreen.usesPrototypeHud) BattleForecast() else null
 
     init {
         isVisible = false
         skin = BaseScreen.skin
-        background = BaseScreen.skinStrings.getUiBackground(
-            "WorldScreen/BattleTable",
-            tintColor = BaseScreen.skinStrings.skinConfig.baseColor.apply { a = 0.8f }
-        )
-
-        defaults().pad(5f)
-        pad(5f)
+        if (prototypeForecast == null) {
+            background = BaseScreen.skinStrings.getUiBackground(
+                "WorldScreen/BattleTable",
+                tintColor = BaseScreen.skinStrings.skinConfig.baseColor.apply { a = 0.8f }
+            )
+            defaults().pad(5f)
+            pad(5f)
+        } else {
+            pad(0f)
+        }
         touchable = Touchable.enabled
+    }
+
+    internal fun dismiss() {
+        hide()
+        worldScreen.mapHolder.selectedTile = worldScreen.bottomUnitTable.selectedUnit?.getTile()
+            ?: worldScreen.bottomUnitTable.selectedCity?.getCenterTile()
+        worldScreen.shouldUpdate = true
     }
 
     private fun hide() {
@@ -103,6 +117,8 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
 
         isVisible = true
         pack()
+
+        if (prototypeForecast != null) return
 
         // Limit height - will force the reduction down to the modifier ScrollPanes
         // Calculating a cell maxHeight for the ScrollPanes before the pack might be faster, but this is simpler
@@ -216,6 +232,10 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
         attacker: CombatantView, defender: CombatantView,
         tileToAttackFromView: TileView?
     ) {
+        if (prototypeForecast != null) {
+            simulatePrototypeBattle(prototypeForecast, attacker, defender, tileToAttackFromView)
+            return
+        }
         clear()
 
         add(createCombatantHeader(attacker))
@@ -351,6 +371,118 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
         }
     }
 
+    private fun simulatePrototypeBattle(
+        forecast: BattleForecast,
+        attacker: CombatantView,
+        defender: CombatantView,
+        tileToAttackFromView: TileView?,
+    ) {
+        clear()
+        val attackerModifiers = if (tileToAttackFromView != null)
+            attacker.getAttackModifiers(defender, tileToAttackFromView).entries.map { it.key to it.value }
+        else emptyList()
+        val defenderModifiers = if (tileToAttackFromView != null)
+            defender.getDefenceModifiers(attacker, tileToAttackFromView).entries.map { it.key to it.value }
+        else emptyList()
+
+        val attackerStrength = if (tileToAttackFromView != null && attackerModifiers.isNotEmpty())
+            attacker.getFinalAttackingStrength(defender, tileToAttackFromView).roundToInt()
+        else attacker.getAttackingStrength(defender)
+        val defenderStrength = if (tileToAttackFromView != null && defenderModifiers.isNotEmpty())
+            defender.getFinalDefendingStrength(attacker, tileToAttackFromView).roundToInt()
+        else defender.getDefendingStrength(attacker)
+
+        val defenderRanged = attacker.isRanged() && defender.isRanged() && !defender.isCity() &&
+            !(defender is MapUnitCombatantView && defender.getUnitView().isEmbarked())
+        val defenderIsCivilian = defender is MapUnitCombatantView && defender.getUnitView().isCivilian()
+
+        var minRemainingAttacker = attacker.getHealth()
+        var maxRemainingAttacker = attacker.getHealth()
+        var minRemainingDefender = defender.getHealth()
+        var maxRemainingDefender = defender.getHealth()
+        val notes = mutableListOf<String>()
+
+        val attackerLine: String
+        val defenderLine: String
+
+        if (tileToAttackFromView != null) {
+            if (attacker is MapUnitCombatantView && attacker.getUnitView().hasReachedMaxXPFromBarbarians() && defender.getCivInfo().isBarbarian()) {
+                notes.add("Cannot gain more XP from Barbarians".tr())
+            }
+            if (!attacker.isRanged() && (defenderIsCivilian || defender.isCity() && defender.isDefeated())) {
+                attackerLine = "No damage".tr()
+                defenderLine = when {
+                    !defenderIsCivilian -> "Occupied!".tr()
+                    defender.hasUnique(UniqueType.Uncapturable) -> "Destroyed!".tr()
+                    else -> "Captured!".tr()
+                }
+                minRemainingDefender = 0
+                maxRemainingDefender = 0
+            } else {
+                var maxDamageToDefender = attacker.calculateDamageToDefender(defender, tileToAttackFromView, 1f)
+                var minDamageToDefender = attacker.calculateDamageToDefender(defender, tileToAttackFromView, 0f)
+                val maxDamageToAttacker = attacker.calculateDamageToAttacker(defender, tileToAttackFromView, 1f)
+                val minDamageToAttacker = attacker.calculateDamageToAttacker(defender, tileToAttackFromView, 0f)
+
+                if (!defender.isCity() && attacker is MapUnitCombatantView && attacker.hasUnique(UniqueType.ExtraRangedAttack)) {
+                    notes.add("Will perform an extra ranged attack".tr())
+                    val (maxExtra, minExtra) = attacker.getExtraRangedAttackBonusDamage(defender, tileToAttackFromView)
+                    maxDamageToDefender += maxExtra
+                    minDamageToDefender += minExtra
+                }
+
+                minRemainingAttacker = max(attacker.getHealth() - maxDamageToAttacker, 0)
+                maxRemainingAttacker = max(attacker.getHealth() - minDamageToAttacker, 0)
+                minRemainingDefender = max(defender.getHealth() - maxDamageToDefender, 0)
+                maxRemainingDefender = max(defender.getHealth() - minDamageToDefender, 0)
+
+                attackerLine = healthLossLine(false, attacker.getHealth(), minRemainingAttacker, maxRemainingAttacker)
+                defenderLine = healthLossLine(true, defender.getHealth(), minRemainingDefender, maxRemainingDefender)
+            }
+        } else {
+            attackerLine = ""
+            defenderLine = ""
+        }
+
+        val attackableTileView: AttackableTileView? = if (attacker.canAttack()) when (attacker) {
+            is MapUnitCombatantView -> attacker.getUnitView().tryGetMapUnitView()!!
+                .getAttackableEnemies().firstOrNull { it.getTileToAttack() == defender.getTile() }
+            is CityCombatantView -> {
+                val cityView = attacker.getCityView()
+                if (cityView.getBombardableTiles().contains(defender.getTile()))
+                    attacker.buildBombardAttackableTile(defender.getTile(), defender)
+                else null
+            }
+        } else null
+
+        val disabledReason = if (!worldScreen.canChangeState || !worldScreen.isPlayersTurn || attackableTileView == null)
+            getAttackProblem(attacker)
+        else null
+
+        val headline = battleOutcomeHeadline(
+            attacker, defender, tileToAttackFromView != null, defenderIsCivilian,
+            minRemainingAttacker, maxRemainingAttacker, minRemainingDefender, maxRemainingDefender,
+        )
+
+        forecast.showBattle(
+            attacker = BattleForecast.FighterSummary(
+                attacker, attackerStrength, attacker.isRanged(), attackerModifiers,
+                attacker.getHealth(), attacker.getMaxHealth(), minRemainingAttacker, maxRemainingAttacker, attackerLine,
+            ),
+            defender = BattleForecast.FighterSummary(
+                defender, defenderStrength, defenderRanged, defenderModifiers,
+                defender.getHealth(), defender.getMaxHealth(), minRemainingDefender, maxRemainingDefender, defenderLine,
+            ),
+            headline = headline,
+            note = notes.joinToString(" • ").ifEmpty { null },
+            buttonText = if (attacker.isCity()) "Bombard" else "Attack",
+            disabledReason = disabledReason,
+            onAttack = { if (attackableTileView != null) onAttackButtonClicked(attacker, defender, attackableTileView) },
+            onClose = ::dismiss,
+        )
+        add(forecast)
+    }
+
     /** Why [attacker] can't attack the current target */
     private fun getAttackProblem(attacker: CombatantView): String {
         val turnProblem = GUI.getChangeStateProblem()
@@ -428,12 +560,24 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
     private fun simulateNuke(attacker: MapUnitCombatantView, targetTileView: TileView) {
         val attackerView = attacker.getUnitView().tryGetMapUnitView()!!
         clear()
+        val canNuke = attackerView.mayUseNuke(targetTileView)
+        val blastRadius = attackerView.getNukeBlastRadius()
+        if (prototypeForecast != null) {
+            val targets = targetTileView.getExploredTilesInDistance(blastRadius)
+                .mapNotNull { tryGetDefenderAtTile(it, true) }
+                .toList()
+            val reason = if (!worldScreen.isPlayersTurn || !attackerView.canAttack() || !canNuke) {
+                GUI.getChangeStateProblem() ?: attackerView.getAttackProblem() ?: attackerView.getNukeProblem(targetTileView)
+                    ?: "Cannot nuke this tile"
+            } else null
+            prototypeForecast.showNuke(attacker, targets, reason, onAttack = {
+                executeNuke(attacker, attackerView, targetTileView)
+            }, onClose = ::dismiss)
+            add(prototypeForecast)
+            return
+        }
 
         add(createCombatantHeader(attacker))
-
-        val canNuke = attackerView.mayUseNuke(targetTileView)
-
-        val blastRadius = attackerView.getNukeBlastRadius()
 
         // Scrollable, so a huge blast radius can't push the NUKE button off-screen
         val defenderRows = targetTileView.getExploredTilesInDistance(blastRadius)
@@ -458,43 +602,65 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
             attackButton.label.color = Color.GRAY
         } else {
             attackButton.onClick(attacker.getAttackSound()) {
-                attackerView.tryNuke(targetTileView)
-
-                val nukeCircle = ImageGetter.getCircle()
-                nukeCircle.setSize(10f)
-                nukeCircle.setOrigin(Align.center)
-                nukeCircle.addAction(Actions.sequence(
-                    Actions.fadeOut(0f),
-                    Actions.parallel(
-                        Actions.fadeIn(1f, Interpolation.pow2In),
-                        Actions.scaleTo(200f, 200f, 1f, Interpolation.linear),
-                    ),
-                    Actions.delay(1f),
-                    Actions.fadeOut(1f, Interpolation.pow2Out),
-                    Actions.removeActor()
-                    )
-                )
-                val targetTileGroup = worldScreen.mapHolder.tileGroups[targetTileView]!!
-                nukeCircle.x = targetTileGroup.x
-                nukeCircle.y = targetTileGroup.y
-                worldScreen.mapHolder.addActorToTileGroupMap(nukeCircle)
-
-                worldScreen.mapHolder.removeUnitActionOverlay() // the overlay was one of attacking
-                worldScreen.clearUndoCheckpoints()
-                worldScreen.shouldUpdate = true
+                executeNuke(attacker, attackerView, targetTileView)
             }
         }
 
         add(attackButton).colspan(2)
     }
 
+    private fun executeNuke(attacker: MapUnitCombatantView, attackerView: MapUnitView, targetTileView: TileView) {
+        SoundPlayer.play(attacker.getAttackSound())
+        attackerView.tryNuke(targetTileView)
+
+        val nukeCircle = ImageGetter.getCircle()
+        nukeCircle.setSize(10f)
+        nukeCircle.setOrigin(Align.center)
+        nukeCircle.addAction(Actions.sequence(
+            Actions.fadeOut(0f),
+            Actions.parallel(
+                Actions.fadeIn(1f, Interpolation.pow2In),
+                Actions.scaleTo(200f, 200f, 1f, Interpolation.linear),
+            ),
+            Actions.delay(1f),
+            Actions.fadeOut(1f, Interpolation.pow2Out),
+            Actions.removeActor()
+        ))
+        val targetTileGroup = worldScreen.mapHolder.tileGroups[targetTileView]!!
+        nukeCircle.x = targetTileGroup.x
+        nukeCircle.y = targetTileGroup.y
+        worldScreen.mapHolder.addActorToTileGroupMap(nukeCircle)
+
+        worldScreen.mapHolder.removeUnitActionOverlay() // the overlay was one of attacking
+        worldScreen.clearUndoCheckpoints()
+        worldScreen.shouldUpdate = true
+    }
+
     private fun simulateAirsweep(attacker: MapUnitCombatantView, targetTileView: TileView) {
         val attackerView = attacker.getUnitView().tryGetMapUnitView()!!
         clear()
+        val canAttack = attackerView.canAttack()
+        val canReach = attackerView.getTilesInAttackRange().contains(targetTileView)
+        if (prototypeForecast != null) {
+            val modifiers = attackerView.getAirSweepAttackModifiers().entries.map { it.key to it.value }
+            val reason = if (!worldScreen.isPlayersTurn || !canAttack || !canReach) {
+                GUI.getChangeStateProblem() ?: attackerView.getAttackProblem()
+                    ?: UnitActionProblems.outOfRange(attackerView.getTile().aerialDistanceTo(targetTileView), attackerView.getRange())
+            } else null
+            prototypeForecast.showAirSweep(
+                BattleForecast.FighterSummary(
+                    attacker, attacker.getAttackingStrength(), true, modifiers,
+                    attacker.getHealth(), attacker.getMaxHealth(), attacker.getHealth(), attacker.getHealth(), "",
+                ),
+                disabledReason = reason,
+                onAttack = { executeAirSweep(worldScreen, attackerView, targetTileView) },
+                onClose = ::dismiss,
+            )
+            add(prototypeForecast)
+            return
+        }
 
         add(createCombatantHeader(attacker))
-
-        val canAttack = attackerView.canAttack()
 
         val defenderLabel = Label("???", skin)
         add(defenderLabel).row()
@@ -518,8 +684,6 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
         row().pad(5f)
 
         val attackButton = "Air Sweep".toAttackButton()
-
-        val canReach = attackerView.getTilesInAttackRange().contains(targetTileView)
 
         if (!worldScreen.isPlayersTurn || !attackerView.canAttack() || !canReach || !canAttack) {
             attackButton.disable(GUI.getChangeStateProblem() ?: attackerView.getAttackProblem()

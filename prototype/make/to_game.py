@@ -60,7 +60,10 @@ PARTS = [
         "bell-blue", "politics-blue", "archer-red", "build-steel", "alert-blue", "more-blue",
         "trade-blue", "wonders-blue", "resources-blue", "talk-blue",
         "world-blue", "options-blue", "flat-blue", "worked-blue",
+        "auto-steel", "more-steel", "more-on", "out-steel", "skip-steel", "sleep-steel",
     )),
+    *(f"moments/{name}-steel.png" for name in ("explore", "fortify", "found", "promote")),
+    "moments/accuracy.png",
 ]
 
 SEPARATE = ["maps/city.jpg", "font/Jost-Regular.ttf", "font/Jost-Medium.ttf", "font/OFL.txt", "pieces/minimap.png",
@@ -71,8 +74,10 @@ def load(path):
     name = path.relative_to(ART).with_suffix("").as_posix()
     with Image.open(path) as original:
         bitmap = original.convert("RGBA")
-    if name.startswith(("discs/", "goods/", "pictures/", "painted/")):
-        bitmap.thumbnail((196, 196), Image.Resampling.LANCZOS)
+    if name.startswith(("discs/", "goods/", "pictures/", "painted/unit/", "moments/")):
+        bitmap.thumbnail((160, 160), Image.Resampling.LANCZOS)
+    elif name.startswith(("painted/", "relief/")):
+        bitmap.thumbnail((128, 128), Image.Resampling.LANCZOS)
     if name.startswith(("symbols/", "flat/")):
         alpha = bitmap.getchannel("A")
         bitmap = Image.new("RGBA", bitmap.size, "white")
@@ -133,9 +138,17 @@ def make_atlas(images):
 def main():
     DESTINATION.mkdir(parents=True, exist_ok=True)
     paths = [ART / name for name in PARTS]
-    for glob in ("nations/*.png", "goods/*.png", "discs/show-*.png", "symbols/unit-*.png"):
+    for glob in (
+        "nations/*.png", "goods/*.png", "discs/show-*.png", "symbols/unit-*.png",
+        "painted/improvement/*.webp", "painted/unit/*.webp", "relief/promotion/*.webp",
+    ):
         paths.extend(sorted(ART.glob(glob)))
-    make_atlas(load(path) for path in paths)
+    painted_improvements = {p.stem for p in (ART / "painted/improvement").glob("*.webp")}
+    for path in sorted((ART / "relief/improvement").glob("*.webp")):
+        if path.stem not in painted_improvements:
+            paths.append(path)
+    unique_paths = list(dict.fromkeys(paths))
+    make_atlas(load(path) for path in unique_paths)
     separate = SEPARATE + [file.relative_to(ART) for file in ART.glob("pieces/sheet-*.jpg")]
     for name in separate:
         target = DESTINATION / Path(name)

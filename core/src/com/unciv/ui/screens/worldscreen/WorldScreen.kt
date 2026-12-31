@@ -204,12 +204,14 @@ class WorldScreen(
 
     fun openContextualDrawer(drawer: ContextualDrawer) {
         closeContextualDrawer()
+        unitActionsTable.dismissMore()
         activeContextualDrawer = drawer
         notificationsScroll.isVisible = false
-        mapSide?.suppressNews = true
+        mapSide?.suppressNews = !usesPrototypeHud
         stage.addActor(drawer)
         drawer.positionOnStage()
         drawer.toFront()
+        shouldUpdate = true
     }
 
     fun closeContextualDrawer() {
@@ -962,12 +964,18 @@ class WorldScreen(
     }
 
     private fun backButtonAndESCHandler() {
-        if (uiEnabled && (minimapWrapper.closeWorldMap() || mapSide?.dismissMore() == true || minimapWrapper.closeMapOptions())) return
+        if (uiEnabled && (minimapWrapper.closeWorldMap() || mapSide?.dismissMore() == true
+                || minimapWrapper.closeMapOptions() || unitActionsTable.dismissMore())) return
 
         // Close visible contextual drawer first (do not intercept ESC if UI is hidden via ToggleUI)
         if (activeContextualDrawer?.isVisible == true) {
             closeContextualDrawer()
             shouldUpdate = true
+            return
+        }
+
+        if (usesPrototypeHud && battleTable.isVisible) {
+            battleTable.dismiss()
             return
         }
 

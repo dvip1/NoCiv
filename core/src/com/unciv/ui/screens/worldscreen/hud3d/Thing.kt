@@ -31,14 +31,29 @@ internal object Thing {
         return "painted/${kind.directory}/$name".takeIf { InterfaceArt.region(it) != null }
     }
 
+    fun relief(kind: Kind, name: String): com.badlogic.gdx.scenes.scene2d.utils.Drawable? {
+        if (kind == Kind.Victory && name == "Victory") return InterfaceArt.icon("relief/own/wreath")
+        if (kind == Kind.Promotion) {
+            val base = name.replace(Regex(" I+$"), "")
+            if (base == "Accuracy") InterfaceArt.icon("moments/accuracy")?.let { return it }
+            return InterfaceArt.icon("relief/promotion/$name") ?: InterfaceArt.icon("relief/promotion/$base")
+        }
+        return InterfaceArt.icon("relief/${kind.directory}/$name")
+    }
+
     fun create(kind: Kind, name: String, size: Float = 50f, off: Boolean = false, tip: String? = null): Actor {
         val picture = painting(kind, name)
-        val relief = if (kind == Kind.Victory && name == "Victory") InterfaceArt.icon("relief/own/wreath")
-            else InterfaceArt.icon("relief/${kind.directory}/$name")
-        val actor = if (picture == null && relief != null) Image(relief).apply {
-            setSize(HudStyle.points(size), HudStyle.points(size))
-            if (off) color = HudStyle.off
-        } else Round(picture, ImageGetter.getDrawable(kind.icon(name)), size, off)
+        val reliefIcon = relief(kind, name)
+        val actor = when {
+            picture == null && reliefIcon != null -> Image(reliefIcon).apply {
+                setSize(HudStyle.points(size), HudStyle.points(size))
+                if (off) color = HudStyle.off
+            }
+            picture == null && kind == Kind.Promotion -> ImageGetter.getPromotionPortrait(name, HudStyle.points(size)).apply {
+                if (off) color = HudStyle.off
+            }
+            else -> Round(picture, ImageGetter.getDrawable(kind.icon(name)), size, off)
+        }
         if (tip != null) actor.touchable = Touchable.enabled
         hover(actor, tip)
         return actor

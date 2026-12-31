@@ -44,7 +44,8 @@ class SmallUnitButton(
             addTooltip(KeyboardBinding.Cycle)
         }
         val nextTurnButton = statusButtons.nextTurnButton
-        val visible = worldScreen.game.settings.smallUnitButton
+        val visible = !worldScreen.usesPrototypeHud
+            && worldScreen.game.settings.smallUnitButton
             && nextTurnButton.isVisible
             && nextTurnButton.isNextUnitAction()
             && worldScreen.bottomUnitTable.selectedUnit != null
