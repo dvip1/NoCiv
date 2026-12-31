@@ -3,6 +3,7 @@ package com.unciv.ui.screens.worldscreen.hud3d
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.BitmapFont
+import com.badlogic.gdx.scenes.scene2d.ui.Cell
 import com.badlogic.gdx.scenes.scene2d.ui.Label
 import com.unciv.UncivGame
 import com.unciv.models.translations.tr
@@ -62,4 +63,14 @@ internal object HudStyle {
         for (font in fonts.values) font?.dispose()
         fonts.clear()
     }
+}
+
+/** As wide as the words of the label, but no wider than [most], from there on in several lines.
+ *  With `maxWidth` alone it would be a column of single letters, as a label that wraps wants no width at all. */
+internal fun Cell<Label>.wrapped(most: Float): Cell<Label> {
+    val label = actor
+    label.wrap = false
+    val width = label.prefWidth + 1f
+    label.wrap = true
+    return width(width.coerceAtMost(most))
 }

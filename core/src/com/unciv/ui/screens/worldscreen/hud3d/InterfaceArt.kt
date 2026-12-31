@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.NinePatch
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable
+import com.badlogic.gdx.utils.Disposable
 
 /** The desktop jar contains these resources. Screens can run with the old drawables if the jar does not. */
 internal object InterfaceArt : LifecycleListener {
@@ -60,5 +61,28 @@ internal object InterfaceArt : LifecycleListener {
         checkedAtlas = false
         for (texture in surfaces.values) texture?.dispose()
         surfaces.clear()
+    }
+}
+
+/** Large pictures of one screen, each loaded once */
+internal class Pictures : Disposable {
+    private val textures = HashMap<String, Texture?>()
+    private val used = HashSet<String>()
+
+    operator fun get(name: String): Texture? {
+        used += name
+        return textures.getOrPut(name) { InterfaceArt.openPicture(name) }
+    }
+
+    /** Before showing something else, followed by [disposeUnused] */
+    fun startOver() = used.clear()
+
+    fun disposeUnused() {
+        for (name in textures.keys - used) textures.remove(name)?.dispose()
+    }
+
+    override fun dispose() {
+        startOver()
+        disposeUnused()
     }
 }

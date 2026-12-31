@@ -109,7 +109,7 @@ internal class Nation(nation: RulesetNation, size: Float = 52f, mood: Mood? = nu
             color = enamelColor(nation)
         }
         val badge = InterfaceArt.icon("nations/${nation.name.lowercase()}")
-        val icon = badge ?: ImageGetter.getDrawable("NationIcons/${nation.name}")
+        val icon = badge ?: ImageGetter.getDrawable("NationIcons/${nation.name}".takeIf { ImageGetter.imageExists(it) } ?: "NationIcons/CityState")
         val insignia = Image(icon, Scaling.fit).apply {
             setBounds(side * .17f, side * .17f, side * .66f, side * .66f)
             if (badge == null) color = nation.getInnerColor()

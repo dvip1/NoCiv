@@ -15,7 +15,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable
 import com.badlogic.gdx.utils.Align
-import com.badlogic.gdx.utils.Disposable
 import com.badlogic.gdx.utils.Scaling
 import com.unciv.Constants
 import com.unciv.UncivGame
@@ -44,8 +43,7 @@ internal fun signedMinus(value: Int): String = when {
  * Hanging cloth banner of an empire or city-state (340:600 aspect ratio).
  * Loads its banner PNG on demand and disposes it when closed or switched.
  */
-internal class BannerView(civ: Civilization?, heightPts: Float = 600f) : Group(), Disposable {
-    private val texture: Texture?
+internal class BannerView(civ: Civilization?, heightPts: Float = 600f, pictures: Pictures) : Group() {
 
     init {
         isTransform = false
@@ -55,9 +53,9 @@ internal class BannerView(civ: Civilization?, heightPts: Float = 600f) : Group()
         setSize(w, h)
 
         val directFile = civ?.let { resolveBannerFile(it) }
-        val loadedDirect = directFile?.let { InterfaceArt.openPicture("diplomacy/$it") }
+        val loadedDirect = directFile?.let { pictures["diplomacy/$it"] }
         val fallbackOverlay = loadedDirect == null && civ != null
-        texture = loadedDirect ?: InterfaceArt.openPicture("diplomacy/banner-random.png")
+        val texture = loadedDirect ?: pictures["diplomacy/banner-random.png"]
 
         if (texture != null) {
             addActor(Image(TextureRegionDrawable(TextureRegion(texture)), Scaling.stretch).apply {
@@ -120,10 +118,6 @@ internal class BannerView(civ: Civilization?, heightPts: Float = 600f) : Group()
             }
         }
         return null
-    }
-
-    override fun dispose() {
-        texture?.dispose()
     }
 }
 
@@ -424,12 +418,13 @@ internal fun offerDisplayTitle(offer: TradeOffer): String = when (offer.type) {
  */
 internal class ScalesWidget(
     private val ruleset: Ruleset,
+    pictures: Pictures,
     private val onTakeOurs: ((TradeOffer) -> Unit)? = null,
     private val onTakeTheirs: ((TradeOffer) -> Unit)? = null,
-) : Group(), Disposable {
-    private val standTex = InterfaceArt.openPicture("diplomacy/scales-stand.png")
-    private val beamTex = InterfaceArt.openPicture("diplomacy/scales-beam.png")
-    private val panTex = InterfaceArt.openPicture("diplomacy/scales-pan.png")
+) : Group() {
+    private val standTex = pictures["diplomacy/scales-stand.png"]
+    private val beamTex = pictures["diplomacy/scales-beam.png"]
+    private val panTex = pictures["diplomacy/scales-pan.png"]
 
     private val standImg = standTex?.let { Image(TextureRegionDrawable(TextureRegion(it)), Scaling.stretch) }
     private val beamImg = beamTex?.let { Image(TextureRegionDrawable(TextureRegion(it)), Scaling.stretch) }
@@ -569,11 +564,5 @@ internal class ScalesWidget(
         // CSS pan: top -14, height 320 -> bottom relative to pivot is -(320 - 14) = -306; left -165
         ourPanGroup.setPosition(p(-165f - dx), p(-306f + dy))
         theirPanGroup.setPosition(p(-165f + dx), p(-306f - dy))
-    }
-
-    override fun dispose() {
-        standTex?.dispose()
-        beamTex?.dispose()
-        panTex?.dispose()
     }
 }

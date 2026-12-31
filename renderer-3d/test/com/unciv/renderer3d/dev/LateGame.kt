@@ -191,6 +191,9 @@ internal object LateGame {
             times.sort()
             println("HARNESS $name: ${counter.draws / frames} draw calls, ${counter.triangles / frames / 1000}k triangles with shadows, ${counter.bytes / frames / 1024} KB uploaded, " +
                 "${times[frames / 2] / 1000} us besides drawing (9 of 10 below ${times[frames * 9 / 10] / 1000}), $garbage KB garbage per frame")
+            val places = CountingGL30().also { it.places = HashMap() }
+            withoutDrawing(places) { UncivGame.Current.render() }
+            for ((place, times) in places.places.entries.sortedByDescending { it.value }.take(12)) println("HARNESS $name draws $times x $place")
             // GPU-inclusive frame timing with actual drawing and glFinish (for real 1440p p95 tracking)
             val drawFrames = 40
             val drawTimes = LongArray(drawFrames)

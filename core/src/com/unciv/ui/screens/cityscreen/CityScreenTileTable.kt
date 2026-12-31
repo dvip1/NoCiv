@@ -16,12 +16,10 @@ import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.widgets.BasicTileInfo
 import com.unciv.ui.popups.AnimatedMenuPopup
 import com.unciv.ui.popups.AnimatedMenuPopup.Companion.addContextMenu
-import com.unciv.utils.Log
+import com.unciv.ui.popups.ToastPopup
 import com.unciv.view.CityView
 import com.unciv.view.ForeignCityView
 import com.unciv.view.TileView
-import yairm210.purity.annotations.LocalState
-import yairm210.purity.annotations.Readonly
 
 class CityScreenTileTable(
     private val cityScreen: CityScreen,
@@ -72,25 +70,11 @@ class CityScreenTileTable(
             else -> null
         })
         add(buyTileButton).padTop(5f).row()
-        if (cityScreen.canChangeState && getBuyableTilesInWorkRange().size >= 2) {
+        if (cityScreen.canChangeState && TileRings(cityView).getTiles(cityView.getWorkRange()).size >= 2) {
             val buyRingButton = "Buy multiple tiles...".toTextButton()
             buyRingButton.onClick { TileBuyMenu(buyRingButton) }
             add(buyRingButton).padTop(4f).row()
         }
-    }
-
-    @Readonly
-    private fun getBuyableTilesInWorkRange(): Collection<TileView> {
-        val candidates = cityView.getCenterTile().getExploredTilesInDistance(cityView.getWorkRange())
-            .filter { it.getOwner() == null }.toSet()
-        @LocalState val result = candidates.filterTo(LinkedHashSet()) { cityView.canBuyTile(it) }
-        @LocalState val queue = ArrayDeque(result)
-        while (true) {
-            val tile = queue.removeFirstOrNull() ?: break
-            for (neighbor in tile.getNeighbors())
-                if (neighbor in candidates && result.add(neighbor)) queue.add(neighbor)
-        }
-        return result
     }
 
     private fun Table.addLockOrUnlockButton(tileView: TileView, label: String, action: CityView.(TileView) -> Boolean) {
@@ -119,76 +103,26 @@ class CityScreenTileTable(
 
     private inner class TileBuyMenu(buyTileButton: TextButton) : AnimatedMenuPopup(stage, buyTileButton) {
         override fun createContentTable(): Table? {
-            val maxRing = cityView.getWorkRange()
-            val rings = List(maxRing + 1) { getBuyableTiles(it) }  // one flood per ring. Includes radius 0, always empty, and 1, almost always empty.
-            if (rings.last().size < 2) return null
+            val rings = TileRings(cityView)
+            val choices = rings.getChoices()
+            if (choices.isEmpty()) return null
             return super.createContentTable()!!.apply {
                 add("Currently you have [${cityView.viewingCiv().gold}] [Gold].".toLabel(alignment = Align.center)).growX().row()
-                for (ring in 0..maxRing) {
-                    val tiles = rings[ring]
-                    if (tiles.isEmpty() || ring > 0 && tiles.size == rings[ring - 1].size) continue
-                    val cost = getCost(tiles)
-                    val text = "Buy [${tiles.size}] tiles in ring [$ring] for [$cost][${Stat.Gold.character}]"
-                    val button = getButton(text, KeyboardBinding.None) { buyRing(ring) }
+                for ((ring, tiles, cost) in choices) {
+                    val text = "Buy [$tiles] tiles in ring [$ring] for [$cost][${Stat.Gold.character}]"
+                    val button = getButton(text, KeyboardBinding.None) { buyRing(rings, ring, tiles) }
                     button.isDisabled = !cityScreen.canChangeState || cost > cityView.viewingCiv().gold
                     add(button).row()
                 }
             }
         }
 
-        /** Unowned explored tiles within [ring] that this city can buy, in a valid buying order:
-         *  those buyable now first, then those reachable only through tiles earlier in the list. */
-        @Readonly private fun getBuyableTiles(ring: Int): Collection<TileView> {
-            val candidates = cityView.getCenterTile().getExploredTilesInDistance(ring)
-                .filter { it.getOwner() == null }.toSet() // flood-fillable area
-            @LocalState
-            val result = candidates.filterTo(LinkedHashSet()) { cityView.canBuyTile(it) } // part that can be bought immediately
-            @LocalState
-            val queue = ArrayDeque(result)
-            while (true) {
-                val tile = queue.removeFirstOrNull() ?: break
-                for (neighbor in tile.getNeighbors())
-                    if (neighbor in candidates && result.add(neighbor)) queue.add(neighbor)
-            }
-            return result
-        }
-
-        @Readonly private fun getCost(tiles: Collection<TileView>): Int {
-            var extra = 0
-            var total = 0
-            val center = cityView.getCenterTile()
-            for (tile in tiles) {
-                total += cityView.getGoldCostOfTile(tile, extra)
-                if (center.aerialDistanceTo(tile) > 1) extra++  // ring-1 purchases don't raise tilesClaimed()
-            }
-            return total
-        }
-
-        private fun buyRing(ring: Int) {
-            val tiles = getBuyableTiles(ring)
-            var bought = 0
-            try {
-                for (tileView in tiles) {
-                    if (!cityView.tryBuyTile(tileView))
-                        break
-                    bought++
-                }
-            } catch (ex: Exception) { // Can't catch NotEnoughGoldToBuyTileException directly: declared inside method and thus invisible
-                if (ex::class.simpleName != "NotEnoughGoldToBuyTileException") throw ex
-                val loggableTiles = tiles.map { it.position() }
-                val unbought = tiles.filter { it.getOwner() == null }.map { it.position() }
-                Log.debug(
-                    "TileBuyMenu could not buy all tiles it promised:\n\tTiles to buy = %s\n\tUnbought = %s, rest gold = %s",
-                    loggableTiles, unbought, civView.gold
-                )
-            } finally {
-                SoundPlayer.playRepeated(Stat.Gold.purchaseSound, bought.coerceIn(1, 3))
-                val newScreen = CityScreen(cityView)
-                cityScreen.game.replaceCurrentScreen { newScreen } // update doesn't redo the tiles
-                if (bought < tiles.size) {
-                    com.unciv.ui.popups.ToastPopup("Bought [$bought] of [${tiles.size}] tiles", newScreen)
-                }
-            }
+        private fun buyRing(rings: TileRings, ring: Int, tiles: Int) {
+            val bought = rings.buy(ring)
+            SoundPlayer.playRepeated(Stat.Gold.purchaseSound, bought.coerceIn(1, 3))
+            val newScreen = CityScreen(cityView)
+            cityScreen.game.replaceCurrentScreen { newScreen } // update doesn't redo the tiles
+            if (bought < tiles) ToastPopup("Bought [$bought] of [$tiles] tiles", newScreen)
         }
     }
 }

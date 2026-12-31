@@ -43,6 +43,7 @@ import com.unciv.ui.components.input.onRightClick
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.AnimatedMenuPopup.Companion.addContextMenu
 import com.unciv.ui.popups.CityScreenConstructionMenu
+import com.unciv.ui.popups.ConfirmPopup
 import com.unciv.ui.popups.ToastPopup
 import com.unciv.ui.screens.cityscreen.BuyButtonFactory
 import com.unciv.ui.screens.cityscreen.CityConstructionChoices
@@ -51,14 +52,15 @@ import com.unciv.ui.screens.cityscreen.ConstructionButtonDTO
 import com.unciv.ui.screens.cityscreen.ConstructionInfoCard
 import com.unciv.ui.screens.cityscreen.DetailedStatsPopup
 import com.unciv.ui.screens.cityscreen.GreatPersonPointsBreakdownPopup
-import com.unciv.view.isGrowing
-import com.unciv.view.isStarving
+import com.unciv.ui.screens.cityscreen.TileRings
 import com.unciv.ui.screens.pickerscreens.CityRenamePopup
 import com.unciv.ui.screens.worldscreen.WorldScreen
 import com.unciv.ui.screens.worldscreen.minimap.Minimap
 import com.unciv.ui.screens.worldscreen.topbar.WorldScreenTopBarResources
 import com.unciv.ui.screens.worldscreen.topbar.WorldScreenTopBarStats
 import com.unciv.view.TileView
+import com.unciv.view.isGrowing
+import com.unciv.view.isStarving
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
@@ -82,6 +84,10 @@ internal class CityHud(
     var chosenLandTile: TileView? = null
         private set
     private var chosenBuilding: Building? = null
+    /** Shown on a small board of its own */
+    private var chosenTile: TileView? = null
+    /** In the queue, for the keys that move it */
+    private var chosenEntry = -1
     private var moreOpen = false
     private var worldMap: Screen? = null
     private var worldMapListener: ((Float, Float, Rectangle) -> Unit)? = null
@@ -96,6 +102,7 @@ internal class CityHud(
     private val freeBadgeHolder = Group().apply { isTransform = false }
     private val moreHolder = Group().apply { isTransform = false }
     private val oneBuildingHolder = Group().apply { isTransform = false }
+    private val tileHolder = Group().apply { isTransform = false }
 
     private var shelfTexture: Texture? = null
     private var parchmentTexture: Texture? = null
@@ -117,12 +124,57 @@ internal class CityHud(
         addActor(ordersGroup)
         addActor(moreHolder)
         addActor(oneBuildingHolder)
+        addActor(tileHolder)
         addActor(panelGroup)
         addActor(topStrip)
 
         buildMinimap()
         keyShortcuts.add(KeyCharAndCode.BACK) { handleBack() }
         keyShortcuts.add(KeyboardBinding.ShowStats) { DetailedStatsPopup(cityScreen).open() }
+        addKeys()
+    }
+
+    /** The same keys as on the city screen of the 2D mode */
+    private fun addKeys() {
+        fun key(binding: KeyboardBinding, action: () -> Unit) { keyShortcuts.add(binding, action = action) }
+        fun changing(binding: KeyboardBinding, action: () -> Unit) = key(binding) {
+            if (cityScreen.canCityBeChanged()) {
+                action()
+                cityScreen.updateSync()
+            }
+        }
+        key(KeyboardBinding.BuyConstruction) { if (cityScreen.canChangeState) setMode(if (mode == Mode.Buy) Mode.Build else Mode.Buy) }
+        key(KeyboardBinding.BuyTile) { if (mode == Mode.Land) buyChosenLand() else setMode(Mode.Land) }
+        changing(KeyboardBinding.RaisePriority) { moveChosenEntry(cityView::tryRaisePriority) }
+        changing(KeyboardBinding.LowerPriority) { moveChosenEntry(cityView::tryLowerPriority) }
+        changing(KeyboardBinding.ResetCitizens) { cityView.tryReassignPopulation(resetLocked = true) }
+        changing(KeyboardBinding.AvoidGrowth) { cityView.tryToggleAvoidGrowth() }
+        for ((focus) in getAims()) changing(focus.binding) { cityView.trySetCityFocus(focus) }
+        for ((binding, category) in listOf(
+            KeyboardBinding.BuildUnits to "Units", KeyboardBinding.BuildBuildings to "Buildings",
+            KeyboardBinding.BuildWonders to "Wonders", KeyboardBinding.BuildNationalWonders to "National Wonders",
+            KeyboardBinding.BuildInternationalProjects to "International Projects",
+            KeyboardBinding.BuildOther to "Other", KeyboardBinding.BuildDisabled to "Disabled",
+        )) key(binding) { toggleCategory(category) }
+        for (binding in listOf(
+            KeyboardBinding.CitizenManagement, KeyboardBinding.SpecialistDetail, KeyboardBinding.BuildingsDetail,
+            KeyboardBinding.GreatPeopleDetail, KeyboardBinding.ReligionDetail,
+        )) key(binding) { setMode(if (mode == Mode.Specialists) Mode.Build else Mode.Specialists) }
+    }
+
+    private fun isCategoryOpen(title: String) = collapsedCategories[title] == false || collapsedCategories[title] == null && title != "Disabled"
+
+    private fun toggleCategory(title: String) {
+        val listShown = mode != Mode.Land && mode != Mode.Specialists
+        collapsedCategories[title] = listShown && isCategoryOpen(title)
+        if (listShown) update() else setMode(Mode.Build)
+    }
+
+    private fun moveChosenEntry(move: (Int) -> Int?) {
+        if (mode != Mode.Queue || chosenEntry !in constructions.constructionQueue.indices) return
+        chosenEntry = move(chosenEntry) ?: return
+        SoundPlayer.play(UncivSound.Click)
+        cityView.tryReassignPopulation()
     }
 
     fun setMode(newMode: Mode) {
@@ -130,21 +182,25 @@ internal class CityHud(
         mode = newMode
         moreOpen = false
         chosenBuilding = null
+        chosenTile = null
+        chosenEntry = -1
         listScrollY = 0f
-        if (mode == Mode.Land && chosenLandTile == null) {
-            chosenLandTile = cityView.chooseNewTileToOwn()?.takeIf { cityView.canBuyTile(it) }
-                ?: findPurchasableTiles().firstOrNull()
-        }
+        if (mode == Mode.Land && chosenLandTile == null) chooseNextLand()
         cityScreen.updateSync()
     }
 
+    /** @return Whether the click needs no further answer */
     fun onTileClicked(tile: TileView): Boolean {
-        if (mode == Mode.Land && cityView.canBuyTile(tile)) {
+        if (!cityScreen.isSpying && cityView.canBuyTile(tile)) {
             chosenLandTile = tile
-            cityScreen.updateSync()
+            if (mode == Mode.Land) cityScreen.updateSync() else setMode(Mode.Land)
             return true
         }
-        return false
+        if (mode == Mode.Land) return true
+        chosenTile = if (tile == chosenTile) null else tile
+        chosenBuilding = null
+        update()
+        return true
     }
 
     fun handleBack() {
@@ -154,8 +210,9 @@ internal class CityHud(
             update()
             return
         }
-        if (chosenBuilding != null) {
+        if (chosenBuilding != null || chosenTile != null) {
             chosenBuilding = null
+            chosenTile = null
             update()
             return
         }
@@ -197,6 +254,7 @@ internal class CityHud(
         rebuildFreeBadge(stageW)
         rebuildMoreMenu(stageW, stageH)
         rebuildOneBuilding(stageW, stageH)
+        rebuildTileBoard(stageW, stageH)
     }
 
     private fun buildMinimap() {
@@ -280,7 +338,7 @@ internal class CityHud(
         val panelX = stageW - panelW
         panelGroup.setBounds(panelX, 0f, panelW, panelH)
 
-        val current = currentRealConstruction()
+        val current = if (cityScreen.isSpying) null else currentRealConstruction()
         val queueTail = if (current != null) constructions.constructionQueue.drop(1) else emptyList()
         val footPoints = when {
             mode == Mode.Land -> 176f
@@ -293,7 +351,10 @@ internal class CityHud(
         val topBoardH = p(182f)
         val footH = p(footPoints)
         val listTop = panelH - p(170f)
-        val listH = if (mode == Mode.Land) p(100f) else (listTop - footH + p(12f)).coerceAtLeast(p(120f))
+        val mostListH = (listTop - footH + p(12f)).coerceAtLeast(p(120f))
+        val list = buildMiddleList()
+        // There is little to say about land, so the map stays in sight
+        val listH = if (mode == Mode.Land) min(list.prefHeight + p(36f), mostListH) else mostListH
 
         // 1. Middle recessed dark list strip (behind top & bottom walnut boards)
         val listStrip = Table().apply {
@@ -302,8 +363,7 @@ internal class CityHud(
             pad(0f)
             // Left 4pt brass bevel edge
             add(ImageGetter.getDot(Color.valueOf("#8c7b55"))).width(p(4f)).growY()
-            val inner = buildMiddleList()
-            val scroll = Scroll(inner).apply {
+            val scroll = Scroll(list).apply {
                 setScrollingDisabled(true, false)
                 setOverscroll(false, false)
             }
@@ -527,7 +587,7 @@ internal class CityHud(
         val width = p(296f)
         for ((title, items) in categories) {
             if (items.isEmpty()) continue
-            val isOpen = collapsedCategories[title] != true && (title != "Disabled" || collapsedCategories[title] == false)
+            val isOpen = isCategoryOpen(title)
             val heading = Heading(title, expanded = isOpen).apply {
                 touchable = Touchable.enabled
                 onActivation(UncivSound.Paper) {
@@ -571,17 +631,12 @@ internal class CityHud(
             constructions.getBuildingsToQueueBefore(c, queue).orEmpty()
         else emptyList()
 
+        val buyStats = if (buying && c is INonPerpetualConstruction) Stat.statsUsableToBuy.filter { cityView.canBePurchasedWithStat(c, it) } else emptyList()
         val buyStat: Stat?
         val buyCost: Int?
         val canAffordBuy: Boolean
         if (buying && c is INonPerpetualConstruction) {
-            val goldShown = cityView.canBePurchasedWithStat(c, Stat.Gold)
-            val faithShown = cityView.canBePurchasedWithStat(c, Stat.Faith)
-            buyStat = when {
-                goldShown -> Stat.Gold
-                faithShown -> Stat.Faith
-                else -> null
-            }
+            buyStat = buyStats.firstOrNull()
             buyCost = buyStat?.let { constructions.getStatBuyCost(c, it) }
             val availableCurrency = buyStat?.let { cityView.getStatReserve(it) } ?: 0
             canAffordBuy = buyStat != null && buyCost != null && availableCurrency >= buyCost &&
@@ -619,12 +674,8 @@ internal class CityHud(
         val secondActor: Actor = if (buying) {
             when {
                 buyStat != null && buyCost != null -> {
-                    val icon = if (buyStat == Stat.Faith) YieldIcon.Faith else YieldIcon.Gold
-                    val color = when {
-                        !canAffordBuy -> HudStyle.bad
-                        buyStat == Stat.Faith -> HudStyle.faith
-                        else -> HudStyle.gold
-                    }
+                    val icon = YieldIcon.valueOf(buyStat.name)
+                    val color = if (canAffordBuy) icon.text else HudStyle.bad
                     Table().apply {
                         left()
                         add(Good(icon, 16f)).size(p(16f)).padRight(p(5f))
@@ -655,19 +706,19 @@ internal class CityHud(
         words.add(secondActor).growX().minWidth(0f).left().padTop(p(1f))
         line.add(words).growX().minWidth(0f)
 
-        // Optional right action: Faith alternate buy button in Buy mode, or '+' disc in Build/Queue mode
-        if (buying && c is INonPerpetualConstruction && buyStat == Stat.Gold && cityView.canBePurchasedWithStat(c, Stat.Faith)) {
-            val faithCost = constructions.getStatBuyCost(c, Stat.Faith)
-            if (faithCost != null) {
-                val faithOk = cityScreen.canChangeState && constructions.isConstructionPurchaseAllowed(c, Stat.Faith, faithCost)
-                val faithBtn = Table().apply {
+        // On the right: other ways to pay while buying, or what adds it to the queue
+        if (buying && c is INonPerpetualConstruction && buyStats.size > 1) {
+            for (stat in buyStats.drop(1)) {
+                val cost = constructions.getStatBuyCost(c, stat) ?: continue
+                val icon = YieldIcon.valueOf(stat.name)
+                val allowed = cityScreen.canChangeState && constructions.isConstructionPurchaseAllowed(c, stat, cost)
+                line.add(Table().apply {
                     touchable = Touchable.enabled
                     pad(p(2f), p(6f), p(2f), p(6f))
-                    add(Good(YieldIcon.Faith, 15f)).size(p(15f)).padRight(p(3f))
-                    add(HudStyle.label(faithCost.tr(), 14f, if (faithOk) HudStyle.faith else Color.valueOf("#b8645a"), translate = false))
-                    if (faithOk) onClickSuppressive { buyFactory.askToBuyConstruction(c, Stat.Faith) }
-                }
-                line.add(faithBtn).padRight(p(6f))
+                    add(Good(icon, 15f)).size(p(15f)).padRight(p(3f))
+                    add(HudStyle.label(cost.tr(), 14f, if (allowed) icon.text else HudStyle.bad, translate = false))
+                    if (allowed) onClickSuppressive { buy(c, stat) }
+                }).padRight(p(6f))
             }
         } else if (!buying && !off && currentRealConstruction() != null) {
             val plus = Disc("plus-blue", 26f, "OtherIcons/Plus").apply {
@@ -706,11 +757,7 @@ internal class CityHud(
         row.onClick(UncivSound.Silent) {
             if (buying) {
                 if (canAffordBuy && c is INonPerpetualConstruction && buyStat != null) {
-                    if (c is Building && c.hasCreateOneImprovementUnique()) {
-                        cityScreen.startPickTileForCreatesOneImprovement(c, buyStat, true)
-                    } else {
-                        buyFactory.askToBuyConstruction(c, buyStat)
-                    }
+                    buy(c, buyStat)
                 }
             } else if (!off) {
                 if (canAdd) {
@@ -738,14 +785,38 @@ internal class CityHud(
         return row
     }
 
+    private fun buy(construction: INonPerpetualConstruction, stat: Stat) {
+        if (construction is Building && construction.hasCreateOneImprovementUnique())
+            cityScreen.startPickTileForCreatesOneImprovement(construction, stat, true)
+        else buyFactory.askToBuyConstruction(construction, stat)
+    }
+
     /** Translated */
     private fun getProblems(dto: ConstructionButtonDTO, buying: Boolean, buyStat: Stat?, buyCost: Int?, canAffordBuy: Boolean): List<String> = when {
-        buying && buyStat == null -> listOf("Wonders can only be built, not bought.".tr())
+        buying && buyStat == null -> {
+            val construction = dto.construction
+            listOf((if (construction is Building && construction.type != BuildingType.Building) "Wonders can only be built, not bought."
+                else "This can't be bought, only built").tr())
+        }
         buying && !canAffordBuy && buyCost != null && cityView.getStatReserve(buyStat!!) < buyCost ->
             listOf("Needs [$buyCost] [${buyStat.name}], you have [${cityView.getStatReserve(buyStat)}]".tr(hideIcons = true))
         !buying && dto.rejectionReason != null -> listOf(dto.rejectionReason.errorMessage.tr(hideIcons = true))
         else -> emptyList()
     }
+
+    /** With the name of the picture, and what it means */
+    private fun getAims(): List<Triple<CityFocus, String, String>> = listOfNotNull(
+        Triple(CityFocus.NoFocus, "default", "The city decides"),
+        Triple(CityFocus.Manual, "manual", "Citizens stay where you put them"),
+        Triple(CityFocus.FoodFocus, "food", "Food"),
+        Triple(CityFocus.ProductionFocus, "production", "Production"),
+        Triple(CityFocus.GoldFocus, "gold", "Gold"),
+        Triple(CityFocus.ScienceFocus, "science", "Science"),
+        Triple(CityFocus.CultureFocus, "culture", "Culture"),
+        Triple(CityFocus.FaithFocus, "faith", "Faith").takeIf { cityView.viewingCiv().isReligionEnabled() },
+        Triple(CityFocus.GoldGrowthFocus, "gold-food", "Gold".tr() + " + " + "Food".tr()),
+        Triple(CityFocus.ProductionGrowthFocus, "production-food", "Production".tr() + " + " + "Food".tr()),
+    )
 
     private fun buildSpecialistsList(): Table {
         val list = Table().apply { top().left() }
@@ -757,28 +828,20 @@ internal class CityHud(
             pad(p(10f), p(10f), p(8f), p(8f))
             add(HudStyle.label("Citizen focus".tr().uppercase(), 14f, HudStyle.woodQuiet, medium = true, translate = false))
                 .left().padBottom(p(7f)).row()
-            val discRow = Table().apply { left() }
             val currentFocus = cityView.getCityFocus()
-            val aims = listOf(
-                Triple(CityFocus.NoFocus, "default", "The city decides"),
-                Triple(CityFocus.FoodFocus, "food", "Food"),
-                Triple(CityFocus.ProductionFocus, "production", "Production"),
-                Triple(CityFocus.ScienceFocus, "science", "Science"),
-                Triple(CityFocus.GoldFocus, "gold", "Gold"),
-                Triple(CityFocus.CultureFocus, "culture", "Culture"),
-                Triple(CityFocus.FaithFocus, "faith", "Faith"),
-            )
-            for ((focus, iconKey, tip) in aims) {
-                val on = focus == currentFocus
-                val disc = Disc("focus-$iconKey-${if (on) "on" else "off"}", 35f, "StatIcons/${focus.name}", tip) {
-                    if (cityScreen.canCityBeChanged()) {
-                        cityView.trySetCityFocus(focus)
-                        cityScreen.updateSync()
-                    }
-                }.apply { name = "city-focus-$iconKey" }
-                discRow.add(disc).size(p(33f)).padRight(p(5f))
+            for (aims in getAims().chunked(5)) {
+                val discRow = Table().apply { left() }
+                for ((focus, iconKey, tip) in aims) {
+                    val disc = Disc("focus-$iconKey-${if (focus == currentFocus) "on" else "off"}", 38f, "StatIcons/${focus.name}", tip) {
+                        if (cityScreen.canCityBeChanged()) {
+                            cityView.trySetCityFocus(focus)
+                            cityScreen.updateSync()
+                        }
+                    }.apply { name = "city-focus-$iconKey" }
+                    discRow.add(disc).size(p(38f)).padRight(p(13f))
+                }
+                add(discRow).left().padLeft(p(8f)).padBottom(p(6f)).row()
             }
-            add(discRow).left().padLeft(p(4f))
         }
         list.add(focusBlock).width(width).left().row()
 
@@ -794,6 +857,8 @@ internal class CityHud(
         fun addBuildingSection(title: String, buildings: List<Building>) {
             if (buildings.isEmpty()) return
             list.add(Heading(title)).width(width).height(p(28f)).padTop(p(4f)).left().row()
+            if (buildings === specialistBuildings && cityScreen.canCityBeChanged())
+                list.add(buildSpecialistKeys()).padTop(p(6f)).padBottom(p(2f)).row()
             for ((index, building) in buildings.withIndex()) {
                 list.add(buildStandingRow(building, remainingAssigned, last = index == buildings.lastIndex))
                     .width(width).height(p(52f)).left().row()
@@ -848,6 +913,11 @@ internal class CityHud(
 
         return list
     }
+
+    private fun buildSpecialistKeys() = Keys(listOf("Automatic", "By hand"), if (cityView.manualSpecialists) 1 else 0) { chosen ->
+        if (chosen == 1) cityView.tryEnableManualSpecialists() else cityView.tryDisableManualSpecialists()
+        cityScreen.updateSync()
+    }.apply { name = "city-specialists-manual" }
 
     private fun buildStandingRow(building: Building, remainingAssigned: MutableMap<String, Int>, last: Boolean): Button {
         val selected = chosenBuilding?.name == building.name
@@ -931,6 +1001,7 @@ internal class CityHud(
         }
         row.onActivation(UncivSound.Paper) {
             chosenBuilding = if (selected) null else building
+            chosenTile = null
             update()
         }
         return row
@@ -970,10 +1041,36 @@ internal class CityHud(
         list.add(Heading("With culture")).width(width).height(p(28f)).padTop(p(4f)).left().row()
 
         val next = cityView.chooseNewTileToOwn()
-        if (next == null) {
-            list.add(HudStyle.label("No tile for culture expansion", 14.5f, HudStyle.quiet)).pad(p(10f)).left()
-            return list
+        if (next == null) list.add(HudStyle.label("No tile for culture expansion", 14.5f, HudStyle.quiet)).pad(p(10f)).left().row()
+        else list.add(buildNextLandRow(next)).width(width).height(p(56f)).left().row()
+
+        val rings = TileRings(cityView)
+        val choices = if (cityScreen.canChangeState) rings.getChoices() else emptyList()
+        if (choices.isEmpty()) return list
+        list.add(Heading("Several at once")).width(width).height(p(28f)).padTop(p(4f)).left().row()
+        for ((ring, tiles, cost) in choices) list.add(buildRingRow(rings, ring, tiles, cost)).width(width).height(p(44f)).left().row()
+        return list
+    }
+
+    private fun buildRingRow(rings: TileRings, ring: Int, tiles: Int, cost: Int): Button {
+        val enough = cost <= cityView.viewingCiv().gold
+        return Button(Button.ButtonStyle()).apply {
+            name = "city-land-ring-$ring"
+            left()
+            add(HudStyle.label("[$tiles] tiles, up to [$ring] away".tr(), 16f, if (enough) HudStyle.text else HudStyle.off, translate = false))
+                .growX().left().padLeft(p(12f))
+            add(Amount(YieldIcon.Gold, cost.tr(), 17f, plain = true)).padRight(p(12f))
+            if (enough) onActivation(UncivSound.Paper) {
+                ConfirmPopup(cityScreen, "Buy [$tiles] tiles for [$cost] gold?", "Purchase", isConfirmPositive = true) {
+                    SoundPlayer.playRepeated(Stat.Gold.purchaseSound, rings.buy(ring).coerceIn(1, 3))
+                    chooseNextLand()
+                    cityScreen.updateSync()
+                }.open()
+            } else hover(this, "Needs [$cost] [Gold], you have [${cityView.viewingCiv().gold}]")
         }
+    }
+
+    private fun buildNextLandRow(next: TileView): Button {
         val turns = cultureExpansionTurns()
         val selected = chosenLandTile == next
         val row = Button(Button.ButtonStyle()).apply {
@@ -1002,8 +1099,7 @@ internal class CityHud(
             }
         }
         hover(row, "[${cityView.getCultureStored()}] of [${cityView.getCultureToNextTile()}] culture".tr())
-        list.add(row).width(width).height(p(56f)).left().row()
-        return list
+        return row
     }
 
     private fun buildConstructionBoard(current: IConstruction?, queueTail: List<String>, heightPoints: Float): Board {
@@ -1024,7 +1120,14 @@ internal class CityHud(
         val wellContent = Group().apply { isTransform = false }
         well.addActor(wellContent)
 
-        if (current == null) {
+        if (cityScreen.isSpying) {
+            val label = HudStyle.label("This city belongs to somebody else", 16f, HudStyle.quiet).apply {
+                wrap = true
+                setAlignment(Align.center)
+            }
+            label.setBounds(p(14f), 0f, p(306f), p(96f))
+            wellContent.addActor(label)
+        } else if (current == null) {
             val ring = Stack().apply {
                 add(Ring(null, null, 104f, 0f, Ring.Tone.Amber))
                 add(Table().apply { add(Disc("alert-blue", 56f, "OtherIcons/ExclamationMark")).size(p(56f)) })
@@ -1073,9 +1176,16 @@ internal class CityHud(
                 val prodLabel = HudStyle.label("[$done] of [$cost] production".tr(), 14.5f, HudStyle.quiet, translate = false).apply {
                     setEllipsis(true)
                 }
-                prodLabel.setBounds(p(118f), p(96f - 62f - 22f), p(208f), p(22f))
+                prodLabel.setBounds(p(118f), p(96f - 62f - 22f), p(178f), p(22f))
                 wellContent.addActor(prodLabel)
             }
+            if (cityScreen.canCityBeChanged()) wellContent.addActor(Disc("out-steel", 25f, "OtherIcons/Close", "Remove from queue") {
+                if (cityView.tryRemoveFromQueue(0, false)) cityView.tryReassignPopulation()
+                cityScreen.updateSync()
+            }.apply {
+                name = "city-remove-current"
+                setPosition(p(302f), p(9f))
+            })
         }
         place(well, 10f, 12f, 334f, 96f)
 
@@ -1186,9 +1296,13 @@ internal class CityHud(
             if (cumulative != Int.MAX_VALUE && ownTurns != Int.MAX_VALUE) cumulative += ownTurns else cumulative = Int.MAX_VALUE
 
             val row = Table().apply {
-                background = ImageGetter.getWhiteDotDrawable().tint(Color.valueOf("#0a121bcc"))
+                background = ImageGetter.getWhiteDotDrawable().tint(Color.valueOf(if (index == chosenEntry) "#255b8a99" else "#0a121bcc"))
                 pad(0f, p(4f), 0f, p(8f))
                 touchable = Touchable.enabled
+                onClick(UncivSound.Paper) {
+                    chosenEntry = if (index == chosenEntry) -1 else index
+                    update()
+                }
             }
             val kind = if (c is BaseUnit) Thing.Kind.Unit else Thing.Kind.Building
             row.add(Thing.create(kind, name, 38f)).size(p(38f)).padRight(p(8f))
@@ -1291,12 +1405,7 @@ internal class CityHud(
         }
         val buyLabel = if (tile != null) "Buy for [$price]".tr() else "Buy".tr()
         val buyBtn = Key(buyLabel, KeyTone.Blue, icon = YieldIcon.Gold, reason = buyReason) {
-            if (tile != null && cityView.tryBuyTile(tile)) {
-                SoundPlayer.play(UncivSound.Coin)
-                chosenLandTile = cityView.chooseNewTileToOwn()?.takeIf { cityView.canBuyTile(it) }
-                    ?: findPurchasableTiles().firstOrNull()
-                cityScreen.updateSync()
-            }
+            buyChosenLand()
         }.apply { name = "city-buy-land-confirm" }
         place(buyBtn, 10f, 116f, 162f, 36f)
 
@@ -1304,6 +1413,18 @@ internal class CityHud(
         place(backBtn, 182f, 116f, 162f, 36f)
 
         return board
+    }
+
+    private fun buyChosenLand() {
+        val tile = chosenLandTile?.takeIf { cityScreen.canChangeState && cityView.canBuyTile(it) } ?: return
+        if (cityView.getGoldCostOfTile(tile) > cityView.viewingCiv().gold || !cityView.tryBuyTile(tile)) return
+        SoundPlayer.play(UncivSound.Coin)
+        chooseNextLand()
+        cityScreen.updateSync()
+    }
+
+    private fun chooseNextLand() {
+        chosenLandTile = cityView.chooseNewTileToOwn()?.takeIf { cityView.canBuyTile(it) } ?: findPurchasableTiles().firstOrNull()
     }
 
     //endregion
@@ -1529,6 +1650,56 @@ internal class CityHud(
 
         board.setBounds(panelLeft - p(262f), stageH - p(222f) - p(hPoints), p(292f), p(hPoints))
         oneBuildingHolder.addActor(board)
+    }
+
+    private fun rebuildTileBoard(stageW: Float, stageH: Float) {
+        tileHolder.clearChildren()
+        val tile = chosenTile ?: return
+        val close = closeKey { chosenTile = null; update() }
+        clearBackShortcuts(close)
+
+        val lines = listOfNotNull(
+            tile.improvement?.let { if (tile.improvementIsPillaged) "{$it} ({Pillaged!})" else it },
+            tile.owningCity()?.takeIf { it.id != cityView.id }?.let { "Owned by [${it.name}]" },
+            tile.getWorkingCity()?.takeIf { it.id != cityView.id }?.let { "Worked by [${it.name}]" },
+        )
+        val board = Board(Align.bottomLeft).apply {
+            name = "city-tile-board"
+            touchable = Touchable.enabled
+            top().left()
+            pad(p(12f), p(12f), p(12f), p(18f))
+            add(Table().apply {
+                left()
+                add(Ring(terrainPicture(tile), null, 64f, 0f)).size(p(64f)).padRight(p(10f))
+                add(Table().apply {
+                    left()
+                    add(HudStyle.label(describeTile(tile), 18f, HudStyle.woodText, medium = true, translate = false).apply { wrap = true })
+                        .growX().minWidth(0f).left().row()
+                    add(tileYieldsRow(tile)).left().padTop(p(2f)).row()
+                    for (line in lines) add(HudStyle.label(line.tr(hideIcons = true), 15f, HudStyle.woodQuiet, translate = false).apply { wrap = true })
+                        .growX().minWidth(0f).left().padTop(p(2f)).row()
+                }).growX()
+                add(close).size(p(26f)).top()
+            }).growX().row()
+            if (cityScreen.canCityBeChanged() && cityView.isWorked(tile)) {
+                val locked = tile.isLocked()
+                add(Key(if (locked) "Unlock" else "Lock", KeyTone.Dark) {
+                    if (locked) cityView.tryUnlockTile(tile) else cityView.tryLockTile(tile)
+                    cityScreen.updateSync()
+                }.apply {
+                    name = "city-tile-lock"
+                    if (!locked) hover(this, "The citizen stays here, whatever the city aims for")
+                }).growX().height(p(36f)).padTop(p(8f)).row()
+            }
+            val otherCity = tile.owningCity()?.tryGetCityView()?.takeIf { it != cityView }
+            if (otherCity != null) add(Key("Move to city", KeyTone.Blue) { cityScreen.game.replaceCurrentScreen { CityScreen(otherCity) } }
+                .apply { name = "city-tile-go" }).growX().height(p(36f)).padTop(p(8f)).row()
+        }
+        board.width = p(292f)
+        board.validate()
+        val height = board.prefHeight
+        board.setBounds(stageW - p(352f + 262f), stageH - p(222f) - height, p(292f), height)
+        tileHolder.addActor(board)
     }
 
     //endregion

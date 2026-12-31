@@ -182,7 +182,7 @@ object GameHarness {
     /** Draws a frame and reads it before it is swapped */
     internal fun capture(name: String, numbered: Boolean = true) = onGL {
         UncivGame.Current.render()
-        require(UncivGame.Current.screen !is CrashScreen) { "The game crashed before the $name screenshot" }
+        require(name == "crash" || UncivGame.Current.screen !is CrashScreen) { "The game crashed before the $name screenshot" }
         val width = Gdx.graphics.backBufferWidth
         val height = Gdx.graphics.backBufferHeight
         val pixmap = Pixmap.createFromFrameBuffer(0, 0, width, height)

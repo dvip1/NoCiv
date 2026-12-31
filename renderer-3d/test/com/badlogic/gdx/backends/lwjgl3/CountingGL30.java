@@ -11,9 +11,28 @@ public class CountingGL30 extends Lwjgl3GL30 {
     public long triangles;
     public long bytes;
 
+    /** If set: how often each place in the code draws, and why a batch was sent off there. Slow. */
+    public java.util.Map<String, Integer> places;
+
     private void count(int indices, int instances) {
         draws++;
+        if (places != null) places.merge(getPlace(), 1, Integer::sum);
         triangles += (long) indices / 3 * instances;
+    }
+
+    private static String getPlace() {
+        StringBuilder place = new StringBuilder();
+        String reason = null;
+        int found = 0;
+        for (StackTraceElement frame : new Throwable().getStackTrace()) {
+            String type = frame.getClassName().substring(frame.getClassName().lastIndexOf('.') + 1);
+            if (type.contains("SpriteBatch")) reason = frame.getMethodName();
+            else if (frame.getClassName().startsWith("com.unciv") && !type.contains("CountingGL30")) {
+                place.append(found == 0 ? "" : " < ").append(type).append('.').append(frame.getMethodName()).append(':').append(frame.getLineNumber());
+                if (++found == 3) break;
+            }
+        }
+        return (reason == null ? "" : reason + " in ") + place;
     }
 
     @Override public void glDrawArrays(int mode, int first, int count) { count(count, 1); }

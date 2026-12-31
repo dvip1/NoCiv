@@ -1,5 +1,6 @@
 package com.unciv.ui.screens.worldscreen.hud3d
 
+import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.TextureRegion
@@ -93,10 +94,8 @@ internal class DiplomacyDesk(
     private var noFairDealFound: Boolean = false
 
     // Owned textures disposed on switch or screen close
-    private var ownedBanner: BannerView? = null
-    private var ownedPoleTex: Texture? = null
-    private var ownedBladeTex: Texture? = null
-    private var ownedScales: ScalesWidget? = null
+    private val pictures = Pictures()
+    private var scales: ScalesWidget? = null
 
     // UI references
     private var cityStateGauge: DiplomacyGauge? = null
@@ -210,21 +209,38 @@ internal class DiplomacyDesk(
         mode = Mode.Trade
     }
 
-    private fun disposeOwnedTextures() {
-        ownedBanner?.dispose()
-        ownedBanner = null
-        ownedPoleTex?.dispose()
-        ownedPoleTex = null
-        ownedBladeTex?.dispose()
-        ownedBladeTex = null
-        ownedScales?.dispose()
-        ownedScales = null
+    private var shownBefore: Any? = null
+
+    /** A click changes one thing: lists stay where they were scrolled to, and pictures are not loaded again */
+    private fun rebuild() {
+        val shown = Triple(selectedCiv?.civID, mode, overlay)
+        val positions = if (shown == shownBefore) getScrolls().map { it.scrollY } else emptyList()
+        shownBefore = shown
+        pictures.startOver()
+        scales = null
         cityStateGauge = null
+        clearChildren()
+        build()
+        pictures.disposeUnused()
+        if (positions.isEmpty()) return
+        validate()
+        for ((scroll, position) in getScrolls().zip(positions)) {
+            scroll.validate()
+            scroll.scrollY = position
+            scroll.updateVisualScroll()
+        }
     }
 
-    private fun rebuild() {
-        disposeOwnedTextures()
-        clearChildren()
+    private fun getScrolls(): List<Scroll> {
+        fun find(actor: Actor): List<Scroll> = when (actor) {
+            is Scroll -> listOf(actor)
+            is Group -> actor.children.flatMap { find(it) }
+            else -> emptyList()
+        }
+        return find(this)
+    }
+
+    private fun build() {
         topStrip?.update(viewingCiv)
 
         val civ = selectedCiv
@@ -283,8 +299,7 @@ internal class DiplomacyDesk(
 
     private fun buildNobody(layer: Group, wPts: Float, containerH: Float) {
         val cx = wPts / 2f
-        val pole = InterfaceArt.openPicture("diplomacy/pole.png")
-        ownedPoleTex = pole
+        val pole = pictures["diplomacy/pole.png"]
         if (pole != null) {
             val cropH = (pole.height * (210f / 600f)).roundToInt().coerceIn(1, pole.height)
             val region = TextureRegion(pole, 0, 0, pole.width, cropH)
@@ -348,10 +363,9 @@ internal class DiplomacyDesk(
         layer.addActor(glow)
 
         // Banner
-        val banner = BannerView(civ, 600f).apply {
+        val banner = BannerView(civ, 600f, pictures).apply {
             setPosition(p(126f), yTop(containerH, 0f, 600f))
         }
-        ownedBanner = banner
         layer.addActor(banner)
 
         // Left Known Civs Rail
@@ -1011,8 +1025,7 @@ internal class DiplomacyDesk(
         }
 
         // Sword blade on the right
-        val bladeTex = InterfaceArt.openPicture("diplomacy/blade.png")
-        ownedBladeTex = bladeTex
+        val bladeTex = pictures["diplomacy/blade.png"]
         if (bladeTex != null) {
             wellGroup.addActor(Image(TextureRegionDrawable(TextureRegion(bladeTex)), Scaling.stretch).apply {
                 touchable = Touchable.disabled
@@ -1088,6 +1101,9 @@ internal class DiplomacyDesk(
         }).size(p(62f), p(40f))
     }
 
+    private fun nameIfKnown(civ: Civilization) =
+        (if (civ == viewingCiv || viewingCiv.knows(civ)) civ.civName else "Unknown civilization").tr(hideIcons = true)
+
     private fun collectWarConsequences(
         otherCiv: Civilization,
         ourDiplo: DiplomacyManager,
@@ -1102,6 +1118,10 @@ internal class DiplomacyDesk(
                 val allyName = if (viewingCiv.knows(ally)) ally.civName.tr(hideIcons = true) else "An unknown civilization".tr()
                 val badge = if (viewingCiv.knows(ally)) EmpireBadge(ally, viewingCiv, 54f) else OwnThing("treaty", 54f)
                 out.add(WarConsequence(badge, "[civ] is its ally".fillPlaceholders(allyName).tr(), "It will not like this".tr()))
+            }
+            for (protector in otherCiv.cityStateFunctions.getProtectorCivs()) if (protector != viewingCiv && protector != ally) {
+                val badge = if (viewingCiv.knows(protector)) EmpireBadge(protector, viewingCiv, 54f) else OwnThing("treaty", 54f)
+                out.add(WarConsequence(badge, "[civ] protects it".fillPlaceholders(nameIfKnown(protector)).tr(), "It will not like this".tr()))
             }
             out.add(WarConsequence(redNumberBadge(-60), "Your influence falls to −60".tr(), "However much it is now".tr()))
         } else {
@@ -1146,7 +1166,7 @@ internal class DiplomacyDesk(
                     WarConsequence(
                         redNumberBadge(-40),
                         "You break your declaration of friendship".tr(),
-                        "−40 with $name, −20 with everybody else you know",
+                        "−40 with [civ], −20 with everybody else you know".fillPlaceholders(name).tr(hideIcons = true),
                     )
                 )
             }
@@ -1154,11 +1174,9 @@ internal class DiplomacyDesk(
             val activeTrade = ourDiplo.trades.firstOrNull { it.ourOffers.isNotEmpty() || it.theirOffers.isNotEmpty() }
             if (activeTrade != null) {
                 val sample = activeTrade.theirOffers.firstOrNull() ?: activeTrade.ourOffers.first()
-                val detail = if (activeTrade.theirOffers.isNotEmpty()) {
-                    "$name stops giving you ${activeTrade.theirOffers.joinToString(", ") { formatDealItem(it) }}"
-                } else {
-                    "You stop giving ${activeTrade.ourOffers.joinToString(", ") { formatDealItem(it) }}"
-                }
+                val detail = if (activeTrade.theirOffers.isNotEmpty())
+                    "[civ] stops giving you [items]".fillPlaceholders(name, activeTrade.theirOffers.joinToString(", ") { formatDealItem(it) }).tr(hideIcons = true)
+                else "You stop giving [items]".fillPlaceholders(activeTrade.ourOffers.joinToString(", ") { formatDealItem(it) }).tr(hideIcons = true)
                 out.add(WarConsequence(tradeRowIcon(sample, ruleset, 54f), "Your trade ends".tr(), detail))
             }
             // Our defensive pacts with third parties that will cancel
@@ -1182,7 +1200,7 @@ internal class DiplomacyDesk(
             )
         }
 
-        val peaceTurns = viewingCiv.gameInfo.speed.peaceDealDuration
+        val peaceTurns = ruleset.modOptions.constants.minimumWarDuration
         out.add(
             WarConsequence(
                 OwnThing("blade", 54f),
@@ -1230,6 +1248,8 @@ internal class DiplomacyDesk(
             append("[personality] by nature.".fillPlaceholders(otherCiv.cityStatePersonality.name.tr()).tr())
             append(" ").append(allyText)
             if (pledged) append(". ").append("Under your protection".tr())
+            val protectors = otherCiv.cityStateFunctions.getProtectorCivs().filter { it != viewingCiv }
+            if (protectors.isNotEmpty()) append(". ").append("Protected by".tr()).append(": ").append(protectors.joinToString(", ") { nameIfKnown(it) })
         }
         layer.addActor(
             HudStyle.label(subtitle, 18f, HudStyle.woodQuiet, translate = false).apply {
@@ -1491,12 +1511,8 @@ internal class DiplomacyDesk(
             .filterNot { it.isHiddenToUsers() }
             .filter { it.conditionalsApply(gameContext) }
             .toList()
-        val displayLine: String = bonuses.firstOrNull()?.getDisplayText()?.let {
-            tidyEffects(listOf(it.tr(hideIcons = true))).firstOrNull()
-        } ?: when (otherCiv.cityStateType.name) {
-            "Militaristic" -> if (level == RelationshipLevel.Ally) "Units every 17 turns".tr() else "Units every 20 turns".tr()
-            else -> ""
-        }
+        val lines = tidyEffects(bonuses.map { it.getDisplayText().tr(hideIcons = true) })
+        val displayLine = lines.firstOrNull().orEmpty()
 
         if (displayLine.isNotEmpty()) {
             val row = Table().apply { left() }
@@ -1517,6 +1533,8 @@ internal class DiplomacyDesk(
                 }
             ).width(p(widthPts - iconSz - 16f)).left()
             box.add(row).left().padBottom(p(6f)).row()
+            for (line in lines.drop(1)) box.add(HudStyle.label(line, 15f, HudStyle.text, translate = false).apply { setEllipsis(true) }.also(::hoverIfCut))
+                .width(p(widthPts - 16f)).left().padBottom(p(4f)).row()
         }
 
         if (includeResources) {
@@ -1524,16 +1542,16 @@ internal class DiplomacyDesk(
                 .filter { it.resource.resourceType != ResourceType.Bonus }
             if (resources.isNotEmpty()) {
                 val resRow = Table().apply { left() }
-                for (supply in resources.take(2)) {
+                for (supply in resources) {
                     val resName = supply.resource.name
                     val chip = Table().apply {
                         left()
                         touchable = Touchable.enabled
                         add(Thing.create(Thing.Kind.Resource, resName, 34f)).size(p(34f)).padRight(p(8f))
-                        val labelText = if (resources.size == 1) {
-                            "Its [resource]".fillPlaceholders(resName.tr(hideIcons = true).lowercase()).tr()
-                        } else {
-                            "${resName.tr(hideIcons = true)} (${supply.amount})"
+                        val labelText = when (resources.size) {
+                            1 -> "Its [resource]".fillPlaceholders(resName.tr(hideIcons = true).lowercase()).tr()
+                            2 -> "${resName.tr(hideIcons = true)} (${supply.amount})"
+                            else -> supply.amount.tr() // The name is there on pointing at it
                         }
                         add(HudStyle.label(labelText, 15.5f, HudStyle.text, translate = false))
                         onActivation { screen.openCivilopedia(supply.resource.makeLink()) }
@@ -1712,9 +1730,7 @@ internal class DiplomacyDesk(
         val tributeMods = otherCiv.cityStateFunctions.getTributeModifiers(viewingCiv, requireWholeList = true)
         val goldWillingness = tributeMods.values.sum()
         val tributeReason = notTurnReason
-            ?: if (atWar) otherCiv.cityStateFunctions.getWarProblem()
-            else if (goldWillingness < 0) "Their willingness needs to be at least [0], but it is [$goldWillingness]".tr()
-            else null
+            ?: if (atWar) otherCiv.cityStateFunctions.getWarProblem() else null
         val demandBtn = Key(
             "Demand [amount] gold".fillPlaceholders(tributeGold.toString()).tr(),
             KeyTone.Dark,
@@ -1756,8 +1772,10 @@ internal class DiplomacyDesk(
                         otherCiv.cityStateFunctions.getPledgeProtectionProblem(viewingCiv)
                     else null
                 val btn = Key("Pledge to protect", KeyTone.Dark, large = true, reason = pledgeReason) {
-                    otherCiv.cityStateFunctions.addProtectorCiv(viewingCiv)
-                    rebuild()
+                    ConfirmPopup(screen, "Declare Protection of [${otherCiv.civName}]?", "Pledge to protect", true) {
+                        otherCiv.cityStateFunctions.addProtectorCiv(viewingCiv)
+                        rebuild()
+                    }.open()
                 }.apply {
                     if (pledgeReason == null) {
                         hover(this, "Who attacks it, angers you. Your influence rests at 10 instead of 0")
@@ -1770,8 +1788,10 @@ internal class DiplomacyDesk(
                         otherCiv.cityStateFunctions.getWithdrawProtectionProblem(viewingCiv)
                     else null
                 val btn = Key("Revoke Protection", KeyTone.Dark, large = true, reason = revokeReason) {
-                    otherCiv.cityStateFunctions.removeProtectorCiv(viewingCiv)
-                    rebuild()
+                    ConfirmPopup(screen, "Revoke protection for [${otherCiv.civName}]?", "Revoke Protection") {
+                        otherCiv.cityStateFunctions.removeProtectorCiv(viewingCiv)
+                        rebuild()
+                    }.open()
                 }
                 rightRow.add(btn).height(p(46f))
             }
@@ -1798,7 +1818,8 @@ internal class DiplomacyDesk(
             }
             board.add(Scroll(modTable)).growX().height(p(130f)).padBottom(p(10f)).row()
             board.add(
-                Key("Take [$tributeGold] gold (-15 Influence)".tr(), KeyTone.Blue) {
+                Key("Take [$tributeGold] gold (-15 Influence)".tr(), KeyTone.Blue,
+                    reason = if (goldWillingness < 0) "Their willingness needs to be at least [0], but it is [$goldWillingness]".tr() else null) {
                     otherCiv.cityStateFunctions.tributeGold(viewingCiv)
                     overlay = Overlay.None
                     rebuild()
@@ -1894,13 +1915,14 @@ internal class DiplomacyDesk(
         val (lean, statusText, isFairText) = computeTradeLeanAndStatus(otherCiv, tradeView)
         val scales = ScalesWidget(
             ruleset = ruleset,
+            pictures = pictures,
             onTakeOurs = { offer -> removeStagedOffer(offer, ourStaged, theirStaged, tradeView) },
             onTakeTheirs = { offer -> removeStagedOffer(offer, theirStaged, ourStaged, tradeView) },
         ).apply {
             setPosition(p(cx), yTop(containerH, 104f))
             setOffers(ourStaged, theirStaged, lean)
         }
-        ownedScales = scales
+        this.scales = scales
         layer.addActor(scales)
 
         // YOU GIVE / YOU GET lists under pans
@@ -2047,7 +2069,8 @@ internal class DiplomacyDesk(
 
             val secondText = when {
                 raDisabled -> "Not enough gold".tr()
-                allOnScales -> "All on the scales".tr()
+                allOnScales && stagedAmount > 0 -> "All on the scales".tr()
+                allOnScales -> "Nothing to give".tr()
                 availOffer.type == TradeOfferType.Gold -> remaining.toString()
                 availOffer.type == TradeOfferType.Gold_Per_Turn -> "[amount] to give".fillPlaceholders(remaining.toString()).tr()
                 availOffer.type == TradeOfferType.WarDeclaration -> "[civ] joins in".fillPlaceholders(civ.civName.tr(hideIcons = true)).tr()
@@ -2230,10 +2253,19 @@ internal class DiplomacyDesk(
                                 if (offer.type == TradeOfferType.Gold) "[amount] gold".fillPlaceholders(v.toString()).tr()
                                 else "[amount] gold each turn".fillPlaceholders(v.toString()).tr()
                             )
+                            noFairDealFound = false
                             tradeView.tryRetractOffer()
                             updateScalesLeanOnly(tradeView)
                         }
                     }
+                    // The button, the status and what is left are made anew once the slider is let go
+                    val amountBefore = offer.amount
+                    slider.addListener(object : InputListener() {
+                        override fun touchDown(event: InputEvent?, x: Float, y: Float, pointer: Int, button: Int) = true
+                        override fun touchUp(event: InputEvent?, x: Float, y: Float, pointer: Int, button: Int) {
+                            if (offer.amount != amountBefore) Gdx.app.postRunnable { if (stage != null && mode == Mode.Trade) rebuild() }
+                        }
+                    })
                     val plusBtn = Key("+", KeyTone.Dark) {
                         setStagedGold(offer, (offer.amount + step).coerceAtMost(maxAvail), staged, tradeView)
                     }.apply { pad(0f) }
@@ -2338,7 +2370,7 @@ internal class DiplomacyDesk(
     private fun updateScalesLeanOnly(tradeView: TradeView) {
         val civ = selectedCiv ?: return
         val (lean, _, _) = computeTradeLeanAndStatus(civ, tradeView)
-        ownedScales?.setOffers(tradeView.ourStagedOffers(), tradeView.theirStagedOffers(), lean)
+        scales?.setOffers(tradeView.ourStagedOffers(), tradeView.theirStagedOffers(), lean)
     }
 
     private fun snapshotTrade(tradeView: TradeView): Trade = Trade().apply {
@@ -2408,6 +2440,6 @@ internal class DiplomacyDesk(
     }
 
     override fun dispose() {
-        disposeOwnedTextures()
+        pictures.dispose()
     }
 }

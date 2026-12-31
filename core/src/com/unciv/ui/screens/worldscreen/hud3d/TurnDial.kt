@@ -34,6 +34,7 @@ internal class TurnDial(private val world: WorldScreen) : Table(), Disposable {
     private val waitingOverlay = WaitingGlass()
     private var lastFace: String? = null
     private var waitingActive = false
+    private var waitingAction: NextTurnAction? = null
     private var waitingFraction = 0f
 
     val age = Table().apply {
@@ -77,6 +78,7 @@ internal class TurnDial(private val world: WorldScreen) : Table(), Disposable {
     fun update(action: NextTurnAction) {
         val isWaiting = action == NextTurnAction.Working || action == NextTurnAction.Waiting || world.isNextTurnUpdateRunning()
         waitingActive = isWaiting
+        waitingAction = action
         waitingOverlay.isVisible = isWaiting
 
         val ages = world.selectedCiv.goldenAges
@@ -103,7 +105,9 @@ internal class TurnDial(private val world: WorldScreen) : Table(), Disposable {
                 NextTurnAction.NextUnit -> "Unit needs orders"
                 else -> action.getText(world)
             }
-            heading.label.setText(display.tr().uppercase())
+            // How many units still wait, for those who don't want to be stopped by them
+            val waitingUnits = action.getSubText(world).takeIf { action == NextTurnAction.NextTurn }
+            heading.label.setText((waitingUnits ?: display).tr().uppercase())
         }
 
         val ageLabel = if (golden) "Golden age, [${ages.turnsLeftForCurrentGoldenAge}] turns".tr()
@@ -113,23 +117,13 @@ internal class TurnDial(private val world: WorldScreen) : Table(), Disposable {
         pending.isVisible = !isWaiting && action.kind != NextTurnAction.Kind.System && NextTurnAction.getPendingDecisions(world).any { it != action }
     }
 
+    /** Who moves is only known if the game waits for a human. The computer players take their turns too fast to follow. */
     private fun refreshWaitingDisplay() {
-        val civView = world.selectedGameView.civView
-        // Respect fog of war strictly: only known alive major civs get their own emblem; everyone else is grouped as "Everybody else".
-        val knownMajors: List<RulesetNation?> = civView.getKnownCivs()
-            .filter { it != civView && it.isMajorCiv() && !it.isDefeated() }
-            .map { it.getNation() }
-        val slots: List<RulesetNation?> = knownMajors + listOf(null)
-        val slotIndex = (waitingFraction * slots.size).toInt().coerceIn(0, slots.lastIndex)
-        val currentNation = slots[slotIndex]
-
-        val say = if (currentNation != null) {
-            "[civ] moves".fillPlaceholders(currentNation.name.tr(hideIcons = true)).tr(hideIcons = true)
-        } else {
-            "The others move".tr(hideIcons = true)
-        }
-        heading.label.setText(say.uppercase())
-        waitingOverlay.update(slots, slotIndex, waitingFraction)
+        val game = world.gameInfo
+        val civ = if (waitingAction == NextTurnAction.Waiting && game.gameParameters.isOnlineMultiplayer) game.getCurrentPlayerCivilization() else null
+        val nation = civ?.nation?.takeIf { civ == world.viewingCiv || world.viewingCiv.knows(civ) }
+        heading.label.setText((if (nation != null) "[${nation.name}] moves" else "The others move").tr(hideIcons = true).uppercase())
+        waitingOverlay.update(nation, waitingFraction)
     }
 
     private fun p(value: Float) = HudStyle.points(value)
@@ -154,7 +148,7 @@ internal class TurnDial(private val world: WorldScreen) : Table(), Disposable {
         }
         private val ring = SegmentedArc()
         private val emblemHolder = Table().apply { touchable = Touchable.disabled }
-        private var lastKey: String = ""
+        private var lastKey: String? = null
 
         init {
             isTransform = false
@@ -177,29 +171,18 @@ internal class TurnDial(private val world: WorldScreen) : Table(), Disposable {
             emblemHolder.setBounds(0f, 0f, width, height)
         }
 
-        fun update(slots: List<RulesetNation?>, currentIndex: Int, fraction: Float) {
-            ring.segmentCount = max(1, slots.size)
-            ring.activeIndex = currentIndex
+        fun update(nation: RulesetNation?, fraction: Float) {
             ring.overallFraction = fraction
-
-            val currentNation = slots.getOrNull(currentIndex)
-            val key = "${currentNation?.name ?: "other"}:$currentIndex:${slots.size}"
-            if (key != lastKey) {
-                lastKey = key
-                emblemHolder.clearChildren()
-                val emblem: Actor = if (currentNation != null) {
-                    Nation(currentNation, 78f)
-                } else {
-                    Disc("more-blue", 78f, "OtherIcons/Turn")
-                }
-                emblemHolder.add(emblem).size(HudStyle.points(78f)).center()
-            }
+            val key = nation?.name.orEmpty()
+            if (key == lastKey) return
+            lastKey = key
+            emblemHolder.clearChildren()
+            val emblem: Actor = if (nation != null) Nation(nation, 78f) else Disc("more-blue", 78f, "OtherIcons/Turn")
+            emblemHolder.add(emblem).size(HudStyle.points(78f)).center()
         }
     }
 
     private class SegmentedArc : Actor() {
-        var segmentCount: Int = 4
-        var activeIndex: Int = 0
         var overallFraction: Float = 0f
 
         private val trackColor = Color(0f, 0f, 0f, 0.6f)
@@ -212,7 +195,8 @@ internal class TurnDial(private val world: WorldScreen) : Table(), Disposable {
         }
 
         override fun draw(batch: Batch, parentAlpha: Float) {
-            val n = max(1, segmentCount)
+            val n = 8
+            val activeIndex = (overallFraction * n).toInt()
             val cx = x + width / 2f
             val cy = y + height / 2f
             val radius = HudStyle.points(57f)

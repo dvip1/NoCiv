@@ -1,5 +1,6 @@
 package com.unciv.ui.popups
 
+import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Stage
 import com.badlogic.gdx.utils.Align
 import com.unciv.ui.components.extensions.addRoundCloseButton
@@ -10,6 +11,7 @@ import com.unciv.ui.components.input.onClick
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 import com.unciv.ui.screens.worldscreen.hud3d.prototypePatch
+import com.unciv.ui.screens.worldscreen.hud3d.wrapped
 import com.unciv.utils.Concurrency
 import com.unciv.utils.launchOnGLThread
 import kotlinx.coroutines.Job
@@ -37,10 +39,10 @@ class ToastPopup (message: String, stageToShowOn: Stage, val time: Long = 2000) 
         if (HudStyle.active) {
             background = null
             prototypePatch("key-dark")?.let { innerTable.background = it }
-            add(HudStyle.label(message, 16.5f, HudStyle.woodText, medium = true).apply {
-                wrap = true
-                setAlignment(Align.center)
-            }).maxWidth(stageToShowOn.width * 0.45f).pad(HudStyle.points(6f), HudStyle.points(18f), HudStyle.points(6f), HudStyle.points(18f))
+            val label = HudStyle.label(ColorMarkupLabel.prepareText(message, Color.WHITE, Color.WHITE).replace('«', '[').replace('»', ']'),
+                16.5f, HudStyle.woodText, medium = true, translate = false)
+            label.setAlignment(Align.center)
+            add(label).wrapped(stageToShowOn.width * 0.45f).pad(HudStyle.points(6f), HudStyle.points(18f), HudStyle.points(6f), HudStyle.points(18f))
         } else {
             add(ColorMarkupLabel(message).apply {
                 wrap = true

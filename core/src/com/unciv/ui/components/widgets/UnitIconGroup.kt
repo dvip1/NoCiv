@@ -132,7 +132,7 @@ class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float, private v
             addToCenter(flagMask!!)
         addToCenter(flagIcon)
 
-        val actionImage = getActionImage()
+        val actionImage = getActionImage() ?: getShieldImage()
         if (actionImage != null) {
             actionGroup = actionImage
                 .surroundWithCircle(size/2 * 0.9f)
@@ -194,6 +194,12 @@ class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float, private v
             unitView.isCivilian() -> ImageGetter.getImage("UnitFlagIcons/UnitFlagSelectionCivilian")
             else -> ImageGetter.getImage("UnitFlagIcons/UnitFlagSelection")
         }
+    }
+
+    /** The other flags have the shape of a shield for this */
+    private fun getShieldImage(): Image? {
+        if (!prototypeBadge || !unitView.isFortified() && !unitView.isGuarding()) return null
+        return InterfaceArt.icon("symbols/shield")?.let(::Image)?.apply { color = ImageGetter.CHARCOAL }
     }
 
     private fun getActionImage(): Image? {

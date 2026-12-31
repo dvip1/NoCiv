@@ -105,107 +105,107 @@ discs/focus-food-off
   bounds: 1828, 1249, 144, 144
 discs/focus-food-on
   bounds: 4, 1401, 144, 144
-discs/focus-gold-off
+discs/focus-gold-food-off
   bounds: 156, 1401, 144, 144
-discs/focus-gold-on
+discs/focus-gold-food-on
   bounds: 308, 1401, 144, 144
-discs/focus-production-off
+discs/focus-gold-off
   bounds: 460, 1401, 144, 144
-discs/focus-production-on
+discs/focus-gold-on
   bounds: 612, 1401, 144, 144
-discs/focus-science-off
+discs/focus-manual-off
   bounds: 764, 1401, 144, 144
-discs/focus-science-on
+discs/focus-manual-on
   bounds: 916, 1401, 144, 144
-discs/land-blue
+discs/focus-production-food-off
   bounds: 1068, 1401, 144, 144
-discs/land-on
+discs/focus-production-food-on
   bounds: 1220, 1401, 144, 144
-discs/more-blue
+discs/focus-production-off
   bounds: 1372, 1401, 144, 144
-discs/more-on
+discs/focus-production-on
   bounds: 1524, 1401, 144, 144
-discs/more-steel
+discs/focus-science-off
   bounds: 1676, 1401, 144, 144
-discs/options-blue
+discs/focus-science-on
   bounds: 1828, 1401, 144, 144
-discs/out-steel
+discs/land-blue
   bounds: 4, 1553, 144, 144
-discs/plus-blue
+discs/land-on
   bounds: 156, 1553, 144, 144
-discs/policies-violet
+discs/more-blue
   bounds: 308, 1553, 144, 144
-discs/politics-blue
+discs/more-on
   bounds: 460, 1553, 144, 144
-discs/resources-blue
+discs/more-steel
   bounds: 612, 1553, 144, 144
-discs/science-sky
+discs/options-blue
   bounds: 764, 1553, 144, 144
-discs/show-impr-off
+discs/out-steel
   bounds: 916, 1553, 144, 144
-discs/show-impr-on
+discs/plus-blue
   bounds: 1068, 1553, 144, 144
-discs/show-moves-off
+discs/policies-violet
   bounds: 1220, 1553, 144, 144
-discs/show-moves-on
+discs/politics-blue
   bounds: 1372, 1553, 144, 144
-discs/show-res-off
+discs/resources-blue
   bounds: 1524, 1553, 144, 144
-discs/show-res-on
+discs/science-sky
   bounds: 1676, 1553, 144, 144
-discs/show-worked-off
+discs/show-impr-off
   bounds: 1828, 1553, 144, 144
-discs/show-worked-on
+discs/show-impr-on
   bounds: 4, 1705, 144, 144
-discs/show-yields-off
+discs/show-moves-off
   bounds: 156, 1705, 144, 144
-discs/show-yields-on
+discs/show-moves-on
   bounds: 308, 1705, 144, 144
-discs/skip-steel
+discs/show-res-off
   bounds: 460, 1705, 144, 144
-discs/sleep-steel
+discs/show-res-on
   bounds: 612, 1705, 144, 144
-discs/specialists-blue
+discs/show-worked-off
   bounds: 764, 1705, 144, 144
-discs/specialists-on
+discs/show-worked-on
   bounds: 916, 1705, 144, 144
-discs/talk-blue
+discs/show-yields-off
   bounds: 1068, 1705, 144, 144
-discs/tile-off
+discs/show-yields-on
   bounds: 1220, 1705, 144, 144
-discs/tile-on
+discs/skip-steel
   bounds: 1372, 1705, 144, 144
-discs/trade-blue
+discs/sleep-steel
   bounds: 1524, 1705, 144, 144
-discs/units-grey
+discs/specialists-blue
   bounds: 1676, 1705, 144, 144
-discs/wonders-blue
+discs/specialists-on
   bounds: 1828, 1705, 144, 144
-discs/worked-blue
+discs/talk-blue
   bounds: 4, 1857, 144, 144
-discs/world-blue
+discs/tile-off
   bounds: 156, 1857, 144, 144
-goods/food
+discs/tile-on
   bounds: 308, 1857, 144, 144
-goods/gold
+discs/trade-blue
   bounds: 460, 1857, 144, 144
-goods/happiness
+discs/units-grey
   bounds: 612, 1857, 144, 144
-goods/production
+discs/wonders-blue
   bounds: 764, 1857, 144, 144
-moments/accuracy
+discs/worked-blue
   bounds: 916, 1857, 144, 144
-moments/annex
+discs/world-blue
   bounds: 1068, 1857, 144, 144
-moments/explore-steel
+goods/food
   bounds: 1220, 1857, 144, 144
-moments/fortify-steel
+goods/gold
   bounds: 1372, 1857, 144, 144
-moments/found-steel
+goods/happiness
   bounds: 1524, 1857, 144, 144
-moments/promote-steel
+goods/production
   bounds: 1676, 1857, 144, 144
-moments/puppet
+moments/accuracy
   bounds: 1828, 1857, 144, 144
 
 parts-1.png
@@ -213,1854 +213,1866 @@ size: 2048, 2048
 format: RGBA8888
 filter: MipMapLinearLinear, Linear
 repeat: none
-moments/raze
+moments/annex
   bounds: 4, 4, 144, 144
-moments/town
+moments/explore-steel
   bounds: 156, 4, 144, 144
-painted/unit/African Forest Elephant
+moments/fortify-steel
   bounds: 308, 4, 144, 144
-painted/unit/Archer
+moments/found-steel
   bounds: 460, 4, 144, 144
-painted/unit/Ballista
+moments/promote-steel
   bounds: 612, 4, 144, 144
-painted/unit/Battering Ram
+moments/puppet
   bounds: 764, 4, 144, 144
-painted/unit/Bowman
+moments/raze
   bounds: 916, 4, 144, 144
-painted/unit/Brute
+moments/town
   bounds: 1068, 4, 144, 144
-painted/unit/Camel Archer
+painted/unit/African Forest Elephant
   bounds: 1220, 4, 144, 144
-painted/unit/Cataphract
+painted/unit/Archer
   bounds: 1372, 4, 144, 144
-painted/unit/Catapult
+painted/unit/Ballista
   bounds: 1524, 4, 144, 144
-painted/unit/Chariot Archer
+painted/unit/Battering Ram
   bounds: 1676, 4, 144, 144
-painted/unit/Chu-Ko-Nu
+painted/unit/Bowman
   bounds: 1828, 4, 144, 144
-painted/unit/Companion Cavalry
+painted/unit/Brute
   bounds: 4, 156, 144, 144
-painted/unit/Composite Bowman
+painted/unit/Camel Archer
   bounds: 156, 156, 144, 144
-painted/unit/Crossbowman
+painted/unit/Cataphract
   bounds: 308, 156, 144, 144
-painted/unit/Fighter
+painted/unit/Catapult
   bounds: 460, 156, 144, 144
-painted/unit/Galley
+painted/unit/Chariot Archer
   bounds: 612, 156, 144, 144
-painted/unit/Great Admiral
+painted/unit/Chu-Ko-Nu
   bounds: 764, 156, 144, 144
-painted/unit/Great Artist
+painted/unit/Companion Cavalry
   bounds: 916, 156, 144, 144
-painted/unit/Great General
+painted/unit/Composite Bowman
   bounds: 1068, 156, 144, 144
-painted/unit/Great Merchant
+painted/unit/Crossbowman
   bounds: 1220, 156, 144, 144
-painted/unit/Great Scientist
+painted/unit/Fighter
   bounds: 1372, 156, 144, 144
-painted/unit/Hoplite
+painted/unit/Galley
   bounds: 1524, 156, 144, 144
-painted/unit/Horse Archer
+painted/unit/Great Admiral
   bounds: 1676, 156, 144, 144
-painted/unit/Horseman
+painted/unit/Great Artist
   bounds: 1828, 156, 144, 144
-painted/unit/Legion
+painted/unit/Great General
   bounds: 4, 308, 144, 144
-painted/unit/Marauder
+painted/unit/Great Merchant
   bounds: 156, 308, 144, 144
-painted/unit/Missionary
+painted/unit/Great Scientist
   bounds: 308, 308, 144, 144
-painted/unit/Pictish Warrior
+painted/unit/Hoplite
   bounds: 460, 308, 144, 144
-painted/unit/Pikeman
+painted/unit/Horse Archer
   bounds: 612, 308, 144, 144
-painted/unit/Quinquereme
+painted/unit/Horseman
   bounds: 764, 308, 144, 144
-painted/unit/Scout
+painted/unit/Legion
   bounds: 916, 308, 144, 144
-painted/unit/Settler
+painted/unit/Marauder
   bounds: 1068, 308, 144, 144
-painted/unit/Skirmisher
+painted/unit/Missionary
   bounds: 1220, 308, 144, 144
-painted/unit/Spearman
+painted/unit/Pictish Warrior
   bounds: 1372, 308, 144, 144
-painted/unit/Swordsman
+painted/unit/Pikeman
   bounds: 1524, 308, 144, 144
-painted/unit/Trebuchet
+painted/unit/Quinquereme
   bounds: 1676, 308, 144, 144
-painted/unit/Trireme
+painted/unit/Scout
   bounds: 1828, 308, 144, 144
-painted/unit/War Elephant
+painted/unit/Settler
   bounds: 4, 460, 144, 144
-painted/unit/Warrior
+painted/unit/Skirmisher
   bounds: 156, 460, 144, 144
-painted/unit/Work Boats
+painted/unit/Spearman
   bounds: 308, 460, 144, 144
-painted/unit/Worker
+painted/unit/Swordsman
   bounds: 460, 460, 144, 144
-pictures/archer
+painted/unit/Trebuchet
   bounds: 612, 460, 144, 144
-pictures/granary
+painted/unit/Trireme
   bounds: 764, 460, 144, 144
-pictures/monument
+painted/unit/War Elephant
   bounds: 916, 460, 144, 144
-pictures/scout
+painted/unit/Warrior
   bounds: 1068, 460, 144, 144
-pictures/settler
+painted/unit/Work Boats
   bounds: 1220, 460, 144, 144
-pictures/shrine
+painted/unit/Worker
   bounds: 1372, 460, 144, 144
-pictures/temple
+pictures/archer
   bounds: 1524, 460, 144, 144
-pictures/warrior
+pictures/granary
   bounds: 1676, 460, 144, 144
-pictures/worker
+pictures/monument
   bounds: 1828, 460, 144, 144
+pictures/scout
+  bounds: 4, 612, 144, 144
+pictures/settler
+  bounds: 156, 612, 144, 144
+pictures/shrine
+  bounds: 308, 612, 144, 144
+pictures/temple
+  bounds: 460, 612, 144, 144
+pictures/warrior
+  bounds: 612, 612, 144, 144
+pictures/worker
+  bounds: 764, 612, 144, 144
 diplomacy/sword
-  bounds: 4, 612, 256, 134
+  bounds: 916, 612, 256, 134
 city/land-deer
-  bounds: 268, 612, 128, 128
+  bounds: 1180, 612, 128, 128
 city/land-hill
-  bounds: 404, 612, 128, 128
+  bounds: 1316, 612, 128, 128
 city/land-ne
-  bounds: 540, 612, 128, 128
+  bounds: 1452, 612, 128, 128
 city/land-plains
-  bounds: 676, 612, 128, 128
+  bounds: 1588, 612, 128, 128
 city/land-river
-  bounds: 812, 612, 128, 128
+  bounds: 1724, 612, 128, 128
 city/land-se
-  bounds: 948, 612, 128, 128
+  bounds: 1860, 612, 128, 128
 culture/policy/Aristocracy
-  bounds: 1084, 612, 128, 128
+  bounds: 4, 764, 128, 128
 culture/policy/Autocracy
-  bounds: 1220, 612, 128, 128
+  bounds: 140, 764, 128, 128
 culture/policy/Civil Society
-  bounds: 1356, 612, 128, 128
+  bounds: 276, 764, 128, 128
 culture/policy/Communism
-  bounds: 1492, 612, 128, 128
+  bounds: 412, 764, 128, 128
 culture/policy/Constitution
-  bounds: 1628, 612, 128, 128
+  bounds: 548, 764, 128, 128
 culture/policy/Cultural Diplomacy
-  bounds: 1764, 612, 128, 128
+  bounds: 684, 764, 128, 128
 culture/policy/Democracy
-  bounds: 1900, 612, 128, 128
+  bounds: 820, 764, 128, 128
 culture/policy/Fascism
-  bounds: 4, 754, 128, 128
+  bounds: 956, 764, 128, 128
 culture/policy/Free Religion
-  bounds: 140, 754, 128, 128
+  bounds: 1092, 764, 128, 128
 culture/policy/Free Speech
-  bounds: 276, 754, 128, 128
+  bounds: 1228, 764, 128, 128
 culture/policy/Free Thought
-  bounds: 412, 754, 128, 128
+  bounds: 1364, 764, 128, 128
 culture/policy/Freedom
-  bounds: 548, 754, 128, 128
+  bounds: 1500, 764, 128, 128
 culture/policy/Humanism
-  bounds: 684, 754, 128, 128
+  bounds: 1636, 764, 128, 128
 culture/policy/Militarism
-  bounds: 820, 754, 128, 128
+  bounds: 1772, 764, 128, 128
 culture/policy/Oligarchy
-  bounds: 956, 754, 128, 128
+  bounds: 1908, 764, 128, 128
 culture/policy/Order
-  bounds: 1092, 754, 128, 128
+  bounds: 4, 900, 128, 128
 culture/policy/Planned Economy
-  bounds: 1228, 754, 128, 128
+  bounds: 140, 900, 128, 128
 culture/policy/Professional Army
-  bounds: 1364, 754, 128, 128
+  bounds: 276, 900, 128, 128
 culture/policy/Reformation
-  bounds: 1500, 754, 128, 128
+  bounds: 412, 900, 128, 128
 culture/policy/Secularism
-  bounds: 1636, 754, 128, 128
+  bounds: 548, 900, 128, 128
 culture/policy/Sovereignty
-  bounds: 1772, 754, 128, 128
+  bounds: 684, 900, 128, 128
 culture/policy/Total War
-  bounds: 1908, 754, 128, 128
+  bounds: 820, 900, 128, 128
 culture/policy/Trade Unions
-  bounds: 4, 890, 128, 128
+  bounds: 956, 900, 128, 128
 culture/policy/United Front
-  bounds: 140, 890, 128, 128
+  bounds: 1092, 900, 128, 128
 culture/policy/Universal Suffrage
-  bounds: 276, 890, 128, 128
+  bounds: 1228, 900, 128, 128
 painted/belief/Pilgrimage
-  bounds: 412, 890, 128, 128
+  bounds: 1364, 900, 128, 128
 painted/building/Amphitheater
-  bounds: 548, 890, 128, 128
+  bounds: 1500, 900, 128, 128
 painted/building/Aqueduct
-  bounds: 684, 890, 128, 128
+  bounds: 1636, 900, 128, 128
 painted/building/Armory
-  bounds: 820, 890, 128, 128
+  bounds: 1772, 900, 128, 128
 painted/building/Bank
-  bounds: 956, 890, 128, 128
+  bounds: 1908, 900, 128, 128
 painted/building/Barracks
-  bounds: 1092, 890, 128, 128
+  bounds: 4, 1036, 128, 128
 painted/building/Burial Tomb
-  bounds: 1228, 890, 128, 128
+  bounds: 140, 1036, 128, 128
 painted/building/Castle
-  bounds: 1364, 890, 128, 128
+  bounds: 276, 1036, 128, 128
 painted/building/Courthouse
-  bounds: 1500, 890, 128, 128
+  bounds: 412, 1036, 128, 128
 painted/building/Floating Gardens
-  bounds: 1636, 890, 128, 128
+  bounds: 548, 1036, 128, 128
 painted/building/Forge
-  bounds: 1772, 890, 128, 128
+  bounds: 684, 1036, 128, 128
 painted/building/Granary
-  bounds: 1908, 890, 128, 128
+  bounds: 820, 1036, 128, 128
 painted/building/Grand Temple
-  bounds: 4, 1026, 128, 128
+  bounds: 956, 1036, 128, 128
 painted/building/Harbor
-  bounds: 140, 1026, 128, 128
+  bounds: 1092, 1036, 128, 128
 painted/building/Heroic Epic
-  bounds: 276, 1026, 128, 128
+  bounds: 1228, 1036, 128, 128
 painted/building/Hospital
-  bounds: 412, 1026, 128, 128
+  bounds: 1364, 1036, 128, 128
 painted/building/Ironworks
-  bounds: 548, 1026, 128, 128
+  bounds: 1500, 1036, 128, 128
 painted/building/Library
-  bounds: 684, 1026, 128, 128
+  bounds: 1636, 1036, 128, 128
 painted/building/Lighthouse
-  bounds: 820, 1026, 128, 128
+  bounds: 1772, 1036, 128, 128
 painted/building/Market
-  bounds: 956, 1026, 128, 128
+  bounds: 1908, 1036, 128, 128
 painted/building/Mint
-  bounds: 1092, 1026, 128, 128
+  bounds: 4, 1172, 128, 128
 painted/building/Monument
-  bounds: 1228, 1026, 128, 128
+  bounds: 140, 1172, 128, 128
 painted/building/Museum
-  bounds: 1364, 1026, 128, 128
+  bounds: 276, 1172, 128, 128
 painted/building/National Epic
-  bounds: 1500, 1026, 128, 128
+  bounds: 412, 1172, 128, 128
 painted/building/National Treasury
-  bounds: 1636, 1026, 128, 128
+  bounds: 548, 1172, 128, 128
 painted/building/Paper Maker
-  bounds: 1772, 1026, 128, 128
+  bounds: 684, 1172, 128, 128
 painted/building/Shrine
-  bounds: 1908, 1026, 128, 128
+  bounds: 820, 1172, 128, 128
 painted/building/Stable
-  bounds: 4, 1162, 128, 128
+  bounds: 956, 1172, 128, 128
 painted/building/Stele
-  bounds: 140, 1162, 128, 128
+  bounds: 1092, 1172, 128, 128
 painted/building/Stone Works
-  bounds: 276, 1162, 128, 128
+  bounds: 1228, 1172, 128, 128
 painted/building/Temple
-  bounds: 412, 1162, 128, 128
+  bounds: 1364, 1172, 128, 128
 painted/building/Temple of Artemis
-  bounds: 548, 1162, 128, 128
+  bounds: 1500, 1172, 128, 128
 painted/building/The Great Lighthouse
-  bounds: 684, 1162, 128, 128
+  bounds: 1636, 1172, 128, 128
 painted/building/Theatre
-  bounds: 820, 1162, 128, 128
+  bounds: 1772, 1172, 128, 128
 painted/building/Walls
-  bounds: 956, 1162, 128, 128
+  bounds: 1908, 1172, 128, 128
 painted/building/Walls of Babylon
-  bounds: 1092, 1162, 128, 128
+  bounds: 4, 1308, 128, 128
 painted/building/Workshop
-  bounds: 1228, 1162, 128, 128
+  bounds: 140, 1308, 128, 128
 painted/improvement/Academy
-  bounds: 1364, 1162, 128, 128
+  bounds: 276, 1308, 128, 128
 painted/improvement/Barbarian encampment
-  bounds: 1500, 1162, 128, 128
+  bounds: 412, 1308, 128, 128
 painted/improvement/Citadel
-  bounds: 1636, 1162, 128, 128
+  bounds: 548, 1308, 128, 128
 painted/improvement/City center
-  bounds: 1772, 1162, 128, 128
+  bounds: 684, 1308, 128, 128
 painted/improvement/Customs house
-  bounds: 1908, 1162, 128, 128
+  bounds: 820, 1308, 128, 128
 painted/improvement/Farm
-  bounds: 4, 1298, 128, 128
+  bounds: 956, 1308, 128, 128
 painted/improvement/Fishing Boats
-  bounds: 140, 1298, 128, 128
+  bounds: 1092, 1308, 128, 128
 painted/improvement/Fort
-  bounds: 276, 1298, 128, 128
+  bounds: 1228, 1308, 128, 128
 painted/improvement/Holy site
-  bounds: 412, 1298, 128, 128
+  bounds: 1364, 1308, 128, 128
 painted/improvement/Landmark
-  bounds: 548, 1298, 128, 128
+  bounds: 1500, 1308, 128, 128
 painted/improvement/Lumber mill
-  bounds: 684, 1298, 128, 128
+  bounds: 1636, 1308, 128, 128
 painted/improvement/Manufactory
-  bounds: 820, 1298, 128, 128
+  bounds: 1772, 1308, 128, 128
 painted/improvement/Mine
-  bounds: 956, 1298, 128, 128
+  bounds: 1908, 1308, 128, 128
 painted/improvement/Pasture
-  bounds: 1092, 1298, 128, 128
+  bounds: 4, 1444, 128, 128
 painted/improvement/Polder
-  bounds: 1228, 1298, 128, 128
+  bounds: 140, 1444, 128, 128
 painted/improvement/Quarry
-  bounds: 1364, 1298, 128, 128
+  bounds: 276, 1444, 128, 128
 painted/improvement/Remove Forest
-  bounds: 1500, 1298, 128, 128
+  bounds: 412, 1444, 128, 128
 painted/improvement/Remove Jungle
-  bounds: 1636, 1298, 128, 128
+  bounds: 548, 1444, 128, 128
 painted/improvement/Remove Marsh
-  bounds: 1772, 1298, 128, 128
+  bounds: 684, 1444, 128, 128
 painted/improvement/Repair
-  bounds: 1908, 1298, 128, 128
+  bounds: 820, 1444, 128, 128
 painted/improvement/Trading post
-  bounds: 4, 1434, 128, 128
+  bounds: 956, 1444, 128, 128
 painted/other/Culture
-  bounds: 140, 1434, 128, 128
+  bounds: 1092, 1444, 128, 128
 painted/other/Science
-  bounds: 276, 1434, 128, 128
+  bounds: 1228, 1444, 128, 128
 painted/policy/Aesthetics
-  bounds: 412, 1434, 128, 128
+  bounds: 1364, 1444, 128, 128
 painted/policy/Citizenship
-  bounds: 548, 1434, 128, 128
+  bounds: 1500, 1444, 128, 128
 painted/policy/Collective Rule
-  bounds: 684, 1434, 128, 128
+  bounds: 1636, 1444, 128, 128
 painted/policy/Commerce
-  bounds: 820, 1434, 128, 128
+  bounds: 1772, 1444, 128, 128
 painted/policy/Discipline
-  bounds: 956, 1434, 128, 128
+  bounds: 1908, 1444, 128, 128
 painted/policy/Educated Elite
-  bounds: 1092, 1434, 128, 128
+  bounds: 4, 1580, 128, 128
 painted/policy/Honor
-  bounds: 1228, 1434, 128, 128
+  bounds: 140, 1580, 128, 128
 painted/policy/Landed Elite
-  bounds: 1364, 1434, 128, 128
+  bounds: 276, 1580, 128, 128
 painted/policy/Legalism
-  bounds: 1500, 1434, 128, 128
+  bounds: 412, 1580, 128, 128
 painted/policy/Liberty
-  bounds: 1636, 1434, 128, 128
+  bounds: 548, 1580, 128, 128
 painted/policy/Mandate Of Heaven
-  bounds: 1772, 1434, 128, 128
+  bounds: 684, 1580, 128, 128
 painted/policy/Mercantilism
-  bounds: 1908, 1434, 128, 128
+  bounds: 820, 1580, 128, 128
 painted/policy/Merchant Navy
-  bounds: 4, 1570, 128, 128
+  bounds: 956, 1580, 128, 128
 painted/policy/Meritocracy
-  bounds: 140, 1570, 128, 128
+  bounds: 1092, 1580, 128, 128
 painted/policy/Military Caste
-  bounds: 276, 1570, 128, 128
+  bounds: 1228, 1580, 128, 128
 painted/policy/Military Tradition
-  bounds: 412, 1570, 128, 128
+  bounds: 1364, 1580, 128, 128
 painted/policy/Monarchy
-  bounds: 548, 1570, 128, 128
+  bounds: 1500, 1580, 128, 128
 painted/policy/Nationalism
-  bounds: 684, 1570, 128, 128
+  bounds: 1636, 1580, 128, 128
 painted/policy/Naval Tradition
-  bounds: 820, 1570, 128, 128
+  bounds: 1772, 1580, 128, 128
 painted/policy/Organized Religion
-  bounds: 956, 1570, 128, 128
+  bounds: 1908, 1580, 128, 128
 painted/policy/Patronage
-  bounds: 1092, 1570, 128, 128
+  bounds: 4, 1716, 128, 128
 painted/policy/Philantropy
-  bounds: 1228, 1570, 128, 128
+  bounds: 140, 1716, 128, 128
 painted/policy/Piety
-  bounds: 1364, 1570, 128, 128
+  bounds: 276, 1716, 128, 128
 painted/policy/Police State
-  bounds: 1500, 1570, 128, 128
+  bounds: 412, 1716, 128, 128
 painted/policy/Populism
-  bounds: 1636, 1570, 128, 128
+  bounds: 548, 1716, 128, 128
 painted/policy/Protectionism
-  bounds: 1772, 1570, 128, 128
+  bounds: 684, 1716, 128, 128
 painted/policy/Rationalism
-  bounds: 1908, 1570, 128, 128
+  bounds: 820, 1716, 128, 128
 painted/policy/Representation
-  bounds: 4, 1706, 128, 128
+  bounds: 956, 1716, 128, 128
 painted/policy/Republic
-  bounds: 140, 1706, 128, 128
+  bounds: 1092, 1716, 128, 128
 painted/policy/Scholasticism
-  bounds: 276, 1706, 128, 128
+  bounds: 1228, 1716, 128, 128
 painted/policy/Scientific Revolution
-  bounds: 412, 1706, 128, 128
+  bounds: 1364, 1716, 128, 128
 painted/policy/Socialism
-  bounds: 548, 1706, 128, 128
+  bounds: 1500, 1716, 128, 128
 painted/policy/Theocracy
-  bounds: 684, 1706, 128, 128
+  bounds: 1636, 1716, 128, 128
 painted/policy/Tradition
-  bounds: 820, 1706, 128, 128
+  bounds: 1772, 1716, 128, 128
 painted/policy/Warrior Code
-  bounds: 956, 1706, 128, 128
+  bounds: 1908, 1716, 128, 128
 painted/resource/Cattle
-  bounds: 1092, 1706, 128, 128
+  bounds: 4, 1852, 128, 128
 painted/resource/Deer
-  bounds: 1228, 1706, 128, 128
+  bounds: 140, 1852, 128, 128
 painted/resource/Fish
-  bounds: 1364, 1706, 128, 128
+  bounds: 276, 1852, 128, 128
 painted/resource/Furs
-  bounds: 1500, 1706, 128, 128
+  bounds: 412, 1852, 128, 128
 painted/resource/Gold Ore
-  bounds: 1636, 1706, 128, 128
+  bounds: 548, 1852, 128, 128
 painted/resource/Horses
-  bounds: 1772, 1706, 128, 128
+  bounds: 684, 1852, 128, 128
 painted/resource/Iron
-  bounds: 1908, 1706, 128, 128
+  bounds: 820, 1852, 128, 128
 painted/resource/Ivory
-  bounds: 4, 1842, 128, 128
+  bounds: 956, 1852, 128, 128
 painted/resource/Sheep
-  bounds: 140, 1842, 128, 128
+  bounds: 1092, 1852, 128, 128
 painted/resource/Silk
-  bounds: 276, 1842, 128, 128
+  bounds: 1228, 1852, 128, 128
 painted/resource/Stone
-  bounds: 412, 1842, 128, 128
+  bounds: 1364, 1852, 128, 128
 painted/resource/Whales
-  bounds: 548, 1842, 128, 128
+  bounds: 1500, 1852, 128, 128
 painted/resource/Wheat
-  bounds: 684, 1842, 128, 128
+  bounds: 1636, 1852, 128, 128
 painted/tech/Agriculture
-  bounds: 820, 1842, 128, 128
+  bounds: 1772, 1852, 128, 128
 painted/tech/Animal Husbandry
-  bounds: 956, 1842, 128, 128
-painted/tech/Archaeology
-  bounds: 1092, 1842, 128, 128
-painted/tech/Archery
-  bounds: 1228, 1842, 128, 128
-painted/tech/Architecture
-  bounds: 1364, 1842, 128, 128
-painted/tech/Banking
-  bounds: 1500, 1842, 128, 128
-painted/tech/Bronze Working
-  bounds: 1636, 1842, 128, 128
-painted/tech/Chemistry
-  bounds: 1772, 1842, 128, 128
-painted/tech/Chivalry
-  bounds: 1908, 1842, 128, 128
+  bounds: 1908, 1852, 128, 128
 
 parts-2.png
 size: 2048, 2048
 format: RGBA8888
 filter: MipMapLinearLinear, Linear
 repeat: none
-painted/tech/Civil Service
+painted/tech/Archaeology
   bounds: 4, 4, 128, 128
-painted/tech/Construction
+painted/tech/Archery
   bounds: 140, 4, 128, 128
-painted/tech/Currency
+painted/tech/Architecture
   bounds: 276, 4, 128, 128
-painted/tech/Drama and Poetry
+painted/tech/Banking
   bounds: 412, 4, 128, 128
-painted/tech/Economics
+painted/tech/Bronze Working
   bounds: 548, 4, 128, 128
-painted/tech/Education
+painted/tech/Chemistry
   bounds: 684, 4, 128, 128
-painted/tech/Engineering
+painted/tech/Chivalry
   bounds: 820, 4, 128, 128
-painted/tech/Horseback Riding
+painted/tech/Civil Service
   bounds: 956, 4, 128, 128
-painted/tech/Iron Working
+painted/tech/Construction
   bounds: 1092, 4, 128, 128
-painted/tech/Machinery
+painted/tech/Currency
   bounds: 1228, 4, 128, 128
-painted/tech/Masonry
+painted/tech/Drama and Poetry
   bounds: 1364, 4, 128, 128
-painted/tech/Mathematics
+painted/tech/Economics
   bounds: 1500, 4, 128, 128
-painted/tech/Metal Casting
+painted/tech/Education
   bounds: 1636, 4, 128, 128
-painted/tech/Mining
+painted/tech/Engineering
   bounds: 1772, 4, 128, 128
-painted/tech/Navigation
+painted/tech/Horseback Riding
   bounds: 1908, 4, 128, 128
-painted/tech/Optics
+painted/tech/Iron Working
   bounds: 4, 140, 128, 128
-painted/tech/Pharmaceuticals
+painted/tech/Machinery
   bounds: 140, 140, 128, 128
-painted/tech/Philosophy
+painted/tech/Masonry
   bounds: 276, 140, 128, 128
-painted/tech/Physics
+painted/tech/Mathematics
   bounds: 412, 140, 128, 128
-painted/tech/Pottery
+painted/tech/Metal Casting
   bounds: 548, 140, 128, 128
-painted/tech/Sailing
+painted/tech/Mining
   bounds: 684, 140, 128, 128
-painted/tech/Steel
+painted/tech/Navigation
   bounds: 820, 140, 128, 128
-painted/tech/The Wheel
+painted/tech/Optics
   bounds: 956, 140, 128, 128
-painted/tech/Theology
+painted/tech/Pharmaceuticals
   bounds: 1092, 140, 128, 128
-painted/tech/Trapping
+painted/tech/Philosophy
   bounds: 1228, 140, 128, 128
-painted/tech/Writing
+painted/tech/Physics
   bounds: 1364, 140, 128, 128
-painted/unit/Great Engineer
+painted/tech/Pottery
   bounds: 1500, 140, 128, 128
-painted/unit/Great Prophet
+painted/tech/Sailing
   bounds: 1636, 140, 128, 128
-painted/unit/Persian Immortal
+painted/tech/Steel
   bounds: 1772, 140, 128, 128
-relief/branch/Tradition
+painted/tech/The Wheel
   bounds: 1908, 140, 128, 128
-relief/citystate/Maritime
+painted/tech/Theology
   bounds: 4, 276, 128, 128
-relief/improvement/Ancient ruins
+painted/tech/Trapping
   bounds: 140, 276, 128, 128
-relief/improvement/Camp
+painted/tech/Writing
   bounds: 276, 276, 128, 128
-relief/improvement/Cancel improvement order
+painted/unit/Great Engineer
   bounds: 412, 276, 128, 128
-relief/improvement/Circle
+painted/unit/Great Prophet
   bounds: 548, 276, 128, 128
-relief/improvement/City ruins
+painted/unit/Persian Immortal
   bounds: 684, 276, 128, 128
-relief/improvement/Moai
+relief/branch/Tradition
   bounds: 820, 276, 128, 128
-relief/improvement/Offshore Platform
+relief/citystate/Maritime
   bounds: 956, 276, 128, 128
-relief/improvement/Oil well
+relief/improvement/Ancient ruins
   bounds: 1092, 276, 128, 128
-relief/improvement/Pillaged
+relief/improvement/Camp
   bounds: 1228, 276, 128, 128
-relief/improvement/Plantation
+relief/improvement/Cancel improvement order
   bounds: 1364, 276, 128, 128
-relief/improvement/Railroad
+relief/improvement/Circle
   bounds: 1500, 276, 128, 128
-relief/improvement/Remove Fallout
+relief/improvement/City ruins
   bounds: 1636, 276, 128, 128
-relief/improvement/Remove Railroad
+relief/improvement/Moai
   bounds: 1772, 276, 128, 128
-relief/improvement/Remove Road
+relief/improvement/Offshore Platform
   bounds: 1908, 276, 128, 128
-relief/improvement/Road
+relief/improvement/Oil well
   bounds: 4, 412, 128, 128
-relief/improvement/Terrace farm
+relief/improvement/Pillaged
   bounds: 140, 412, 128, 128
-relief/other/Pencil
+relief/improvement/Plantation
   bounds: 276, 412, 128, 128
-relief/other/Question
+relief/improvement/Railroad
   bounds: 412, 412, 128, 128
-relief/other/Spy_White
+relief/improvement/Remove Fallout
   bounds: 548, 412, 128, 128
-relief/other/Timer
+relief/improvement/Remove Railroad
   bounds: 684, 412, 128, 128
-relief/own/wreath
+relief/improvement/Remove Road
   bounds: 820, 412, 128, 128
-relief/promotion/Accuracy
+relief/improvement/Road
   bounds: 956, 412, 128, 128
-relief/promotion/Air Repair
+relief/improvement/Terrace farm
   bounds: 1092, 412, 128, 128
-relief/promotion/Air Targeting
+relief/other/Pencil
   bounds: 1228, 412, 128, 128
-relief/promotion/Ambush
+relief/other/Question
   bounds: 1364, 412, 128, 128
-relief/promotion/Amphibious
+relief/other/Spy_White
   bounds: 1500, 412, 128, 128
-relief/promotion/Anti-Armor
+relief/other/Timer
   bounds: 1636, 412, 128, 128
-relief/promotion/Armor Plating
+relief/own/wreath
   bounds: 1772, 412, 128, 128
-relief/promotion/Barrage
+relief/promotion/Accuracy
   bounds: 1908, 412, 128, 128
-relief/promotion/Besiege
+relief/promotion/Air Repair
   bounds: 4, 548, 128, 128
-relief/promotion/Blitz
+relief/promotion/Air Targeting
   bounds: 140, 548, 128, 128
-relief/promotion/Boarding Party
+relief/promotion/Ambush
   bounds: 276, 548, 128, 128
-relief/promotion/Bombardment
+relief/promotion/Amphibious
   bounds: 412, 548, 128, 128
-relief/promotion/Charge
+relief/promotion/Anti-Armor
   bounds: 548, 548, 128, 128
-relief/promotion/Coastal Raider
+relief/promotion/Armor Plating
   bounds: 684, 548, 128, 128
-relief/promotion/Cover
+relief/promotion/Barrage
   bounds: 820, 548, 128, 128
-relief/promotion/Dogfighting
+relief/promotion/Besiege
   bounds: 956, 548, 128, 128
-relief/promotion/Drill
+relief/promotion/Blitz
   bounds: 1092, 548, 128, 128
-relief/promotion/Evasion
+relief/promotion/Boarding Party
   bounds: 1228, 548, 128, 128
-relief/promotion/Extended Range
+relief/promotion/Bombardment
   bounds: 1364, 548, 128, 128
-relief/promotion/Fallback
+relief/promotion/Charge
   bounds: 1500, 548, 128, 128
-relief/promotion/Flight Deck
+relief/promotion/Coastal Raider
   bounds: 1636, 548, 128, 128
-relief/promotion/Formation
+relief/promotion/Cover
   bounds: 1772, 548, 128, 128
-relief/promotion/Great Generals
+relief/promotion/Dogfighting
   bounds: 1908, 548, 128, 128
-relief/promotion/Haka War Dance
+relief/promotion/Drill
   bounds: 4, 684, 128, 128
-relief/promotion/Heal Instantly
+relief/promotion/Evasion
   bounds: 140, 684, 128, 128
-relief/promotion/Home Sweet Home
+relief/promotion/Extended Range
   bounds: 276, 684, 128, 128
-relief/promotion/Ignore terrain cost
+relief/promotion/Fallback
   bounds: 412, 684, 128, 128
-relief/promotion/Indirect Fire
+relief/promotion/Flight Deck
   bounds: 548, 684, 128, 128
-relief/promotion/Interception
+relief/promotion/Formation
   bounds: 684, 684, 128, 128
-relief/promotion/Landing Party
+relief/promotion/Great Generals
   bounds: 820, 684, 128, 128
-relief/promotion/Logistics
+relief/promotion/Haka War Dance
   bounds: 956, 684, 128, 128
-relief/promotion/March
+relief/promotion/Heal Instantly
   bounds: 1092, 684, 128, 128
-relief/promotion/Medic
+relief/promotion/Home Sweet Home
   bounds: 1228, 684, 128, 128
-relief/promotion/Mobility
+relief/promotion/Ignore terrain cost
   bounds: 1364, 684, 128, 128
-relief/promotion/Morale
+relief/promotion/Indirect Fire
   bounds: 1500, 684, 128, 128
-relief/promotion/Operational Range
+relief/promotion/Interception
   bounds: 1636, 684, 128, 128
-relief/promotion/Pictish Courage
+relief/promotion/Landing Party
   bounds: 1772, 684, 128, 128
-relief/promotion/Quick Study
+relief/promotion/Logistics
   bounds: 1908, 684, 128, 128
-relief/promotion/Rejuvenation
+relief/promotion/March
   bounds: 4, 820, 128, 128
-relief/promotion/Scouting
+relief/promotion/Medic
   bounds: 140, 820, 128, 128
-relief/promotion/Sentry
+relief/promotion/Mobility
   bounds: 276, 820, 128, 128
-relief/promotion/Shock
+relief/promotion/Morale
   bounds: 412, 820, 128, 128
-relief/promotion/Siege
+relief/promotion/Operational Range
   bounds: 548, 820, 128, 128
-relief/promotion/Slinger Withdraw
+relief/promotion/Pictish Courage
   bounds: 684, 820, 128, 128
-relief/promotion/Sortie
+relief/promotion/Quick Study
   bounds: 820, 820, 128, 128
-relief/promotion/Supply
+relief/promotion/Rejuvenation
   bounds: 956, 820, 128, 128
-relief/promotion/Survivalism
+relief/promotion/Scouting
   bounds: 1092, 820, 128, 128
-relief/promotion/Targeting
+relief/promotion/Sentry
   bounds: 1228, 820, 128, 128
-relief/promotion/Volley
+relief/promotion/Shock
   bounds: 1364, 820, 128, 128
-relief/promotion/Wolfpack
+relief/promotion/Siege
   bounds: 1500, 820, 128, 128
-relief/promotion/Woodsman
+relief/promotion/Slinger Withdraw
   bounds: 1636, 820, 128, 128
-relief/religion/Buddhism
+relief/promotion/Sortie
   bounds: 1772, 820, 128, 128
-relief/religion/Shinto
+relief/promotion/Supply
   bounds: 1908, 820, 128, 128
-relief/resource/Aluminum
+relief/promotion/Survivalism
   bounds: 4, 956, 128, 128
-relief/resource/Bananas
+relief/promotion/Targeting
   bounds: 140, 956, 128, 128
-relief/resource/Circle
+relief/promotion/Volley
   bounds: 276, 956, 128, 128
-relief/resource/Citrus
+relief/promotion/Wolfpack
   bounds: 412, 956, 128, 128
-relief/resource/Coal
+relief/promotion/Woodsman
   bounds: 548, 956, 128, 128
-relief/resource/Copper
+relief/religion/Buddhism
   bounds: 684, 956, 128, 128
-relief/resource/Cotton
+relief/religion/Shinto
   bounds: 820, 956, 128, 128
-relief/resource/Crab
+relief/resource/Aluminum
   bounds: 956, 956, 128, 128
-relief/resource/Dyes
+relief/resource/Bananas
   bounds: 1092, 956, 128, 128
-relief/resource/Gems
+relief/resource/Circle
   bounds: 1228, 956, 128, 128
-relief/resource/Incense
+relief/resource/Citrus
   bounds: 1364, 956, 128, 128
-relief/resource/Marble
+relief/resource/Coal
   bounds: 1500, 956, 128, 128
-relief/resource/Oil
+relief/resource/Copper
   bounds: 1636, 956, 128, 128
-relief/resource/Pearls
+relief/resource/Cotton
   bounds: 1772, 956, 128, 128
-relief/resource/Porcelain
+relief/resource/Crab
   bounds: 1908, 956, 128, 128
-relief/resource/Salt
+relief/resource/Dyes
   bounds: 4, 1092, 128, 128
-relief/resource/Silver
+relief/resource/Gems
   bounds: 140, 1092, 128, 128
-relief/resource/Spices
+relief/resource/Incense
   bounds: 276, 1092, 128, 128
-relief/resource/Sugar
+relief/resource/Marble
   bounds: 412, 1092, 128, 128
-relief/resource/Truffles
+relief/resource/Oil
   bounds: 548, 1092, 128, 128
-relief/resource/Uranium
+relief/resource/Pearls
   bounds: 684, 1092, 128, 128
-relief/resource/Wine
+relief/resource/Porcelain
   bounds: 820, 1092, 128, 128
-relief/unit/Tank
+relief/resource/Salt
   bounds: 956, 1092, 128, 128
-relief/victory/Cultural
+relief/resource/Silver
   bounds: 1092, 1092, 128, 128
+relief/resource/Spices
+  bounds: 1228, 1092, 128, 128
+relief/resource/Sugar
+  bounds: 1364, 1092, 128, 128
+relief/resource/Truffles
+  bounds: 1500, 1092, 128, 128
+relief/resource/Uranium
+  bounds: 1636, 1092, 128, 128
+relief/resource/Wine
+  bounds: 1772, 1092, 128, 128
+relief/unit/Tank
+  bounds: 1908, 1092, 128, 128
+relief/victory/Cultural
+  bounds: 4, 1228, 128, 128
 city/lock
-  bounds: 1228, 1092, 112, 112
+  bounds: 140, 1228, 112, 112
 pieces/key-blue
-  bounds: 1348, 1092, 328, 104
+  bounds: 260, 1228, 328, 104
   split: 28, 28, 28, 28
 pieces/key-bone
-  bounds: 1684, 1092, 328, 104
+  bounds: 596, 1228, 328, 104
   split: 28, 28, 28, 28
 pieces/key-dark
-  bounds: 4, 1228, 328, 104
+  bounds: 932, 1228, 328, 104
   split: 28, 28, 28, 28
 pieces/key-green
-  bounds: 340, 1228, 328, 104
+  bounds: 1268, 1228, 328, 104
   split: 28, 28, 28, 28
 pieces/key-red
-  bounds: 676, 1228, 328, 104
+  bounds: 1604, 1228, 328, 104
   split: 28, 28, 28, 28
 pieces/key-violet
-  bounds: 1012, 1228, 328, 104
+  bounds: 4, 1364, 328, 104
   split: 28, 28, 28, 28
 pieces/nameplate
-  bounds: 1348, 1228, 488, 100
+  bounds: 340, 1364, 488, 100
   split: 52, 52, 24, 24
 symbols/archer
-  bounds: 1844, 1228, 100, 100
+  bounds: 836, 1364, 100, 100
 symbols/jungle
-  bounds: 4, 1340, 100, 100
+  bounds: 944, 1364, 100, 100
 symbols/shield
-  bounds: 112, 1340, 100, 100
+  bounds: 1052, 1364, 100, 100
 symbols/steps
-  bounds: 220, 1340, 100, 100
+  bounds: 1160, 1364, 100, 100
 symbols/unit-scout
-  bounds: 328, 1340, 100, 100
+  bounds: 1268, 1364, 100, 100
 symbols/unit-settler
-  bounds: 436, 1340, 100, 100
+  bounds: 1376, 1364, 100, 100
 symbols/unit-warrior
-  bounds: 544, 1340, 100, 100
+  bounds: 1484, 1364, 100, 100
 symbols/warrior
-  bounds: 652, 1340, 100, 100
+  bounds: 1592, 1364, 100, 100
 symbols/worker
-  bounds: 760, 1340, 100, 100
+  bounds: 1700, 1364, 100, 100
 goods/culture
-  bounds: 868, 1340, 96, 96
+  bounds: 1808, 1364, 96, 96
 goods/faith
-  bounds: 972, 1340, 96, 96
+  bounds: 1912, 1364, 96, 96
 goods/heart
-  bounds: 1076, 1340, 96, 96
+  bounds: 4, 1476, 96, 96
 goods/horses
-  bounds: 1180, 1340, 96, 96
+  bounds: 108, 1476, 96, 96
 goods/science
-  bounds: 1284, 1340, 96, 96
+  bounds: 212, 1476, 96, 96
 goods/sun
-  bounds: 1388, 1340, 96, 96
+  bounds: 316, 1476, 96, 96
 ground/blank-amber
-  bounds: 1492, 1340, 96, 96
+  bounds: 420, 1476, 96, 96
 ground/blank-green
-  bounds: 1596, 1340, 96, 96
+  bounds: 524, 1476, 96, 96
 ground/blank-grey
-  bounds: 1700, 1340, 96, 96
+  bounds: 628, 1476, 96, 96
 ground/blank-steel
-  bounds: 1804, 1340, 96, 96
+  bounds: 732, 1476, 96, 96
 ground/connected
-  bounds: 1908, 1340, 96, 96
+  bounds: 836, 1476, 96, 96
 ground/culture
-  bounds: 4, 1448, 96, 96
+  bounds: 940, 1476, 96, 96
 ground/faith
-  bounds: 108, 1448, 96, 96
+  bounds: 1044, 1476, 96, 96
 ground/food
-  bounds: 212, 1448, 96, 96
+  bounds: 1148, 1476, 96, 96
 ground/gold
-  bounds: 316, 1448, 96, 96
+  bounds: 1252, 1476, 96, 96
 ground/happiness
-  bounds: 420, 1448, 96, 96
+  bounds: 1356, 1476, 96, 96
 ground/improvement/Academy
-  bounds: 524, 1448, 96, 96
+  bounds: 1460, 1476, 96, 96
 ground/improvement/Ancient ruins
-  bounds: 628, 1448, 96, 96
+  bounds: 1564, 1476, 96, 96
 ground/improvement/Barbarian encampment
-  bounds: 732, 1448, 96, 96
+  bounds: 1668, 1476, 96, 96
 ground/improvement/Camp
-  bounds: 836, 1448, 96, 96
+  bounds: 1772, 1476, 96, 96
 ground/improvement/Cancel improvement order
-  bounds: 940, 1448, 96, 96
+  bounds: 1876, 1476, 96, 96
 ground/improvement/Citadel
-  bounds: 1044, 1448, 96, 96
+  bounds: 4, 1580, 96, 96
 ground/improvement/City center
-  bounds: 1148, 1448, 96, 96
+  bounds: 108, 1580, 96, 96
 ground/improvement/City ruins
-  bounds: 1252, 1448, 96, 96
+  bounds: 212, 1580, 96, 96
 ground/improvement/Customs house
-  bounds: 1356, 1448, 96, 96
+  bounds: 316, 1580, 96, 96
 ground/improvement/Farm
-  bounds: 1460, 1448, 96, 96
+  bounds: 420, 1580, 96, 96
 ground/improvement/Fishing Boats
-  bounds: 1564, 1448, 96, 96
+  bounds: 524, 1580, 96, 96
 ground/improvement/Fort
-  bounds: 1668, 1448, 96, 96
+  bounds: 628, 1580, 96, 96
 ground/improvement/Holy site
-  bounds: 1772, 1448, 96, 96
+  bounds: 732, 1580, 96, 96
 ground/improvement/Landmark
-  bounds: 1876, 1448, 96, 96
+  bounds: 836, 1580, 96, 96
 ground/improvement/Lumber mill
-  bounds: 4, 1552, 96, 96
+  bounds: 940, 1580, 96, 96
 ground/improvement/Manufactory
-  bounds: 108, 1552, 96, 96
+  bounds: 1044, 1580, 96, 96
 ground/improvement/Mine
-  bounds: 212, 1552, 96, 96
+  bounds: 1148, 1580, 96, 96
 ground/improvement/Moai
-  bounds: 316, 1552, 96, 96
+  bounds: 1252, 1580, 96, 96
 ground/improvement/Offshore Platform
-  bounds: 420, 1552, 96, 96
+  bounds: 1356, 1580, 96, 96
 ground/improvement/Oil well
-  bounds: 524, 1552, 96, 96
+  bounds: 1460, 1580, 96, 96
 ground/improvement/Pasture
-  bounds: 628, 1552, 96, 96
+  bounds: 1564, 1580, 96, 96
 ground/improvement/Pillaged
-  bounds: 732, 1552, 96, 96
+  bounds: 1668, 1580, 96, 96
 ground/improvement/Plantation
-  bounds: 836, 1552, 96, 96
+  bounds: 1772, 1580, 96, 96
 ground/improvement/Polder
-  bounds: 940, 1552, 96, 96
+  bounds: 1876, 1580, 96, 96
 ground/improvement/Quarry
-  bounds: 1044, 1552, 96, 96
+  bounds: 4, 1684, 96, 96
 ground/improvement/Railroad
-  bounds: 1148, 1552, 96, 96
+  bounds: 108, 1684, 96, 96
 ground/improvement/Remove Fallout
-  bounds: 1252, 1552, 96, 96
+  bounds: 212, 1684, 96, 96
 ground/improvement/Remove Forest
-  bounds: 1356, 1552, 96, 96
+  bounds: 316, 1684, 96, 96
 ground/improvement/Remove Jungle
-  bounds: 1460, 1552, 96, 96
+  bounds: 420, 1684, 96, 96
 ground/improvement/Remove Marsh
-  bounds: 1564, 1552, 96, 96
+  bounds: 524, 1684, 96, 96
 ground/improvement/Remove Railroad
-  bounds: 1668, 1552, 96, 96
+  bounds: 628, 1684, 96, 96
 ground/improvement/Remove Road
-  bounds: 1772, 1552, 96, 96
+  bounds: 732, 1684, 96, 96
 ground/improvement/Repair
-  bounds: 1876, 1552, 96, 96
+  bounds: 836, 1684, 96, 96
 ground/improvement/Road
-  bounds: 4, 1656, 96, 96
+  bounds: 940, 1684, 96, 96
 ground/improvement/Terrace farm
-  bounds: 108, 1656, 96, 96
+  bounds: 1044, 1684, 96, 96
 ground/improvement/Trading post
-  bounds: 212, 1656, 96, 96
+  bounds: 1148, 1684, 96, 96
 ground/production
-  bounds: 316, 1656, 96, 96
+  bounds: 1252, 1684, 96, 96
 ground/resource/Aluminum
-  bounds: 420, 1656, 96, 96
+  bounds: 1356, 1684, 96, 96
 ground/resource/Bananas
-  bounds: 524, 1656, 96, 96
+  bounds: 1460, 1684, 96, 96
 ground/resource/Cattle
-  bounds: 628, 1656, 96, 96
+  bounds: 1564, 1684, 96, 96
 ground/resource/Citrus
-  bounds: 732, 1656, 96, 96
+  bounds: 1668, 1684, 96, 96
 ground/resource/Coal
-  bounds: 836, 1656, 96, 96
+  bounds: 1772, 1684, 96, 96
 ground/resource/Copper
-  bounds: 940, 1656, 96, 96
+  bounds: 1876, 1684, 96, 96
 ground/resource/Cotton
-  bounds: 1044, 1656, 96, 96
+  bounds: 4, 1788, 96, 96
 ground/resource/Crab
-  bounds: 1148, 1656, 96, 96
+  bounds: 108, 1788, 96, 96
 ground/resource/Deer
-  bounds: 1252, 1656, 96, 96
+  bounds: 212, 1788, 96, 96
 ground/resource/Dyes
-  bounds: 1356, 1656, 96, 96
+  bounds: 316, 1788, 96, 96
 ground/resource/Fish
-  bounds: 1460, 1656, 96, 96
+  bounds: 420, 1788, 96, 96
 ground/resource/Furs
-  bounds: 1564, 1656, 96, 96
+  bounds: 524, 1788, 96, 96
 ground/resource/Gems
-  bounds: 1668, 1656, 96, 96
+  bounds: 628, 1788, 96, 96
 ground/resource/Gold Ore
-  bounds: 1772, 1656, 96, 96
+  bounds: 732, 1788, 96, 96
 ground/resource/Horses
-  bounds: 1876, 1656, 96, 96
+  bounds: 836, 1788, 96, 96
 ground/resource/Incense
-  bounds: 4, 1760, 96, 96
+  bounds: 940, 1788, 96, 96
 ground/resource/Iron
-  bounds: 108, 1760, 96, 96
+  bounds: 1044, 1788, 96, 96
 ground/resource/Ivory
-  bounds: 212, 1760, 96, 96
+  bounds: 1148, 1788, 96, 96
 ground/resource/Jewelry
-  bounds: 316, 1760, 96, 96
+  bounds: 1252, 1788, 96, 96
 ground/resource/Marble
-  bounds: 420, 1760, 96, 96
+  bounds: 1356, 1788, 96, 96
 ground/resource/Oil
-  bounds: 524, 1760, 96, 96
+  bounds: 1460, 1788, 96, 96
 ground/resource/Pearls
-  bounds: 628, 1760, 96, 96
+  bounds: 1564, 1788, 96, 96
 ground/resource/Porcelain
-  bounds: 732, 1760, 96, 96
+  bounds: 1668, 1788, 96, 96
 ground/resource/Salt
-  bounds: 836, 1760, 96, 96
+  bounds: 1772, 1788, 96, 96
 ground/resource/Sheep
-  bounds: 940, 1760, 96, 96
+  bounds: 1876, 1788, 96, 96
 ground/resource/Silk
-  bounds: 1044, 1760, 96, 96
+  bounds: 4, 1892, 96, 96
 ground/resource/Silver
-  bounds: 1148, 1760, 96, 96
+  bounds: 108, 1892, 96, 96
 ground/resource/Spices
-  bounds: 1252, 1760, 96, 96
+  bounds: 212, 1892, 96, 96
 ground/resource/Stone
-  bounds: 1356, 1760, 96, 96
+  bounds: 316, 1892, 96, 96
 ground/resource/Sugar
-  bounds: 1460, 1760, 96, 96
+  bounds: 420, 1892, 96, 96
 ground/resource/Truffles
-  bounds: 1564, 1760, 96, 96
+  bounds: 524, 1892, 96, 96
 ground/resource/Uranium
-  bounds: 1668, 1760, 96, 96
+  bounds: 628, 1892, 96, 96
 ground/resource/Whales
-  bounds: 1772, 1760, 96, 96
+  bounds: 732, 1892, 96, 96
 ground/resource/Wheat
-  bounds: 1876, 1760, 96, 96
+  bounds: 836, 1892, 96, 96
 ground/resource/Wine
-  bounds: 4, 1864, 96, 96
+  bounds: 940, 1892, 96, 96
 ground/science
-  bounds: 108, 1864, 96, 96
+  bounds: 1044, 1892, 96, 96
 relief/building/Alhambra
-  bounds: 212, 1864, 96, 96
+  bounds: 1148, 1892, 96, 96
 relief/building/Angkor Wat
-  bounds: 316, 1864, 96, 96
+  bounds: 1252, 1892, 96, 96
 relief/building/Apollo Program
-  bounds: 420, 1864, 96, 96
+  bounds: 1356, 1892, 96, 96
 relief/building/Arsenal
-  bounds: 524, 1864, 96, 96
+  bounds: 1460, 1892, 96, 96
 relief/building/Bazaar
-  bounds: 628, 1864, 96, 96
+  bounds: 1564, 1892, 96, 96
 relief/building/Big Ben
-  bounds: 732, 1864, 96, 96
+  bounds: 1668, 1892, 96, 96
 relief/building/Bomb Shelter
-  bounds: 836, 1864, 96, 96
+  bounds: 1772, 1892, 96, 96
 relief/building/Brandenburg Gate
-  bounds: 940, 1864, 96, 96
-relief/building/Broadcast Tower
-  bounds: 1044, 1864, 96, 96
-relief/building/CN Tower
-  bounds: 1148, 1864, 96, 96
-relief/building/Cathedral
-  bounds: 1252, 1864, 96, 96
-relief/building/Ceilidh Hall
-  bounds: 1356, 1864, 96, 96
-relief/building/Chichen Itza
-  bounds: 1460, 1864, 96, 96
-relief/building/Circus
-  bounds: 1564, 1864, 96, 96
-relief/building/Circus Maximus
-  bounds: 1668, 1864, 96, 96
-relief/building/Coffee House
-  bounds: 1772, 1864, 96, 96
-relief/building/Colosseum
-  bounds: 1876, 1864, 96, 96
+  bounds: 1876, 1892, 96, 96
 
 parts-3.png
 size: 2048, 2048
 format: RGBA8888
 filter: MipMapLinearLinear, Linear
 repeat: none
-relief/building/Colossus
+relief/building/Broadcast Tower
   bounds: 4, 4, 96, 96
-relief/building/Constabulary
+relief/building/CN Tower
   bounds: 108, 4, 96, 96
-relief/building/Cristo Redentor
+relief/building/Cathedral
   bounds: 212, 4, 96, 96
-relief/building/Eiffel Tower
+relief/building/Ceilidh Hall
   bounds: 316, 4, 96, 96
-relief/building/Factory
+relief/building/Chichen Itza
   bounds: 420, 4, 96, 96
-relief/building/Fallback
+relief/building/Circus
   bounds: 524, 4, 96, 96
-relief/building/Forbidden Palace
+relief/building/Circus Maximus
   bounds: 628, 4, 96, 96
-relief/building/Garden
+relief/building/Coffee House
   bounds: 732, 4, 96, 96
-relief/building/Great Firewall
+relief/building/Colosseum
   bounds: 836, 4, 96, 96
-relief/building/Great Mosque of Djenne
+relief/building/Colossus
   bounds: 940, 4, 96, 96
-relief/building/Great Wall
+relief/building/Constabulary
   bounds: 1044, 4, 96, 96
-relief/building/Hagia Sophia
+relief/building/Cristo Redentor
   bounds: 1148, 4, 96, 96
-relief/building/Hanging Gardens
+relief/building/Eiffel Tower
   bounds: 1252, 4, 96, 96
-relief/building/Hanse
+relief/building/Factory
   bounds: 1356, 4, 96, 96
-relief/building/Hermitage
+relief/building/Fallback
   bounds: 1460, 4, 96, 96
-relief/building/Himeji Castle
+relief/building/Forbidden Palace
   bounds: 1564, 4, 96, 96
-relief/building/Hubble Space Telescope
+relief/building/Garden
   bounds: 1668, 4, 96, 96
-relief/building/Hydro Plant
+relief/building/Great Firewall
   bounds: 1772, 4, 96, 96
-relief/building/Kremlin
+relief/building/Great Mosque of Djenne
   bounds: 1876, 4, 96, 96
-relief/building/Krepost
+relief/building/Great Wall
   bounds: 4, 108, 96, 96
-relief/building/Leaning Tower of Pisa
+relief/building/Hagia Sophia
   bounds: 108, 108, 96, 96
-relief/building/Longhouse
+relief/building/Hanging Gardens
   bounds: 212, 108, 96, 96
-relief/building/Machu Picchu
+relief/building/Hanse
   bounds: 316, 108, 96, 96
-relief/building/Manhattan Project
+relief/building/Hermitage
   bounds: 420, 108, 96, 96
-relief/building/Mausoleum of Halicarnassus
+relief/building/Himeji Castle
   bounds: 524, 108, 96, 96
-relief/building/Medical Lab
+relief/building/Hubble Space Telescope
   bounds: 628, 108, 96, 96
-relief/building/Military Academy
+relief/building/Hydro Plant
   bounds: 732, 108, 96, 96
-relief/building/Military Base
+relief/building/Kremlin
   bounds: 836, 108, 96, 96
-relief/building/Monastery
+relief/building/Krepost
   bounds: 940, 108, 96, 96
-relief/building/Mosque
+relief/building/Leaning Tower of Pisa
   bounds: 1044, 108, 96, 96
-relief/building/Mud Pyramid Mosque
+relief/building/Longhouse
   bounds: 1148, 108, 96, 96
-relief/building/Mughal Fort
+relief/building/Machu Picchu
   bounds: 1252, 108, 96, 96
-relief/building/National College
+relief/building/Manhattan Project
   bounds: 1356, 108, 96, 96
-relief/building/National Intelligence Agency
+relief/building/Mausoleum of Halicarnassus
   bounds: 1460, 108, 96, 96
-relief/building/Neuschwanstein
+relief/building/Medical Lab
   bounds: 1564, 108, 96, 96
-relief/building/Notre Dame
+relief/building/Military Academy
   bounds: 1668, 108, 96, 96
-relief/building/Nuclear Plant
+relief/building/Military Base
   bounds: 1772, 108, 96, 96
-relief/building/Observatory
+relief/building/Monastery
   bounds: 1876, 108, 96, 96
-relief/building/Opera House
+relief/building/Mosque
   bounds: 4, 212, 96, 96
-relief/building/Oxford University
+relief/building/Mud Pyramid Mosque
   bounds: 108, 212, 96, 96
-relief/building/Pagoda
+relief/building/Mughal Fort
   bounds: 212, 212, 96, 96
-relief/building/Palace
+relief/building/National College
   bounds: 316, 212, 96, 96
-relief/building/Pentagon
+relief/building/National Intelligence Agency
   bounds: 420, 212, 96, 96
-relief/building/Petra
+relief/building/Neuschwanstein
   bounds: 524, 212, 96, 96
-relief/building/Police Station
+relief/building/Notre Dame
   bounds: 628, 212, 96, 96
-relief/building/Porcelain Tower
+relief/building/Nuclear Plant
   bounds: 732, 212, 96, 96
-relief/building/Public School
+relief/building/Observatory
   bounds: 836, 212, 96, 96
-relief/building/Pyramid
+relief/building/Opera House
   bounds: 940, 212, 96, 96
-relief/building/Recycling Center
+relief/building/Oxford University
   bounds: 1044, 212, 96, 96
-relief/building/Research Lab
+relief/building/Pagoda
   bounds: 1148, 212, 96, 96
-relief/building/Satrap's Court
+relief/building/Palace
   bounds: 1252, 212, 96, 96
-relief/building/Seaport
+relief/building/Pentagon
   bounds: 1356, 212, 96, 96
-relief/building/Sistine Chapel
+relief/building/Petra
   bounds: 1460, 212, 96, 96
-relief/building/Solar Plant
+relief/building/Police Station
   bounds: 1564, 212, 96, 96
-relief/building/Spaceship Factory
+relief/building/Porcelain Tower
   bounds: 1668, 212, 96, 96
-relief/building/Stadium
+relief/building/Public School
   bounds: 1772, 212, 96, 96
-relief/building/Statue of Liberty
+relief/building/Pyramid
   bounds: 1876, 212, 96, 96
-relief/building/Statue of Zeus
+relief/building/Recycling Center
   bounds: 4, 316, 96, 96
-relief/building/Stock Exchange
+relief/building/Research Lab
   bounds: 108, 316, 96, 96
-relief/building/Stonehenge
+relief/building/Satrap's Court
   bounds: 212, 316, 96, 96
-relief/building/Sydney Opera House
+relief/building/Seaport
   bounds: 316, 316, 96, 96
-relief/building/Taj Mahal
+relief/building/Sistine Chapel
   bounds: 420, 316, 96, 96
-relief/building/Terracotta Army
+relief/building/Solar Plant
   bounds: 524, 316, 96, 96
-relief/building/The Great Library
+relief/building/Spaceship Factory
   bounds: 628, 316, 96, 96
-relief/building/The Louvre
+relief/building/Stadium
   bounds: 732, 316, 96, 96
-relief/building/The Oracle
+relief/building/Statue of Liberty
   bounds: 836, 316, 96, 96
-relief/building/The Pyramids
+relief/building/Statue of Zeus
   bounds: 940, 316, 96, 96
-relief/building/United Nations
+relief/building/Stock Exchange
   bounds: 1044, 316, 96, 96
-relief/building/University
+relief/building/Stonehenge
   bounds: 1148, 316, 96, 96
-relief/building/Utopia Project
+relief/building/Sydney Opera House
   bounds: 1252, 316, 96, 96
-relief/building/Wat
+relief/building/Taj Mahal
   bounds: 1356, 316, 96, 96
-relief/building/Water Mill
+relief/building/Terracotta Army
   bounds: 1460, 316, 96, 96
-relief/building/Windmill
+relief/building/The Great Library
   bounds: 1564, 316, 96, 96
-relief/policy/Fallback
+relief/building/The Louvre
   bounds: 1668, 316, 96, 96
-relief/tech/Acoustics
+relief/building/The Oracle
   bounds: 1772, 316, 96, 96
-relief/tech/Advanced Ballistics
+relief/building/The Pyramids
   bounds: 1876, 316, 96, 96
-relief/tech/Astronomy
+relief/building/United Nations
   bounds: 4, 420, 96, 96
-relief/tech/Atomic Theory
+relief/building/University
   bounds: 108, 420, 96, 96
-relief/tech/Ballistics
+relief/building/Utopia Project
   bounds: 212, 420, 96, 96
-relief/tech/Biology
+relief/building/Wat
   bounds: 316, 420, 96, 96
-relief/tech/Calendar
+relief/building/Water Mill
   bounds: 420, 420, 96, 96
-relief/tech/Circle
+relief/building/Windmill
   bounds: 524, 420, 96, 96
-relief/tech/Combined Arms
+relief/policy/Fallback
   bounds: 628, 420, 96, 96
-relief/tech/Combustion
+relief/tech/Acoustics
   bounds: 732, 420, 96, 96
-relief/tech/Compass
+relief/tech/Advanced Ballistics
   bounds: 836, 420, 96, 96
-relief/tech/Computers
+relief/tech/Astronomy
   bounds: 940, 420, 96, 96
-relief/tech/Dynamite
+relief/tech/Atomic Theory
   bounds: 1044, 420, 96, 96
-relief/tech/Ecology
+relief/tech/Ballistics
   bounds: 1148, 420, 96, 96
-relief/tech/Electricity
+relief/tech/Biology
   bounds: 1252, 420, 96, 96
-relief/tech/Electronics
+relief/tech/Calendar
   bounds: 1356, 420, 96, 96
-relief/tech/Fallback
+relief/tech/Circle
   bounds: 1460, 420, 96, 96
-relief/tech/Fertilizer
+relief/tech/Combined Arms
   bounds: 1564, 420, 96, 96
-relief/tech/Flight
+relief/tech/Combustion
   bounds: 1668, 420, 96, 96
-relief/tech/Future Tech
+relief/tech/Compass
   bounds: 1772, 420, 96, 96
-relief/tech/Globalization
+relief/tech/Computers
   bounds: 1876, 420, 96, 96
-relief/tech/Guilds
+relief/tech/Dynamite
   bounds: 4, 524, 96, 96
-relief/tech/Gunpowder
+relief/tech/Ecology
   bounds: 108, 524, 96, 96
-relief/tech/Industrialization
+relief/tech/Electricity
   bounds: 212, 524, 96, 96
-relief/tech/Lasers
+relief/tech/Electronics
   bounds: 316, 524, 96, 96
-relief/tech/Mass Media
+relief/tech/Fallback
   bounds: 420, 524, 96, 96
-relief/tech/Metallurgy
+relief/tech/Fertilizer
   bounds: 524, 524, 96, 96
-relief/tech/Military Science
+relief/tech/Flight
   bounds: 628, 524, 96, 96
-relief/tech/Mobile Tactics
+relief/tech/Future Tech
   bounds: 732, 524, 96, 96
-relief/tech/Nanotechnology
+relief/tech/Globalization
   bounds: 836, 524, 96, 96
-relief/tech/Nuclear Fission
+relief/tech/Guilds
   bounds: 940, 524, 96, 96
-relief/tech/Nuclear Fusion
+relief/tech/Gunpowder
   bounds: 1044, 524, 96, 96
-relief/tech/Particle Physics
+relief/tech/Industrialization
   bounds: 1148, 524, 96, 96
-relief/tech/Plastics
+relief/tech/Lasers
   bounds: 1252, 524, 96, 96
-relief/tech/Printing Press
+relief/tech/Mass Media
   bounds: 1356, 524, 96, 96
-relief/tech/Radar
+relief/tech/Metallurgy
   bounds: 1460, 524, 96, 96
-relief/tech/Radio
+relief/tech/Military Science
   bounds: 1564, 524, 96, 96
-relief/tech/Railroads
+relief/tech/Mobile Tactics
   bounds: 1668, 524, 96, 96
-relief/tech/Refrigeration
+relief/tech/Nanotechnology
   bounds: 1772, 524, 96, 96
-relief/tech/Replaceable Parts
+relief/tech/Nuclear Fission
   bounds: 1876, 524, 96, 96
-relief/tech/Rifling
+relief/tech/Nuclear Fusion
   bounds: 4, 628, 96, 96
-relief/tech/Robotics
+relief/tech/Particle Physics
   bounds: 108, 628, 96, 96
-relief/tech/Rocketry
+relief/tech/Plastics
   bounds: 212, 628, 96, 96
-relief/tech/Satellites
+relief/tech/Printing Press
   bounds: 316, 628, 96, 96
-relief/tech/Scientific Theory
+relief/tech/Radar
   bounds: 420, 628, 96, 96
-relief/tech/Stealth
+relief/tech/Radio
   bounds: 524, 628, 96, 96
-relief/tech/Steam Power
+relief/tech/Railroads
   bounds: 628, 628, 96, 96
-relief/tech/Telecommunications
+relief/tech/Refrigeration
   bounds: 732, 628, 96, 96
-relief/tech/Telegraph
+relief/tech/Replaceable Parts
   bounds: 836, 628, 96, 96
+relief/tech/Rifling
+  bounds: 940, 628, 96, 96
+relief/tech/Robotics
+  bounds: 1044, 628, 96, 96
+relief/tech/Rocketry
+  bounds: 1148, 628, 96, 96
+relief/tech/Satellites
+  bounds: 1252, 628, 96, 96
+relief/tech/Scientific Theory
+  bounds: 1356, 628, 96, 96
+relief/tech/Stealth
+  bounds: 1460, 628, 96, 96
+relief/tech/Steam Power
+  bounds: 1564, 628, 96, 96
+relief/tech/Telecommunications
+  bounds: 1668, 628, 96, 96
+relief/tech/Telegraph
+  bounds: 1772, 628, 96, 96
 painted/resource/Jewelry
-  bounds: 940, 628, 64, 64
+  bounds: 1876, 628, 64, 64
 pieces/strip
-  bounds: 1012, 628, 484, 60
+  bounds: 4, 732, 484, 60
   split: 2, 2, 6, 6
 pieces/knob
-  bounds: 1504, 628, 56, 56
+  bounds: 496, 732, 56, 56
 flat/building/Alhambra
-  bounds: 1568, 628, 48, 48
+  bounds: 560, 732, 48, 48
 flat/building/Amphitheater
-  bounds: 1624, 628, 48, 48
+  bounds: 616, 732, 48, 48
 flat/building/Angkor Wat
-  bounds: 1680, 628, 48, 48
+  bounds: 672, 732, 48, 48
 flat/building/Apollo Program
-  bounds: 1736, 628, 48, 48
+  bounds: 728, 732, 48, 48
 flat/building/Aqueduct
-  bounds: 1792, 628, 48, 48
+  bounds: 784, 732, 48, 48
 flat/building/Armory
-  bounds: 1848, 628, 48, 48
+  bounds: 840, 732, 48, 48
 flat/building/Arsenal
-  bounds: 1904, 628, 48, 48
+  bounds: 896, 732, 48, 48
 flat/building/Bank
-  bounds: 1960, 628, 48, 48
+  bounds: 952, 732, 48, 48
 flat/building/Barracks
-  bounds: 4, 732, 48, 48
+  bounds: 1008, 732, 48, 48
 flat/building/Bazaar
-  bounds: 60, 732, 48, 48
+  bounds: 1064, 732, 48, 48
 flat/building/Big Ben
-  bounds: 116, 732, 48, 48
+  bounds: 1120, 732, 48, 48
 flat/building/Bomb Shelter
-  bounds: 172, 732, 48, 48
+  bounds: 1176, 732, 48, 48
 flat/building/Brandenburg Gate
-  bounds: 228, 732, 48, 48
+  bounds: 1232, 732, 48, 48
 flat/building/Broadcast Tower
-  bounds: 284, 732, 48, 48
+  bounds: 1288, 732, 48, 48
 flat/building/Burial Tomb
-  bounds: 340, 732, 48, 48
+  bounds: 1344, 732, 48, 48
 flat/building/CN Tower
-  bounds: 396, 732, 48, 48
+  bounds: 1400, 732, 48, 48
 flat/building/Castle
-  bounds: 452, 732, 48, 48
+  bounds: 1456, 732, 48, 48
 flat/building/Cathedral
-  bounds: 508, 732, 48, 48
+  bounds: 1512, 732, 48, 48
 flat/building/Ceilidh Hall
-  bounds: 564, 732, 48, 48
+  bounds: 1568, 732, 48, 48
 flat/building/Chichen Itza
-  bounds: 620, 732, 48, 48
+  bounds: 1624, 732, 48, 48
 flat/building/Circus
-  bounds: 676, 732, 48, 48
+  bounds: 1680, 732, 48, 48
 flat/building/Circus Maximus
-  bounds: 732, 732, 48, 48
+  bounds: 1736, 732, 48, 48
 flat/building/Coffee House
-  bounds: 788, 732, 48, 48
+  bounds: 1792, 732, 48, 48
 flat/building/Colosseum
-  bounds: 844, 732, 48, 48
+  bounds: 1848, 732, 48, 48
 flat/building/Colossus
-  bounds: 900, 732, 48, 48
+  bounds: 1904, 732, 48, 48
 flat/building/Constabulary
-  bounds: 956, 732, 48, 48
+  bounds: 1960, 732, 48, 48
 flat/building/Courthouse
-  bounds: 1012, 732, 48, 48
+  bounds: 4, 800, 48, 48
 flat/building/Cristo Redentor
-  bounds: 1068, 732, 48, 48
+  bounds: 60, 800, 48, 48
 flat/building/Eiffel Tower
-  bounds: 1124, 732, 48, 48
+  bounds: 116, 800, 48, 48
 flat/building/Factory
-  bounds: 1180, 732, 48, 48
+  bounds: 172, 800, 48, 48
 flat/building/Fallback
-  bounds: 1236, 732, 48, 48
+  bounds: 228, 800, 48, 48
 flat/building/Floating Gardens
-  bounds: 1292, 732, 48, 48
+  bounds: 284, 800, 48, 48
 flat/building/Forbidden Palace
-  bounds: 1348, 732, 48, 48
+  bounds: 340, 800, 48, 48
 flat/building/Forge
-  bounds: 1404, 732, 48, 48
+  bounds: 396, 800, 48, 48
 flat/building/Garden
-  bounds: 1460, 732, 48, 48
+  bounds: 452, 800, 48, 48
 flat/building/Granary
-  bounds: 1516, 732, 48, 48
+  bounds: 508, 800, 48, 48
 flat/building/Grand Temple
-  bounds: 1572, 732, 48, 48
+  bounds: 564, 800, 48, 48
 flat/building/Great Firewall
-  bounds: 1628, 732, 48, 48
+  bounds: 620, 800, 48, 48
 flat/building/Great Mosque of Djenne
-  bounds: 1684, 732, 48, 48
+  bounds: 676, 800, 48, 48
 flat/building/Great Wall
-  bounds: 1740, 732, 48, 48
+  bounds: 732, 800, 48, 48
 flat/building/Hagia Sophia
-  bounds: 1796, 732, 48, 48
+  bounds: 788, 800, 48, 48
 flat/building/Hanging Gardens
-  bounds: 1852, 732, 48, 48
+  bounds: 844, 800, 48, 48
 flat/building/Hanse
-  bounds: 1908, 732, 48, 48
+  bounds: 900, 800, 48, 48
 flat/building/Harbor
-  bounds: 1964, 732, 48, 48
+  bounds: 956, 800, 48, 48
 flat/building/Hermitage
-  bounds: 4, 788, 48, 48
+  bounds: 1012, 800, 48, 48
 flat/building/Heroic Epic
-  bounds: 60, 788, 48, 48
+  bounds: 1068, 800, 48, 48
 flat/building/Himeji Castle
-  bounds: 116, 788, 48, 48
+  bounds: 1124, 800, 48, 48
 flat/building/Hospital
-  bounds: 172, 788, 48, 48
+  bounds: 1180, 800, 48, 48
 flat/building/Hubble Space Telescope
-  bounds: 228, 788, 48, 48
+  bounds: 1236, 800, 48, 48
 flat/building/Hydro Plant
-  bounds: 284, 788, 48, 48
+  bounds: 1292, 800, 48, 48
 flat/building/Ironworks
-  bounds: 340, 788, 48, 48
+  bounds: 1348, 800, 48, 48
 flat/building/Kremlin
-  bounds: 396, 788, 48, 48
+  bounds: 1404, 800, 48, 48
 flat/building/Krepost
-  bounds: 452, 788, 48, 48
+  bounds: 1460, 800, 48, 48
 flat/building/Leaning Tower of Pisa
-  bounds: 508, 788, 48, 48
+  bounds: 1516, 800, 48, 48
 flat/building/Library
-  bounds: 564, 788, 48, 48
+  bounds: 1572, 800, 48, 48
 flat/building/Lighthouse
-  bounds: 620, 788, 48, 48
+  bounds: 1628, 800, 48, 48
 flat/building/Longhouse
-  bounds: 676, 788, 48, 48
+  bounds: 1684, 800, 48, 48
 flat/building/Machu Picchu
-  bounds: 732, 788, 48, 48
+  bounds: 1740, 800, 48, 48
 flat/building/Manhattan Project
-  bounds: 788, 788, 48, 48
+  bounds: 1796, 800, 48, 48
 flat/building/Market
-  bounds: 844, 788, 48, 48
+  bounds: 1852, 800, 48, 48
 flat/building/Mausoleum of Halicarnassus
-  bounds: 900, 788, 48, 48
+  bounds: 1908, 800, 48, 48
 flat/building/Medical Lab
-  bounds: 956, 788, 48, 48
+  bounds: 1964, 800, 48, 48
 flat/building/Military Academy
-  bounds: 1012, 788, 48, 48
+  bounds: 4, 856, 48, 48
 flat/building/Military Base
-  bounds: 1068, 788, 48, 48
+  bounds: 60, 856, 48, 48
 flat/building/Mint
-  bounds: 1124, 788, 48, 48
+  bounds: 116, 856, 48, 48
 flat/building/Monastery
-  bounds: 1180, 788, 48, 48
+  bounds: 172, 856, 48, 48
 flat/building/Monument
-  bounds: 1236, 788, 48, 48
+  bounds: 228, 856, 48, 48
 flat/building/Mosque
-  bounds: 1292, 788, 48, 48
+  bounds: 284, 856, 48, 48
 flat/building/Mud Pyramid Mosque
-  bounds: 1348, 788, 48, 48
+  bounds: 340, 856, 48, 48
 flat/building/Mughal Fort
-  bounds: 1404, 788, 48, 48
+  bounds: 396, 856, 48, 48
 flat/building/Museum
-  bounds: 1460, 788, 48, 48
+  bounds: 452, 856, 48, 48
 flat/building/National College
-  bounds: 1516, 788, 48, 48
+  bounds: 508, 856, 48, 48
 flat/building/National Epic
-  bounds: 1572, 788, 48, 48
+  bounds: 564, 856, 48, 48
 flat/building/National Intelligence Agency
-  bounds: 1628, 788, 48, 48
+  bounds: 620, 856, 48, 48
 flat/building/National Treasury
-  bounds: 1684, 788, 48, 48
+  bounds: 676, 856, 48, 48
 flat/building/Neuschwanstein
-  bounds: 1740, 788, 48, 48
+  bounds: 732, 856, 48, 48
 flat/building/Notre Dame
-  bounds: 1796, 788, 48, 48
+  bounds: 788, 856, 48, 48
 flat/building/Nuclear Plant
-  bounds: 1852, 788, 48, 48
+  bounds: 844, 856, 48, 48
 flat/building/Observatory
-  bounds: 1908, 788, 48, 48
+  bounds: 900, 856, 48, 48
 flat/building/Opera House
-  bounds: 1964, 788, 48, 48
+  bounds: 956, 856, 48, 48
 flat/building/Oxford University
-  bounds: 4, 844, 48, 48
+  bounds: 1012, 856, 48, 48
 flat/building/Pagoda
-  bounds: 60, 844, 48, 48
+  bounds: 1068, 856, 48, 48
 flat/building/Palace
-  bounds: 116, 844, 48, 48
+  bounds: 1124, 856, 48, 48
 flat/building/Paper Maker
-  bounds: 172, 844, 48, 48
+  bounds: 1180, 856, 48, 48
 flat/building/Pentagon
-  bounds: 228, 844, 48, 48
+  bounds: 1236, 856, 48, 48
 flat/building/Petra
-  bounds: 284, 844, 48, 48
+  bounds: 1292, 856, 48, 48
 flat/building/Police Station
-  bounds: 340, 844, 48, 48
+  bounds: 1348, 856, 48, 48
 flat/building/Porcelain Tower
-  bounds: 396, 844, 48, 48
+  bounds: 1404, 856, 48, 48
 flat/building/Public School
-  bounds: 452, 844, 48, 48
+  bounds: 1460, 856, 48, 48
 flat/building/Pyramid
-  bounds: 508, 844, 48, 48
+  bounds: 1516, 856, 48, 48
 flat/building/Recycling Center
-  bounds: 564, 844, 48, 48
+  bounds: 1572, 856, 48, 48
 flat/building/Research Lab
-  bounds: 620, 844, 48, 48
+  bounds: 1628, 856, 48, 48
 flat/building/Satrap's Court
-  bounds: 676, 844, 48, 48
+  bounds: 1684, 856, 48, 48
 flat/building/Seaport
-  bounds: 732, 844, 48, 48
+  bounds: 1740, 856, 48, 48
 flat/building/Shrine
-  bounds: 788, 844, 48, 48
+  bounds: 1796, 856, 48, 48
 flat/building/Sistine Chapel
-  bounds: 844, 844, 48, 48
+  bounds: 1852, 856, 48, 48
 flat/building/Solar Plant
-  bounds: 900, 844, 48, 48
+  bounds: 1908, 856, 48, 48
 flat/building/Spaceship Factory
-  bounds: 956, 844, 48, 48
+  bounds: 1964, 856, 48, 48
 flat/building/Stable
-  bounds: 1012, 844, 48, 48
+  bounds: 4, 912, 48, 48
 flat/building/Stadium
-  bounds: 1068, 844, 48, 48
+  bounds: 60, 912, 48, 48
 flat/building/Statue of Liberty
-  bounds: 1124, 844, 48, 48
+  bounds: 116, 912, 48, 48
 flat/building/Statue of Zeus
-  bounds: 1180, 844, 48, 48
+  bounds: 172, 912, 48, 48
 flat/building/Stele
-  bounds: 1236, 844, 48, 48
+  bounds: 228, 912, 48, 48
 flat/building/Stock Exchange
-  bounds: 1292, 844, 48, 48
+  bounds: 284, 912, 48, 48
 flat/building/Stone Works
-  bounds: 1348, 844, 48, 48
+  bounds: 340, 912, 48, 48
 flat/building/Stonehenge
-  bounds: 1404, 844, 48, 48
+  bounds: 396, 912, 48, 48
 flat/building/Sydney Opera House
-  bounds: 1460, 844, 48, 48
+  bounds: 452, 912, 48, 48
 flat/building/Taj Mahal
-  bounds: 1516, 844, 48, 48
+  bounds: 508, 912, 48, 48
 flat/building/Temple
-  bounds: 1572, 844, 48, 48
+  bounds: 564, 912, 48, 48
 flat/building/Temple of Artemis
-  bounds: 1628, 844, 48, 48
+  bounds: 620, 912, 48, 48
 flat/building/Terracotta Army
-  bounds: 1684, 844, 48, 48
+  bounds: 676, 912, 48, 48
 flat/building/The Great Library
-  bounds: 1740, 844, 48, 48
+  bounds: 732, 912, 48, 48
 flat/building/The Great Lighthouse
-  bounds: 1796, 844, 48, 48
+  bounds: 788, 912, 48, 48
 flat/building/The Louvre
-  bounds: 1852, 844, 48, 48
+  bounds: 844, 912, 48, 48
 flat/building/The Oracle
-  bounds: 1908, 844, 48, 48
+  bounds: 900, 912, 48, 48
 flat/building/The Pyramids
-  bounds: 1964, 844, 48, 48
+  bounds: 956, 912, 48, 48
 flat/building/Theatre
-  bounds: 4, 900, 48, 48
+  bounds: 1012, 912, 48, 48
 flat/building/United Nations
-  bounds: 60, 900, 48, 48
+  bounds: 1068, 912, 48, 48
 flat/building/University
-  bounds: 116, 900, 48, 48
+  bounds: 1124, 912, 48, 48
 flat/building/Utopia Project
-  bounds: 172, 900, 48, 48
+  bounds: 1180, 912, 48, 48
 flat/building/Walls
-  bounds: 228, 900, 48, 48
+  bounds: 1236, 912, 48, 48
 flat/building/Walls of Babylon
-  bounds: 284, 900, 48, 48
+  bounds: 1292, 912, 48, 48
 flat/building/Wat
-  bounds: 340, 900, 48, 48
+  bounds: 1348, 912, 48, 48
 flat/building/Water Mill
-  bounds: 396, 900, 48, 48
+  bounds: 1404, 912, 48, 48
 flat/building/Windmill
-  bounds: 452, 900, 48, 48
+  bounds: 1460, 912, 48, 48
 flat/building/Workshop
-  bounds: 508, 900, 48, 48
+  bounds: 1516, 912, 48, 48
 flat/citystate/Cultured
-  bounds: 564, 900, 48, 48
+  bounds: 1572, 912, 48, 48
 flat/citystate/Maritime
-  bounds: 620, 900, 48, 48
+  bounds: 1628, 912, 48, 48
 flat/citystate/Mercantile
-  bounds: 676, 900, 48, 48
+  bounds: 1684, 912, 48, 48
 flat/citystate/Militaristic
-  bounds: 732, 900, 48, 48
+  bounds: 1740, 912, 48, 48
 flat/citystate/Religious
-  bounds: 788, 900, 48, 48
+  bounds: 1796, 912, 48, 48
 flat/improvement/Academy
-  bounds: 844, 900, 48, 48
+  bounds: 1852, 912, 48, 48
 flat/improvement/Ancient ruins
-  bounds: 900, 900, 48, 48
+  bounds: 1908, 912, 48, 48
 flat/improvement/Barbarian encampment
-  bounds: 956, 900, 48, 48
+  bounds: 1964, 912, 48, 48
 flat/improvement/Camp
-  bounds: 1012, 900, 48, 48
+  bounds: 4, 968, 48, 48
 flat/improvement/Cancel improvement order
-  bounds: 1068, 900, 48, 48
+  bounds: 60, 968, 48, 48
 flat/improvement/Circle
-  bounds: 1124, 900, 48, 48
+  bounds: 116, 968, 48, 48
 flat/improvement/Citadel
-  bounds: 1180, 900, 48, 48
+  bounds: 172, 968, 48, 48
 flat/improvement/City center
-  bounds: 1236, 900, 48, 48
+  bounds: 228, 968, 48, 48
 flat/improvement/City ruins
-  bounds: 1292, 900, 48, 48
+  bounds: 284, 968, 48, 48
 flat/improvement/Customs house
-  bounds: 1348, 900, 48, 48
+  bounds: 340, 968, 48, 48
 flat/improvement/Farm
-  bounds: 1404, 900, 48, 48
+  bounds: 396, 968, 48, 48
 flat/improvement/Fishing Boats
-  bounds: 1460, 900, 48, 48
+  bounds: 452, 968, 48, 48
 flat/improvement/Fort
-  bounds: 1516, 900, 48, 48
+  bounds: 508, 968, 48, 48
 flat/improvement/Holy site
-  bounds: 1572, 900, 48, 48
+  bounds: 564, 968, 48, 48
 flat/improvement/Landmark
-  bounds: 1628, 900, 48, 48
+  bounds: 620, 968, 48, 48
 flat/improvement/Lumber mill
-  bounds: 1684, 900, 48, 48
+  bounds: 676, 968, 48, 48
 flat/improvement/Manufactory
-  bounds: 1740, 900, 48, 48
+  bounds: 732, 968, 48, 48
 flat/improvement/Mine
-  bounds: 1796, 900, 48, 48
+  bounds: 788, 968, 48, 48
 flat/improvement/Moai
-  bounds: 1852, 900, 48, 48
+  bounds: 844, 968, 48, 48
 flat/improvement/Offshore Platform
-  bounds: 1908, 900, 48, 48
+  bounds: 900, 968, 48, 48
 flat/improvement/Oil well
-  bounds: 1964, 900, 48, 48
+  bounds: 956, 968, 48, 48
 flat/improvement/Pasture
-  bounds: 4, 956, 48, 48
+  bounds: 1012, 968, 48, 48
 flat/improvement/Pillaged
-  bounds: 60, 956, 48, 48
+  bounds: 1068, 968, 48, 48
 flat/improvement/Plantation
-  bounds: 116, 956, 48, 48
+  bounds: 1124, 968, 48, 48
 flat/improvement/Polder
-  bounds: 172, 956, 48, 48
+  bounds: 1180, 968, 48, 48
 flat/improvement/Quarry
-  bounds: 228, 956, 48, 48
+  bounds: 1236, 968, 48, 48
 flat/improvement/Railroad
-  bounds: 284, 956, 48, 48
+  bounds: 1292, 968, 48, 48
 flat/improvement/Remove Fallout
-  bounds: 340, 956, 48, 48
+  bounds: 1348, 968, 48, 48
 flat/improvement/Remove Forest
-  bounds: 396, 956, 48, 48
+  bounds: 1404, 968, 48, 48
 flat/improvement/Remove Jungle
-  bounds: 452, 956, 48, 48
+  bounds: 1460, 968, 48, 48
 flat/improvement/Remove Marsh
-  bounds: 508, 956, 48, 48
+  bounds: 1516, 968, 48, 48
 flat/improvement/Remove Railroad
-  bounds: 564, 956, 48, 48
+  bounds: 1572, 968, 48, 48
 flat/improvement/Remove Road
-  bounds: 620, 956, 48, 48
+  bounds: 1628, 968, 48, 48
 flat/improvement/Repair
-  bounds: 676, 956, 48, 48
+  bounds: 1684, 968, 48, 48
 flat/improvement/Road
-  bounds: 732, 956, 48, 48
+  bounds: 1740, 968, 48, 48
 flat/improvement/Terrace farm
-  bounds: 788, 956, 48, 48
+  bounds: 1796, 968, 48, 48
 flat/improvement/Trading post
-  bounds: 844, 956, 48, 48
+  bounds: 1852, 968, 48, 48
 flat/other/Timer
-  bounds: 900, 956, 48, 48
+  bounds: 1908, 968, 48, 48
 flat/resource/Aluminum
-  bounds: 956, 956, 48, 48
+  bounds: 1964, 968, 48, 48
 flat/resource/Bananas
-  bounds: 1012, 956, 48, 48
+  bounds: 4, 1024, 48, 48
 flat/resource/Cattle
-  bounds: 1068, 956, 48, 48
+  bounds: 60, 1024, 48, 48
 flat/resource/Circle
-  bounds: 1124, 956, 48, 48
+  bounds: 116, 1024, 48, 48
 flat/resource/Citrus
-  bounds: 1180, 956, 48, 48
+  bounds: 172, 1024, 48, 48
 flat/resource/Coal
-  bounds: 1236, 956, 48, 48
+  bounds: 228, 1024, 48, 48
 flat/resource/Copper
-  bounds: 1292, 956, 48, 48
+  bounds: 284, 1024, 48, 48
 flat/resource/Cotton
-  bounds: 1348, 956, 48, 48
+  bounds: 340, 1024, 48, 48
 flat/resource/Crab
-  bounds: 1404, 956, 48, 48
+  bounds: 396, 1024, 48, 48
 flat/resource/Deer
-  bounds: 1460, 956, 48, 48
+  bounds: 452, 1024, 48, 48
 flat/resource/Dyes
-  bounds: 1516, 956, 48, 48
+  bounds: 508, 1024, 48, 48
 flat/resource/Fish
-  bounds: 1572, 956, 48, 48
+  bounds: 564, 1024, 48, 48
 flat/resource/Furs
-  bounds: 1628, 956, 48, 48
+  bounds: 620, 1024, 48, 48
 flat/resource/Gems
-  bounds: 1684, 956, 48, 48
+  bounds: 676, 1024, 48, 48
 flat/resource/Gold Ore
-  bounds: 1740, 956, 48, 48
+  bounds: 732, 1024, 48, 48
 flat/resource/Horses
-  bounds: 1796, 956, 48, 48
+  bounds: 788, 1024, 48, 48
 flat/resource/Incense
-  bounds: 1852, 956, 48, 48
+  bounds: 844, 1024, 48, 48
 flat/resource/Iron
-  bounds: 1908, 956, 48, 48
+  bounds: 900, 1024, 48, 48
 flat/resource/Ivory
-  bounds: 1964, 956, 48, 48
+  bounds: 956, 1024, 48, 48
 flat/resource/Jewelry
-  bounds: 4, 1012, 48, 48
+  bounds: 1012, 1024, 48, 48
 flat/resource/Marble
-  bounds: 60, 1012, 48, 48
+  bounds: 1068, 1024, 48, 48
 flat/resource/Oil
-  bounds: 116, 1012, 48, 48
+  bounds: 1124, 1024, 48, 48
 flat/resource/Pearls
-  bounds: 172, 1012, 48, 48
+  bounds: 1180, 1024, 48, 48
 flat/resource/Porcelain
-  bounds: 228, 1012, 48, 48
+  bounds: 1236, 1024, 48, 48
 flat/resource/Salt
-  bounds: 284, 1012, 48, 48
+  bounds: 1292, 1024, 48, 48
 flat/resource/Sheep
-  bounds: 340, 1012, 48, 48
+  bounds: 1348, 1024, 48, 48
 flat/resource/Silk
-  bounds: 396, 1012, 48, 48
+  bounds: 1404, 1024, 48, 48
 flat/resource/Silver
-  bounds: 452, 1012, 48, 48
+  bounds: 1460, 1024, 48, 48
 flat/resource/Spices
-  bounds: 508, 1012, 48, 48
+  bounds: 1516, 1024, 48, 48
 flat/resource/Stone
-  bounds: 564, 1012, 48, 48
+  bounds: 1572, 1024, 48, 48
 flat/resource/Sugar
-  bounds: 620, 1012, 48, 48
+  bounds: 1628, 1024, 48, 48
 flat/resource/Truffles
-  bounds: 676, 1012, 48, 48
+  bounds: 1684, 1024, 48, 48
 flat/resource/Uranium
-  bounds: 732, 1012, 48, 48
+  bounds: 1740, 1024, 48, 48
 flat/resource/Whales
-  bounds: 788, 1012, 48, 48
+  bounds: 1796, 1024, 48, 48
 flat/resource/Wheat
-  bounds: 844, 1012, 48, 48
+  bounds: 1852, 1024, 48, 48
 flat/resource/Wine
-  bounds: 900, 1012, 48, 48
+  bounds: 1908, 1024, 48, 48
 flat/unit/African Forest Elephant
-  bounds: 956, 1012, 48, 48
+  bounds: 1964, 1024, 48, 48
 flat/unit/Anti-Aircraft Gun
-  bounds: 1012, 1012, 48, 48
+  bounds: 4, 1080, 48, 48
 flat/unit/Anti-Tank Gun
-  bounds: 1068, 1012, 48, 48
+  bounds: 60, 1080, 48, 48
 flat/unit/Archer
-  bounds: 1124, 1012, 48, 48
+  bounds: 116, 1080, 48, 48
 flat/unit/Artillery
-  bounds: 1180, 1012, 48, 48
+  bounds: 172, 1080, 48, 48
 flat/unit/Atlatlist
-  bounds: 1236, 1012, 48, 48
+  bounds: 228, 1080, 48, 48
 flat/unit/Atomic Bomb
-  bounds: 1292, 1012, 48, 48
+  bounds: 284, 1080, 48, 48
 flat/unit/B17
-  bounds: 1348, 1012, 48, 48
+  bounds: 340, 1080, 48, 48
 flat/unit/Ballista
-  bounds: 1404, 1012, 48, 48
+  bounds: 396, 1080, 48, 48
 flat/unit/Battering Ram
-  bounds: 1460, 1012, 48, 48
+  bounds: 452, 1080, 48, 48
 flat/unit/Battleship
-  bounds: 1516, 1012, 48, 48
+  bounds: 508, 1080, 48, 48
 flat/unit/Berserker
-  bounds: 1572, 1012, 48, 48
+  bounds: 564, 1080, 48, 48
 flat/unit/Bomber
-  bounds: 1628, 1012, 48, 48
+  bounds: 620, 1080, 48, 48
 flat/unit/Bowman
-  bounds: 1684, 1012, 48, 48
+  bounds: 676, 1080, 48, 48
 flat/unit/Brute
-  bounds: 1740, 1012, 48, 48
+  bounds: 732, 1080, 48, 48
 flat/unit/Camel Archer
-  bounds: 1796, 1012, 48, 48
+  bounds: 788, 1080, 48, 48
 flat/unit/Cannon
-  bounds: 1852, 1012, 48, 48
+  bounds: 844, 1080, 48, 48
 flat/unit/Caravel
-  bounds: 1908, 1012, 48, 48
+  bounds: 900, 1080, 48, 48
 flat/unit/Carolean
-  bounds: 1964, 1012, 48, 48
+  bounds: 956, 1080, 48, 48
 flat/unit/Carrier
-  bounds: 4, 1068, 48, 48
+  bounds: 1012, 1080, 48, 48
 flat/unit/Cataphract
-  bounds: 60, 1068, 48, 48
+  bounds: 1068, 1080, 48, 48
 flat/unit/Catapult
-  bounds: 116, 1068, 48, 48
+  bounds: 1124, 1080, 48, 48
 flat/unit/Cavalry
-  bounds: 172, 1068, 48, 48
+  bounds: 1180, 1080, 48, 48
 flat/unit/Chariot Archer
-  bounds: 228, 1068, 48, 48
+  bounds: 1236, 1080, 48, 48
 flat/unit/Chu-Ko-Nu
-  bounds: 284, 1068, 48, 48
+  bounds: 1292, 1080, 48, 48
 flat/unit/Circle
-  bounds: 340, 1068, 48, 48
+  bounds: 1348, 1080, 48, 48
 flat/unit/Companion Cavalry
-  bounds: 396, 1068, 48, 48
+  bounds: 1404, 1080, 48, 48
 flat/unit/Composite Bowman
-  bounds: 452, 1068, 48, 48
+  bounds: 1460, 1080, 48, 48
 flat/unit/Conquistador
-  bounds: 508, 1068, 48, 48
+  bounds: 1516, 1080, 48, 48
 flat/unit/Cossack
-  bounds: 564, 1068, 48, 48
+  bounds: 1572, 1080, 48, 48
 flat/unit/Crossbowman
-  bounds: 620, 1068, 48, 48
+  bounds: 1628, 1080, 48, 48
 flat/unit/Destroyer
-  bounds: 676, 1068, 48, 48
+  bounds: 1684, 1080, 48, 48
 flat/unit/Dromon
-  bounds: 732, 1068, 48, 48
+  bounds: 1740, 1080, 48, 48
 flat/unit/Fighter
-  bounds: 788, 1068, 48, 48
+  bounds: 1796, 1080, 48, 48
 flat/unit/Foreign Legion
-  bounds: 844, 1068, 48, 48
+  bounds: 1852, 1080, 48, 48
 flat/unit/Frigate
-  bounds: 900, 1068, 48, 48
+  bounds: 1908, 1080, 48, 48
 flat/unit/Galleass
-  bounds: 956, 1068, 48, 48
+  bounds: 1964, 1080, 48, 48
 flat/unit/Galley
-  bounds: 1012, 1068, 48, 48
+  bounds: 4, 1136, 48, 48
 flat/unit/Gatling Gun
-  bounds: 1068, 1068, 48, 48
+  bounds: 60, 1136, 48, 48
 flat/unit/Giant Death Robot
-  bounds: 1124, 1068, 48, 48
+  bounds: 116, 1136, 48, 48
 flat/unit/Great Admiral
-  bounds: 1180, 1068, 48, 48
+  bounds: 172, 1136, 48, 48
 flat/unit/Great Artist
-  bounds: 1236, 1068, 48, 48
+  bounds: 228, 1136, 48, 48
 flat/unit/Great Engineer
-  bounds: 1292, 1068, 48, 48
+  bounds: 284, 1136, 48, 48
 flat/unit/Great Merchant
-  bounds: 1348, 1068, 48, 48
+  bounds: 340, 1136, 48, 48
 flat/unit/Great Prophet
-  bounds: 1404, 1068, 48, 48
+  bounds: 396, 1136, 48, 48
 flat/unit/Great Scientist
-  bounds: 1460, 1068, 48, 48
+  bounds: 452, 1136, 48, 48
 flat/unit/Great War Bomber
-  bounds: 1516, 1068, 48, 48
+  bounds: 508, 1136, 48, 48
 flat/unit/Great War Infantry
-  bounds: 1572, 1068, 48, 48
+  bounds: 564, 1136, 48, 48
 flat/unit/Guided Missile
-  bounds: 1628, 1068, 48, 48
+  bounds: 620, 1136, 48, 48
 flat/unit/Hakkapeliitta
-  bounds: 1684, 1068, 48, 48
+  bounds: 676, 1136, 48, 48
 flat/unit/Helicopter Gunship
-  bounds: 1740, 1068, 48, 48
+  bounds: 732, 1136, 48, 48
 flat/unit/Hoplite
-  bounds: 1796, 1068, 48, 48
+  bounds: 788, 1136, 48, 48
 flat/unit/Horse Archer
-  bounds: 1852, 1068, 48, 48
+  bounds: 844, 1136, 48, 48
 flat/unit/Horseman
-  bounds: 1908, 1068, 48, 48
+  bounds: 900, 1136, 48, 48
 flat/unit/Hussar
-  bounds: 1964, 1068, 48, 48
+  bounds: 956, 1136, 48, 48
 flat/unit/Hwach'a
-  bounds: 4, 1124, 48, 48
+  bounds: 1012, 1136, 48, 48
 flat/unit/Infantry
-  bounds: 60, 1124, 48, 48
+  bounds: 1068, 1136, 48, 48
 flat/unit/Inquisitor
-  bounds: 116, 1124, 48, 48
+  bounds: 1124, 1136, 48, 48
 flat/unit/Ironclad
-  bounds: 172, 1124, 48, 48
+  bounds: 1180, 1136, 48, 48
 flat/unit/Jaguar
-  bounds: 228, 1124, 48, 48
+  bounds: 1236, 1136, 48, 48
 flat/unit/Janissary
-  bounds: 284, 1124, 48, 48
+  bounds: 1292, 1136, 48, 48
 flat/unit/Jet Fighter
-  bounds: 340, 1124, 48, 48
+  bounds: 1348, 1136, 48, 48
 flat/unit/Keshik
-  bounds: 396, 1124, 48, 48
+  bounds: 1404, 1136, 48, 48
 flat/unit/Khan
-  bounds: 452, 1124, 48, 48
+  bounds: 1460, 1136, 48, 48
 flat/unit/Knight
-  bounds: 508, 1124, 48, 48
+  bounds: 1516, 1136, 48, 48
 flat/unit/Lancer
-  bounds: 564, 1124, 48, 48
+  bounds: 1572, 1136, 48, 48
 flat/unit/Landship
-  bounds: 620, 1124, 48, 48
+  bounds: 1628, 1136, 48, 48
 flat/unit/Landsknecht
-  bounds: 676, 1124, 48, 48
+  bounds: 1684, 1136, 48, 48
 flat/unit/Legion
-  bounds: 732, 1124, 48, 48
+  bounds: 1740, 1136, 48, 48
 flat/unit/Longbowman
-  bounds: 788, 1124, 48, 48
+  bounds: 1796, 1136, 48, 48
 flat/unit/Longswordsman
-  bounds: 844, 1124, 48, 48
+  bounds: 1852, 1136, 48, 48
 flat/unit/Machine Gun
-  bounds: 900, 1124, 48, 48
+  bounds: 1908, 1136, 48, 48
 flat/unit/Mandekalu Cavalry
-  bounds: 956, 1124, 48, 48
+  bounds: 1964, 1136, 48, 48
 flat/unit/Maori Warrior
-  bounds: 1012, 1124, 48, 48
+  bounds: 4, 1192, 48, 48
 flat/unit/Marauder
-  bounds: 1068, 1124, 48, 48
+  bounds: 60, 1192, 48, 48
 flat/unit/Marine
-  bounds: 1124, 1124, 48, 48
+  bounds: 116, 1192, 48, 48
 flat/unit/Mechanized Infantry
-  bounds: 1180, 1124, 48, 48
+  bounds: 172, 1192, 48, 48
 flat/unit/Mehal Sefari
-  bounds: 1236, 1124, 48, 48
+  bounds: 228, 1192, 48, 48
 flat/unit/Minuteman
-  bounds: 1292, 1124, 48, 48
+  bounds: 284, 1192, 48, 48
 flat/unit/Missile Cruiser
-  bounds: 1348, 1124, 48, 48
+  bounds: 340, 1192, 48, 48
 flat/unit/Missionary
-  bounds: 1404, 1124, 48, 48
+  bounds: 396, 1192, 48, 48
 flat/unit/Mobile SAM
-  bounds: 1460, 1124, 48, 48
+  bounds: 452, 1192, 48, 48
 flat/unit/Modern Armor
-  bounds: 1516, 1124, 48, 48
+  bounds: 508, 1192, 48, 48
 flat/unit/Mohawk Warrior
-  bounds: 1572, 1124, 48, 48
+  bounds: 564, 1192, 48, 48
 flat/unit/Musketeer
-  bounds: 1628, 1124, 48, 48
+  bounds: 620, 1192, 48, 48
 flat/unit/Musketman
-  bounds: 1684, 1124, 48, 48
+  bounds: 676, 1192, 48, 48
 flat/unit/Naresuan's Elephant
-  bounds: 1740, 1124, 48, 48
+  bounds: 732, 1192, 48, 48
 flat/unit/Norwegian Ski Infantry
-  bounds: 1796, 1124, 48, 48
+  bounds: 788, 1192, 48, 48
 flat/unit/Nuclear Missile
-  bounds: 1852, 1124, 48, 48
+  bounds: 844, 1192, 48, 48
 flat/unit/Nuclear Submarine
-  bounds: 1908, 1124, 48, 48
+  bounds: 900, 1192, 48, 48
 flat/unit/Panzer
-  bounds: 1964, 1124, 48, 48
+  bounds: 956, 1192, 48, 48
 flat/unit/Paratrooper
-  bounds: 4, 1180, 48, 48
+  bounds: 1012, 1192, 48, 48
 flat/unit/Persian Immortal
-  bounds: 60, 1180, 48, 48
+  bounds: 1068, 1192, 48, 48
 flat/unit/Pictish Warrior
-  bounds: 116, 1180, 48, 48
+  bounds: 1124, 1192, 48, 48
 flat/unit/Pikeman
-  bounds: 172, 1180, 48, 48
+  bounds: 1180, 1192, 48, 48
 flat/unit/Privateer
-  bounds: 228, 1180, 48, 48
+  bounds: 1236, 1192, 48, 48
 flat/unit/Quinquereme
-  bounds: 284, 1180, 48, 48
+  bounds: 1292, 1192, 48, 48
 flat/unit/Rifleman
-  bounds: 340, 1180, 48, 48
+  bounds: 1348, 1192, 48, 48
 flat/unit/Rocket Artillery
-  bounds: 396, 1180, 48, 48
+  bounds: 1404, 1192, 48, 48
 flat/unit/SS Booster
-  bounds: 452, 1180, 48, 48
+  bounds: 1460, 1192, 48, 48
 flat/unit/SS Cockpit
-  bounds: 508, 1180, 48, 48
+  bounds: 1516, 1192, 48, 48
 flat/unit/SS Engine
-  bounds: 564, 1180, 48, 48
+  bounds: 1572, 1192, 48, 48
 flat/unit/SS Stasis Chamber
-  bounds: 620, 1180, 48, 48
+  bounds: 1628, 1192, 48, 48
 flat/unit/Samurai
-  bounds: 676, 1180, 48, 48
+  bounds: 1684, 1192, 48, 48
 flat/unit/Scout
-  bounds: 732, 1180, 48, 48
+  bounds: 1740, 1192, 48, 48
 flat/unit/Sea Beggar
-  bounds: 788, 1180, 48, 48
+  bounds: 1796, 1192, 48, 48
 flat/unit/Settler
-  bounds: 844, 1180, 48, 48
+  bounds: 1852, 1192, 48, 48
 flat/unit/Ship of the Line
-  bounds: 900, 1180, 48, 48
+  bounds: 1908, 1192, 48, 48
 flat/unit/Sipahi
-  bounds: 956, 1180, 48, 48
+  bounds: 1964, 1192, 48, 48
 flat/unit/Skirmisher
-  bounds: 1012, 1180, 48, 48
+  bounds: 4, 1248, 48, 48
 flat/unit/Slinger
-  bounds: 1068, 1180, 48, 48
+  bounds: 60, 1248, 48, 48
 flat/unit/Spearman
-  bounds: 1124, 1180, 48, 48
+  bounds: 116, 1248, 48, 48
 flat/unit/Stealth Bomber
-  bounds: 1180, 1180, 48, 48
+  bounds: 172, 1248, 48, 48
 flat/unit/Submarine
-  bounds: 1236, 1180, 48, 48
+  bounds: 228, 1248, 48, 48
 flat/unit/Swordsman
-  bounds: 1292, 1180, 48, 48
+  bounds: 284, 1248, 48, 48
 flat/unit/Tank
-  bounds: 1348, 1180, 48, 48
+  bounds: 340, 1248, 48, 48
 flat/unit/Tercio
-  bounds: 1404, 1180, 48, 48
+  bounds: 396, 1248, 48, 48
 flat/unit/Trebuchet
-  bounds: 1460, 1180, 48, 48
+  bounds: 452, 1248, 48, 48
 flat/unit/Triplane
-  bounds: 1516, 1180, 48, 48
+  bounds: 508, 1248, 48, 48
 flat/unit/Trireme
-  bounds: 1572, 1180, 48, 48
+  bounds: 564, 1248, 48, 48
 flat/unit/Turtle Ship
-  bounds: 1628, 1180, 48, 48
+  bounds: 620, 1248, 48, 48
 flat/unit/War Chariot
-  bounds: 1684, 1180, 48, 48
+  bounds: 676, 1248, 48, 48
 flat/unit/War Elephant
-  bounds: 1740, 1180, 48, 48
+  bounds: 732, 1248, 48, 48
 flat/unit/Warrior
-  bounds: 1796, 1180, 48, 48
+  bounds: 788, 1248, 48, 48
 flat/unit/Work Boats
-  bounds: 1852, 1180, 48, 48
+  bounds: 844, 1248, 48, 48
 flat/unit/Worker
-  bounds: 1908, 1180, 48, 48
+  bounds: 900, 1248, 48, 48
 flat/unit/Zero
-  bounds: 1964, 1180, 48, 48
+  bounds: 956, 1248, 48, 48
 flat/unit/Great General
-  bounds: 4, 1236, 48, 45
+  bounds: 1012, 1248, 48, 45
 pieces/rail
-  bounds: 60, 1236, 408, 28
+  bounds: 1068, 1248, 408, 28
   split: 12, 12, 12, 12
 pieces/screw
-  bounds: 476, 1236, 24, 24
+  bounds: 1484, 1248, 24, 24
 pieces/fill
-  bounds: 508, 1236, 240, 12
+  bounds: 1516, 1248, 240, 12

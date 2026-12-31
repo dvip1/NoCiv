@@ -80,7 +80,7 @@ internal class TopStrip(
             touchable = Touchable.enabled
             onActivation {
                 if (world.selectedCiv.isLongCountDisplay())
-                    MayaCalendar.openPopup(world, world.selectedCiv, world.gameInfo.getYear()) { openVictory() }
+                    MayaCalendar.openPopup(world.game.screen ?: world, world.selectedCiv, world.gameInfo.getYear()) { openVictory() }
                 else openVictory()
             }
             hover(this, "Victory status")
@@ -97,8 +97,8 @@ internal class TopStrip(
             repeat(3) { lines.add(ImageGetter.getDot(HudStyle.text)).size(HudStyle.points(22f), HudStyle.points(2f))
                 .padBottom(if (it == 2) 0f else HudStyle.points(4f)).row() }
             add(lines)
-            onActivation(binding = KeyboardBinding.Menu) { WorldScreenMenuPopup(world) }
-            onRightClick { WorldScreenMenuPopup(world, true) }
+            onActivation(binding = KeyboardBinding.Menu) { openMenu() }
+            onRightClick { openMenu(true) }
             name = "map-menu"
         }
         row.add(menu).width(HudStyle.points(22f)).height(HudStyle.points(28f))
@@ -143,6 +143,12 @@ internal class TopStrip(
                 hoverCard(this) { HoverCard.of(resources.formatResourceBreakdown(resource)) }
             }).padRight(HudStyle.points(20f))
         }
+    }
+
+    /** It belongs to the map. This strip is part of other screens too, where nobody would see it. */
+    private fun openMenu(expertMode: Boolean = false) {
+        if (world.game.screen !== world) world.game.resetToWorldScreen()
+        WorldScreenMenuPopup(world, expertMode)
     }
 
     private fun openVictory() {

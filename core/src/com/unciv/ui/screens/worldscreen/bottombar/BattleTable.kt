@@ -433,8 +433,11 @@ class BattleTable(val worldScreen: WorldScreen) : Table() {
 
                 minRemainingAttacker = max(attacker.getHealth() - maxDamageToAttacker, 0)
                 maxRemainingAttacker = max(attacker.getHealth() - minDamageToAttacker, 0)
-                minRemainingDefender = max(defender.getHealth() - maxDamageToDefender, 0)
-                maxRemainingDefender = max(defender.getHealth() - minDamageToDefender, 0)
+                // From afar a city can be shot to pieces, but not taken
+                val leastRemaining = if (attacker.isRanged() && defender.isCity()) 1 else 0
+                minRemainingDefender = max(defender.getHealth() - maxDamageToDefender, leastRemaining)
+                maxRemainingDefender = max(defender.getHealth() - minDamageToDefender, leastRemaining)
+                if (minRemainingDefender == 1 && leastRemaining == 1) notes.add("Then a melee unit can take the city".tr())
 
                 attackerLine = healthLossLine(false, attacker.getHealth(), minRemainingAttacker, maxRemainingAttacker)
                 defenderLine = healthLossLine(true, defender.getHealth(), minRemainingDefender, maxRemainingDefender)

@@ -3,6 +3,7 @@
 package com.unciv.renderer3d.dev
 
 import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.Input
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
@@ -73,6 +74,7 @@ import com.unciv.ui.screens.worldscreen.AlertPopup
 import com.unciv.ui.screens.worldscreen.PlayerReadyScreen
 import com.unciv.ui.screens.worldscreen.TradePopup
 import com.unciv.ui.screens.worldscreen.WorldScreen
+import com.unciv.ui.screens.worldscreen.hud3d.CityHud
 import com.unciv.ui.screens.worldscreen.hud3d.HoverCard
 import com.unciv.ui.screens.worldscreen.hud3d.HudStyle.points
 import com.unciv.ui.screens.worldscreen.mainmenu.WorldScreenMenuPopup
@@ -488,6 +490,14 @@ internal class PrototypeLook(private val options: Map<String, String>) {
             shot("map-more")
             clickNamed("map-more")
         }
+        route("units-fortified") {
+            prepare()
+            val warrior = unit("Warrior")
+            val before = onGL { warrior.action.also { warrior.action = "Fortify"; world.shouldUpdate = true } }
+            select(warrior)
+            shot("units-fortified")
+            onGL { warrior.action = before; world.shouldUpdate = true }
+        }
         route("units-move") {
             prepare()
             val worker = unit("Worker")
@@ -673,6 +683,33 @@ internal class PrototypeLook(private val options: Map<String, String>) {
                 onGL { game.popScreen() }
                 waitFor("previous screen") { screen === previous }
                 onGL { capital.cityConstructions.removeAll(); capital.cityConstructions.addToQueue("Monument") }
+            }
+        }
+        route("city-tile") {
+            prepare()
+            onGL { for (item in listOf("Worker", "Granary")) capital.cityConstructions.addToQueue(item) }
+            val previous = onGL { screen.also { game.pushScreen { CityScreen(view.getCityView(capital)) } } }
+            waitFor("city-tile", 15) { screen is CityScreen || screen is CrashScreen }
+            try {
+                val hud = onGL { (screen as? CityScreen)?.prototypeHud } ?: return@route
+                val tile = onGL { capital.workedTiles.first() }
+                onGL { hud.onTileClicked(view.getTile(civ.gameInfo.tileMap[tile])) }
+                shot("city-tile")
+                clickNamed("city-tile-lock")
+                check(onGL { tile in capital.lockedTiles }) { "The citizen wasn't locked" }
+                fun press(key: Int) { onGL { Gdx.input.inputProcessor.keyDown(key); Gdx.input.inputProcessor.keyUp(key) }; Thread.sleep(200) }
+                press(Input.Keys.C)
+                check(onGL { hud.mode == CityHud.Mode.Specialists }) { "The key for the citizens did nothing" }
+                press(Input.Keys.B)
+                check(onGL { hud.mode == CityHud.Mode.Buy }) { "The key for buying did nothing" }
+                press(Input.Keys.B)
+                val first = onGL { capital.cityConstructions.constructionQueue.first() }
+                clickNamed("city-remove-current")
+                check(onGL { capital.cityConstructions.constructionQueue.first() != first }) { "$first wasn't removed" }
+            } finally {
+                onGL { game.popScreen() }
+                waitFor("previous screen") { screen === previous }
+                onGL { capital.lockedTiles.clear(); capital.cityConstructions.removeAll(); capital.cityConstructions.addToQueue("Monument") }
             }
         }
         route("city-specialists") {
@@ -1032,6 +1069,7 @@ internal class PrototypeLook(private val options: Map<String, String>) {
 
     private fun registerEvents() {
         route("event") { captureAlert("event", AlertType.TechResearched) { "Bronze Working" } }
+        route("event-many") { captureAlert("event-many", AlertType.TechResearched) { "Astronomy" } }
         route("event-wonder") { captureAlert("event-wonder", AlertType.WonderBuilt) { "The Great Library" } }
         route("event-captured") { captureAlert("event-captured", AlertType.CityConquered) { civ.cities[1].id } }
         route("event-choice") { captureAlert("event-choice", AlertType.DeclarationOfFriendship) { "France" } }
@@ -1046,6 +1084,7 @@ internal class PrototypeLook(private val options: Map<String, String>) {
         }
         shot(name)
         if (onGL { world.usesPrototypeHud }) {
+            check(onGL { stageActors().any { it.name == "event-primary" } }) { "$name can't be closed" }
             if (name == "event-captured") {
                 val btnBefore = onGL { stageActors().filterIsInstance<TextButton>().first { it.name == "event-primary" } }
                 check(onGL { btnBefore.isDisabled }) { "Captured city confirm button should start disabled before choosing a medal" }

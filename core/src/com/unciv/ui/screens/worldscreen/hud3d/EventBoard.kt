@@ -108,6 +108,8 @@ internal class EventBoard(
         val quote: Pair<String, String>? = null,
         val facts: String? = null,
         val brings: List<BringItem> = emptyList(),
+        /** What it brings too, without pictures */
+        val also: List<String> = emptyList(),
         val nextTechs: List<Technology> = emptyList(),
         val choices: List<PickOption> = emptyList(),
         val customActor: Actor? = null,
@@ -197,7 +199,8 @@ internal class EventBoard(
             brings.add(BringItem(Thing.create(Thing.Kind.Resource, res.name, 62f), res.name.tr(hideIcons = true), "Becomes visible".tr()))
         }
 
-        val nextTechs = ruleset.technologies.values
+        // Who has planned ahead isn't asked again
+        val nextTechs = if (civ.tech.techsToResearch.isNotEmpty()) emptyList() else ruleset.technologies.values
             .filter { civ.tech.canBeResearched(it.name) && it.name != tech.name }
             .sortedWith(compareBy({ it.column?.columnNumber ?: 99 }, { it.row }))
             .take(4)
@@ -208,8 +211,14 @@ internal class EventBoard(
             title = tech.name.tr(hideIcons = true),
             artPath = art,
             quote = tech.quote.takeIf { it.isNotBlank() }?.let(::splitQuote),
+            facts = tidyEffects(TechnologyDescriptions.getEffects(tech, civ)).take(4).joinToString("\n"),
             brings = brings.take(4),
+            also = brings.drop(4).map { it.name },
             nextTechs = nextTechs,
+            primaryButton = Triple("Continue".tr(), KeyTone.Blue) {
+                activateAction(alert.actionNames.firstOrNull() ?: Constants.close)
+                onClose()
+            },
         )
     }
 
@@ -290,8 +299,11 @@ internal class EventBoard(
             append("[count] citizens live here.".fillPlaceholders(pop.tr()).tr())
             if (resist == 1) append(" ").append("They resist for 1 turn.".tr())
             else if (resist > 1) append(" ").append("They resist for [turns] turns.".fillPlaceholders(resist.tr()).tr())
+            if (!civView.isOneCityChallenger() && !city.canBeDestroyed(justCaptured = true))
+                append("\n").append("Original capitals and holy cities cannot be razed.".tr())
         }
 
+        val mayAnnex = !civView.hasUnique(UniqueType.MayNotAnnexCities)
         val choices = ArrayList<PickOption>()
         for (actionName in alert.actionNames) {
             val lower = actionName.lowercase()
@@ -300,11 +312,12 @@ internal class EventBoard(
                     PickOption(
                         id = actionName,
                         title = "Puppet".tr(),
-                        words = "It decides itself what it builds. You can annex it later.".tr(),
+                        words = (if (mayAnnex) "It decides itself what it builds. You can annex it later." else "It decides itself what it builds.").tr(),
                         actor = Round("moments/puppet", ImageGetter.getDrawable("OtherIcons/Puppet"), 100f),
                         buttonLabel = "Make it a puppet".tr(),
                         tone = KeyTone.Blue,
-                        tip = "Puppeted cities do not increase your tech or policy cost.".tr(),
+                        tip = "Puppeted cities do not increase your tech or policy cost.".tr() + "\n" +
+                            "Puppeted cities also generate 25% less Science and Culture.".tr(),
                         onConfirm = { activateAction(actionName); onClose() },
                     )
                 )
@@ -327,6 +340,8 @@ internal class EventBoard(
                         actor = Round("moments/raze", ImageGetter.getDrawable("OtherIcons/Fire"), 100f),
                         buttonLabel = "Raze [city]".fillPlaceholders(cityName).tr(),
                         tone = KeyTone.Red,
+                        tip = (if (mayAnnex) "Razing the city annexes it, and starts burning the city to the ground."
+                            else "Razing the city puppets it, and starts burning the city to the ground.").tr(),
                         onConfirm = { activateAction(actionName); onClose() },
                     )
                 )
@@ -345,6 +360,7 @@ internal class EventBoard(
                             actor = actor,
                             buttonLabel = "Liberate [city]".fillPlaceholders(cityName).tr(),
                             tone = KeyTone.Blue,
+                            tip = "Liberating a city returns it to its original owner, giving you a massive relationship boost with them!".tr(),
                             onConfirm = { activateAction(actionName); onClose() },
                         )
                     )
@@ -759,6 +775,11 @@ internal class EventBoard(
                 bringsRow.add(cell).width(p(colW)).top().pad(0f, p(6f), 0f, p(6f))
             }
             add(bringsRow).padTop(p(16f)).center().row()
+            if (spec.also.isNotEmpty())
+                add(HudStyle.label("Also: [${spec.also.joinToString(", ")}]".tr(hideIcons = true), 15.5f, Color.valueOf("#c9bda2"), translate = false).apply {
+                    wrap = true
+                    setAlignment(Align.center)
+                }).width(p(innerW - 108f)).center().padTop(p(10f)).row()
         }
 
         // 4. Tech "What next?" quick-pick row OR multi-choice medals OR custom RenderEvent
@@ -907,10 +928,9 @@ internal class EventBoard(
             Table().apply {
                 background = keyFace(KeyTone.Bone)
                 pad(p(2f), p(12f), p(2f), p(12f))
-                add(HudStyle.label(title, 19f, HudStyle.boneText, medium = true, translate = false).apply {
-                    wrap = true
-                    setAlignment(Align.center)
-                }).maxWidth(p(widthPts - 24f))
+                val label = HudStyle.label(title, 19f, HudStyle.boneText, medium = true, translate = false)
+                label.setAlignment(Align.center)
+                add(label).wrapped(p(widthPts - 24f))
             }
         } else {
             HudStyle.label(title, 19f, HudStyle.woodText, medium = true, translate = false).apply {

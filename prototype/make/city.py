@@ -40,6 +40,11 @@ def people(cog):
 def coin(d):
     d.ellipse((10,10,590,590),fill=255);d.ellipse((52,52,548,548),fill=0);d.ellipse((78,78,522,522),fill=255);c=S/2
     d.polygon([(c+(170 if k%2==0 else 70)*math.sin(math.pi/5*k),c-(170 if k%2==0 else 70)*math.cos(math.pi/5*k)) for k in range(10)],fill=0)
+def pair(a,b):
+    """Two aims at once, next to each other"""
+    i=Image.new('L',(S,S))
+    for m,x in((a,150),(b,450)): m=m.crop(m.getbbox());k=min(284/m.width,330/m.height);m=m.resize((round(m.width*k),round(m.height*k)),Image.LANCZOS);i.paste(m,(x-m.width//2,(S-m.height)//2))
+    return i
 def plus(d): d.rounded_rectangle((250,90,350,510),26,fill=255);d.rounded_rectangle((90,250,510,350),26,fill=255)
 def cross(): return draw(plus).rotate(45)
 if __name__=='__main__':
@@ -48,7 +53,7 @@ if __name__=='__main__':
     onoff(draw(lambda d:[d.ellipse((x-62,238,x+62,362),fill=255) for x in(110,300,490)]),'more',False)
     button(draw(plus),'blue',O+'plus-blue.png',rad=.50);button(cross(),'steel',O+'out-steel.png',rad=.50)
     for n,f in(('food','food'),('production','unit-worker'),('science','science'),('culture','culture'),('faith','faith')): onoff(sign(f+'.png'),'focus-'+n)
-    onoff(draw(coin),'focus-gold')
+    onoff(draw(coin),'focus-gold');onoff(sign('citizen.png'),'focus-manual');onoff(pair(draw(coin),sign('food.png')),'focus-gold-food');onoff(pair(sign('unit-worker.png'),sign('food.png')),'focus-production-food')
     s=draw(lambda d:(d.rounded_rectangle((286,110,314,520),10,fill=255),d.rounded_rectangle((90,146,510,176),12,fill=255),d.polygon([(300,70),(336,150),(264,150)],fill=255),d.chord((40,250,220,430),0,180,fill=255),d.chord((380,250,560,430),0,180,fill=255),d.line([(130,176),(56,340)],fill=255,width=12),d.line([(130,176),(204,340)],fill=255,width=12),d.line([(470,176),(396,340)],fill=255,width=12),d.line([(470,176),(544,340)],fill=255,width=12),d.rounded_rectangle((200,496,400,528),12,fill=255)))
     onoff(s,'focus-default')
     k=Image.open(D+'/../art/flat/other/LockSmall.webp').convert('RGBA').split()[-1];k=k.crop(k.getbbox());k.thumbnail((78,84),Image.LANCZOS);f=Image.new('L',(112,112));f.paste(k,((112-k.width)//2,(112-k.height)//2));k=f;w=Image.new('RGBA',(112,112));w.paste((8,10,14,255),(0,0),k.filter(ImageFilter.MaxFilter(13)))

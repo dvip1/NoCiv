@@ -25,6 +25,8 @@
 - Steps 0–7 are complete and pushed; Steps 8–12 (outside menus, religion/great people/spies/victory, empire overview, civilopedia/mods, final check) remain.
 - The owner played steps 0–7 and found three things, all changed since: what appears on pointing is now a small card (`HoverCard`) in the look of the prototype and only appears if it says something new; the signs of yields, resources and improvements lie on the land (`GroundSign`, `prototype/make/ground.py`); the flat map can't be chosen any more, it only remains where a computer can't show the 3D map (`--2d` when starting, also for tests).
 - `--look=point-map,point-city,point-research,point-policies` rests the mouse on things and checks that the card stays small. Pictures without a mouse never showed the large ones.
+- A code review of steps 0–7 against the old screens found 20 differences in what can be done, 19 of them are fixed. In the city: a click on a tile says what it is and locks its citizen, a tile with a price opens Buy land, several tiles at once, specialists automatic or by hand, all citizen focuses, taking away what is being built, every currency, all keys. City-states: who protects them, all bonuses, asking before a pledge ends, and what they think of paying tribute. Learned technologies tell their effects, captured cities what each choice means, fortified units carry a shield. The one left on purpose: several selected units have no common orders, as in the prototype.
+- `--late` prints which code draws how often. On the owner's computer steps 0–7 take 162, 195 and 250 draw calls, now it is 162, 196 and 255. The numbers further up were measured elsewhere.
 - No questions for the owner at this point.
 
 The owner likes the look of the prototype. This branch (`redesign`) builds it into the game, screen by screen. It is not part of the next release and is only merged when the owner says so.
@@ -46,7 +48,7 @@ To click through it: `cd prototype && python3 server.py`, then http://localhost:
 
 *Whoever works on this keeps this part up to date with every commit, so that anybody can go on from here.*
 
-- **Now:** steps 0–7 are implemented and verified. [Diplomacy](redesign/diplomacy-egypt.jpg), [war](redesign/diplomacy-war.jpg), [city-state](redesign/diplomacy-citystate.jpg), [nobody](redesign/diplomacy-nobody.jpg), [trade](redesign/trade.jpg), and [offer](redesign/trade-offer.jpg).
+- **Now:** steps 0–7 are implemented, played by the owner and reviewed. [Diplomacy](redesign/diplomacy-egypt.jpg), [war](redesign/diplomacy-war.jpg), [city-state](redesign/diplomacy-citystate.jpg), [nobody](redesign/diplomacy-nobody.jpg), [trade](redesign/trade.jpg), and [offer](redesign/trade-offer.jpg).
 - **Next:** step 8, outside of the game (main menu, game menu, saved games, new game, options, loading).
 
 ## How to work

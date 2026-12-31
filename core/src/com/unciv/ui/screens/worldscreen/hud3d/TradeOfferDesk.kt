@@ -38,9 +38,10 @@ internal class TradeOfferDesk(
     private val onClose: () -> Unit,
 ) : Table(), Disposable {
     private val trade: Trade = tradeRequest.trade
-    private val ourBanner = BannerView(viewingCiv, 468f)
-    private val theirBanner = BannerView(requestingCiv, 468f)
-    private val scales = ScalesWidget(viewingCiv.gameInfo.ruleset)
+    private val pictures = Pictures()
+    private val ourBanner = BannerView(viewingCiv, 468f, pictures)
+    private val theirBanner = BannerView(requestingCiv, 468f, pictures)
+    private val scales = ScalesWidget(viewingCiv.gameInfo.ruleset, pictures)
     private val bodyLayer = Group().apply { isTransform = false }
     private val desk: Screen
     private val topStrip: TopStrip
@@ -330,8 +331,6 @@ internal class TradeOfferDesk(
     }
 
     override fun dispose() {
-        ourBanner.dispose()
-        theirBanner.dispose()
-        scales.dispose()
+        pictures.dispose()
     }
 }
