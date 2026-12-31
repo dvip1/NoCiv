@@ -18,7 +18,9 @@
 - Reviewed Steps 3–5 pairs with a fresh visual reviewer and fixed every UI finding: promotion descriptions now wrap cleanly without truncation, unit/city cycling and queue-reorder arrows use crisp vector icons, World Tracker turn counts have generous right margin, unaffordable Buy-mode rows dim with red cost, negative food uses legible coral text, the idle-citizen badge sits on a walnut board, Research step medals clear tech titles while locked techs dim properly, and Policies 5-column labels fit without collisions with aligned "With all five" baselines and brass quiet-row medallions.
 - Reviewed seven map pairs with a fresh visual reviewer. The revision adds a news rail, tighter city plaques, a muted cartographic palette and darker parchment. The minimaps still lack the prototype's etched compass and trapezoidal viewport.
 - Kept the map's existing visible-territory, movement, attack, and city-border renderer overlays, Golden Age land lighting, and standard Settler founding via the Found City order disc (without touching `renderer-3d`).
-- The map uses current visibility for foreign territory on the inset and world map. Explored terrain remains visible. Step 6 (turn start, events, small windows) is next.
+- Rebuilt start-of-turn news (`TurnNews` expandable walnut board), waiting progress (`WaitingGlass` brass-ringed nation emblem on the turn dial), event popups (`EventBoard` in `AlertPopup` covering all `AlertType`s with framed paintings, brass nameplates, unlock rows, tech quick-pick, and two-step choice medals), and small popups (`Popup`, `ConfirmPopup`, `ToastPopup`, `AskTextPopup`).
+- Verified Step 6 (`turn`, `turn-wait`, `event`, `event-wonder`, `event-captured`, `event-choice`) at 1600 × 900, 1280 × 720, `--stress`, `--turn`, and Gradle unit tests with zero failures.
+- The map uses current visibility for foreign territory on the inset and world map. Explored terrain remains visible. Step 7 (diplomacy and trade) is next.
 - No questions for the owner at this point.
 
 The owner likes the look of the prototype. This branch (`redesign`) builds it into the game, screen by screen. It is not part of the next release and is only merged when the owner says so.
@@ -40,8 +42,8 @@ To click through it: `cd prototype && python3 server.py`, then http://localhost:
 
 *Whoever works on this keeps this part up to date with every commit, so that anybody can go on from here.*
 
-- **Now:** steps 0–5 are implemented and visually reviewed. [Research](redesign/research.jpg), [path](redesign/research-path.jpg), [policies](redesign/policies.jpg), [ready](redesign/policies-ready.jpg), and [later](redesign/policies-later.jpg).
-- **Next:** step 6, turn start, events, and small windows.
+- **Now:** steps 0–6 are implemented and verified. [Turn](redesign/turn.jpg), [waiting](redesign/turn-wait.jpg), [event](redesign/event.jpg), [wonder](redesign/event-wonder.jpg), [captured](redesign/event-captured.jpg), and [choice](redesign/event-choice.jpg).
+- **Next:** step 7, diplomacy and trade.
 
 ## How to work
 
@@ -137,9 +139,9 @@ In the order in which a player sees things. Stopping after any of them must leav
 - [x] Policies: `PolicyPickerScreen`
 
 ### 6. What comes up
-- [ ] Start of a turn and waiting (`screens/turn.js`)
-- [ ] Events (`screens/event.js`): `AlertPopup`, every `AlertType`. Those without a picture in the prototype get the closest one
-- [ ] All other small windows: `Popup`, `ConfirmPopup`, `ToastPopup`, `AskTextPopup`
+- [x] Start of a turn and waiting (`screens/turn.js`)
+- [x] Events (`screens/event.js`): `AlertPopup`, every `AlertType`. Those without a picture in the prototype get the closest one
+- [x] All other small windows: `Popup`, `ConfirmPopup`, `ToastPopup`, `AskTextPopup`
 
 ### 7. Other empires
 - [ ] Diplomacy: `DiplomacyScreen`, `MajorCivDiplomacyTable`, `CityStateDiplomacyTable`. Banners for all, no portraits

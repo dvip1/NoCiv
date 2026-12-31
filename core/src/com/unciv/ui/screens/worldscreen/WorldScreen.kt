@@ -965,7 +965,7 @@ class WorldScreen(
 
     private fun backButtonAndESCHandler() {
         if (uiEnabled && (minimapWrapper.closeWorldMap() || mapSide?.dismissMore() == true
-                || minimapWrapper.closeMapOptions() || unitActionsTable.dismissMore())) return
+                || mapSide?.dismissNews() == true || minimapWrapper.closeMapOptions() || unitActionsTable.dismissMore())) return
 
         // Close visible contextual drawer first (do not intercept ESC if UI is hidden via ToggleUI)
         if (activeContextualDrawer?.isVisible == true) {

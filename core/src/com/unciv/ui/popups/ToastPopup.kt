@@ -8,6 +8,8 @@ import com.unciv.ui.components.input.clearActivationActions
 import com.unciv.ui.components.widgets.ColorMarkupLabel
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.screens.basescreen.BaseScreen
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.prototypePatch
 import com.unciv.utils.Concurrency
 import com.unciv.utils.launchOnGLThread
 import kotlinx.coroutines.Job
@@ -32,16 +34,25 @@ class ToastPopup (message: String, stageToShowOn: Stage, val time: Long = 2000) 
         setFillParent(false)
         onClick(::stayVisible) // or `touchable = Touchable.disabled` so you can operate what's behind
 
-        add(ColorMarkupLabel(message).apply {
-            wrap = true
-            setAlignment(Align.center)
-        }).width(stageToShowOn.width / 2)
+        if (HudStyle.active) {
+            background = null
+            prototypePatch("key-dark")?.let { innerTable.background = it }
+            add(HudStyle.label(message, 16.5f, HudStyle.woodText, medium = true).apply {
+                wrap = true
+                setAlignment(Align.center)
+            }).maxWidth(stageToShowOn.width * 0.45f).pad(HudStyle.points(6f), HudStyle.points(18f), HudStyle.points(6f), HudStyle.points(18f))
+        } else {
+            add(ColorMarkupLabel(message).apply {
+                wrap = true
+                setAlignment(Align.center)
+            }).width(stageToShowOn.width / 2)
+        }
 
         open(force = stageToShowOn.actors.none { it is ToastPopup })
 
         // move it to the top so its not in the middle of the screen
         // has to be done after open() because open() centers the popup
-        y = stageToShowOn.height - (height + 20f)
+        y = stageToShowOn.height - (height + if (HudStyle.active) HudStyle.points(42f) else 20f)
     }
 
     private fun startTimer() {

@@ -94,7 +94,7 @@ internal fun materialSurface(material: Material, repeatWidth: Float = material.t
         }
     }
 
-internal class Board(vararg screws: Int) : Table() {
+internal open class Board(vararg screws: Int) : Table() {
     private val fasteners = screws.map { corner ->
         corner to Image(InterfaceArt.icon("pieces/screw") ?: ImageGetter.getCircleDrawable()).apply { touchable = Touchable.disabled }
     }

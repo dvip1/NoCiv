@@ -108,6 +108,13 @@ class NextTurnProgress(
             this@NextTurnProgress.setPosition((width - barWidth) / 2, y)
         }
 
+        // Prototype TurnDial renders its own circular segmented waiting glass ring; no horizontal bar needed.
+        val dial = nextTurnButton?.dial
+        if (dial != null) {
+            dial.updateWaitingProgress(progress, progressMax)
+            return
+        }
+
         val cellWidth = barWidth * progress.coerceAtMost(progressMax) / progressMax
         val cellHeight = background.minHeight.coerceAtLeast(defaultBarHeight)
         cells[0].actor.setSize(cellWidth, cellHeight)

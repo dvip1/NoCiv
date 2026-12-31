@@ -20,6 +20,7 @@ import com.badlogic.gdx.utils.Align
 import com.unciv.Constants
 import com.unciv.GUI
 import com.unciv.logic.event.EventBus
+import com.unciv.models.translations.tr
 import com.unciv.ui.components.extensions.addSeparator
 import com.unciv.ui.components.extensions.center
 import com.unciv.ui.components.extensions.darken
@@ -35,6 +36,11 @@ import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.widgets.AutoScrollPane
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.basescreen.UncivStage
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.KeyTone
+import com.unciv.ui.screens.worldscreen.hud3d.Material
+import com.unciv.ui.screens.worldscreen.hud3d.keyFace
+import com.unciv.ui.screens.worldscreen.hud3d.materialPatch
 
 /**
  * Base class for all Popups, i.e. Tables that get rendered in the middle of a screen and on top of everything else
@@ -133,13 +139,20 @@ open class Popup(
         if (scrollable != Scrollability.DevConsole)
             background = BaseScreen.skinStrings.getUiBackground(
                 "General/Popup/Background",
-                tintColor = Color.GRAY.cpy().apply { a = 0.5f })
+                tintColor = if (HudStyle.active) Color(0.02f, 0.025f, 0.035f, 0.65f) else Color.GRAY.cpy().apply { a = 0.5f })
 
         //todo topTable and bottomTable _could_ be separately skinnable - but would need care so rounded edges work
-        innerTable.background = BaseScreen.skinStrings.getUiBackground(
-            "General/Popup/InnerTable",
-            tintColor = BaseScreen.skinStrings.skinConfig.baseColor.darken(0.5f)
-        )
+        innerTable.background = if (HudStyle.active && scrollable != Scrollability.DevConsole) {
+            materialPatch(Material.Walnut, "edge") ?: BaseScreen.skinStrings.getUiBackground(
+                "General/Popup/InnerTable",
+                tintColor = BaseScreen.skinStrings.skinConfig.baseColor.darken(0.5f)
+            )
+        } else {
+            BaseScreen.skinStrings.getUiBackground(
+                "General/Popup/InnerTable",
+                tintColor = BaseScreen.skinStrings.skinConfig.baseColor.darken(0.5f)
+            )
+        }
         innerTable.touchable = Touchable.enabled
 
         fun wrapInScrollPane(table: Table) = AutoScrollPane(table, BaseScreen.skin)
@@ -290,7 +303,7 @@ open class Popup(
     override fun defaults(): Cell<Actor> = topTable.defaults()
     /** Popup proxy redirects [addSeparator][com.unciv.ui.components.extensions.addSeparator] to [topTable] */
     fun addSeparator(color: Color = Color.WHITE, colSpan: Int = 0, height: Float = 2f) =
-        topTable.addSeparator(color, colSpan, height)
+        topTable.addSeparator(if (HudStyle.active && color == Color.WHITE) Color.valueOf("#8f816388") else color, colSpan, height)
     /** Proxy redirects [clear][com.badlogic.gdx.scenes.scene2d.ui.Table.clear] to clear all content:
      *  [innerTable] or if [Scrollability.WithoutButtons] was used [topTable] and [bottomTable] */
     override fun clear() {
@@ -308,26 +321,54 @@ open class Popup(
      * @param size The font size for the label.
      */
     fun addGoodSizedLabel(text: String, size: Int = Constants.defaultFontSize, hideIcons:Boolean = false, color: Color = Color.WHITE): Cell<Label> {
-        val label = text.toLabel(fontSize = size, hideIcons = hideIcons, fontColor = color)
+        val label = if (HudStyle.active) {
+            val effectiveColor = if (color == Color.WHITE) HudStyle.woodText else color
+            HudStyle.label(
+                text.tr(hideIcons = hideIcons),
+                size.toFloat().coerceAtLeast(16f),
+                effectiveColor,
+                medium = size > Constants.defaultFontSize,
+                translate = false,
+            )
+        } else {
+            text.toLabel(fontSize = size, hideIcons = hideIcons, fontColor = color)
+        }
         label.wrap = true
         label.setAlignment(Align.center)
         return add(label).width(stageToShowOn.width / 2)
     }
 
-    /**
-     * Adds a [TextButton].
-     * @param text The button's caption.
-     * @param key Associate a key with this button's action.
-     * @param action A lambda to be executed when the button is clicked.
-     * @return The new [Cell]
-     */
+    private fun prototypeButtonStyle(style: TextButtonStyle?, toneOverride: KeyTone? = null): TextButtonStyle? {
+        if (!HudStyle.active) return style
+        val tone = toneOverride ?: when (style) {
+            BaseScreen.skin.get("negative", TextButtonStyle::class.java) -> KeyTone.Red
+            BaseScreen.skin.get("positive", TextButtonStyle::class.java) -> KeyTone.Blue
+            else -> KeyTone.Dark
+        }
+        return TextButtonStyle().apply {
+            up = keyFace(tone)
+            over = keyFace(tone).tint(Color.valueOf("#fff7ed")).apply { minHeight = 0f; minWidth = 0f }
+            down = keyFace(tone).tint(Color.valueOf("#d6cbbb")).apply { minHeight = 0f; minWidth = 0f }
+            disabled = keyFace(KeyTone.Dark).apply { minHeight = 0f; minWidth = 0f }
+            font = HudStyle.font(medium = true)
+            fontColor = HudStyle.text
+            overFontColor = Color.WHITE
+            disabledFontColor = HudStyle.off
+        }
+    }
+
     fun addButton(
         text: String,
         key: KeyCharAndCode? = null,
         style: TextButtonStyle? = null,
         action: () -> Unit
     ): Cell<TextButton> {
-        val button = text.toTextButton(style)
+        val resolvedStyle = prototypeButtonStyle(style)
+        val button = text.toTextButton(resolvedStyle)
+        if (HudStyle.active) {
+            button.pad(HudStyle.points(6f), HudStyle.points(18f), HudStyle.points(6f), HudStyle.points(18f))
+            button.label.setFontScale(HudStyle.textSize(17f) / com.unciv.ui.components.fonts.Fonts.ORIGINAL_FONT_SIZE)
+        }
         button.onActivation { action() }
         button.keyShortcuts.add(key)
         return bottomTable.add(button)

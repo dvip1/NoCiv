@@ -566,7 +566,19 @@ internal class PrototypeLook(private val options: Map<String, String>) {
         route("turn") {
             prepare()
             addNews()
-            shot("turn")
+            if (onGL { world.usesPrototypeHud }) {
+                clickNamed("map-all-news")
+                check(onGL { stageActors().any { it.name == "turn-news-board" && it.isVisible } }) {
+                    "Clicking folded news button did not expand TurnNews walnut board"
+                }
+                shot("turn")
+                clickNamed("news-fold")
+                check(onGL { stageActors().none { it.name == "turn-news-board" && it.isVisible } }) {
+                    "Clicking fold toggle did not collapse TurnNews walnut board"
+                }
+            } else {
+                shot("turn")
+            }
         }
     }
 
@@ -941,6 +953,16 @@ internal class PrototypeLook(private val options: Map<String, String>) {
             AlertPopup(world, PopupAlertView(alert, civ))
         }
         shot(name)
+        if (onGL { world.usesPrototypeHud }) {
+            if (name == "event-captured") {
+                val btnBefore = onGL { stageActors().filterIsInstance<TextButton>().first { it.name == "event-primary" } }
+                check(onGL { btnBefore.isDisabled }) { "Captured city confirm button should start disabled before choosing a medal" }
+                val medal = onGL { stageActors().first { it.name?.startsWith("event-choice-") == true } }
+                clickActor(medal)
+                val btnAfter = onGL { stageActors().filterIsInstance<TextButton>().first { it.name == "event-primary" } }
+                check(onGL { !btnAfter.isDisabled }) { "Captured city confirm button did not enable after picking a medal" }
+            }
+        }
         closePopups()
     }
 }

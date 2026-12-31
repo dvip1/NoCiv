@@ -69,7 +69,7 @@ internal class MapShortcuts(private val world: WorldScreen) : Table() {
     }
 }
 
-/** The other shelf, known nations, and the stack of three recent notices. */
+/** The other shelf, known nations, and the stack of recent notices (folded rail or expanded TurnNews walnut board). */
 internal class MapSide(private val world: WorldScreen) : Group() {
     private val shelf = Board(Align.bottomLeft)
     private val empires = Table()
@@ -77,17 +77,25 @@ internal class MapSide(private val world: WorldScreen) : Group() {
     private val newsRail = Image(prototypePatch("scroll") ?: PanelShape.Inset.create()).apply {
         touchable = Touchable.disabled
     }
+    private val turnNewsBoard = Board(Align.topLeft, Align.bottomLeft).apply {
+        name = "turn-news-board"
+        touchable = Touchable.enabled
+        isVisible = false
+    }
     private val more = Board(Align.bottomRight)
     private val moreButton: Disc
     private var showingMore = false
+    private var newsExpanded = false
+    private var chosenNoticeIndex = -1
+    private val readNotices = HashSet<String>()
     private var selectedCivs: List<String> = emptyList()
     private var selectedNotices: List<Notification> = emptyList()
+    private var allTurnNotices: List<Notification> = emptyList()
     private var showNews = true
     var suppressNews = false
         set(value) {
             field = value
-            news.isVisible = showNews && !showingMore && !value
-            newsRail.isVisible = news.isVisible
+            updateNewsVisibility()
         }
 
     init {
@@ -106,7 +114,10 @@ internal class MapSide(private val world: WorldScreen) : Group() {
         }
         moreButton = Disc("more-blue", 44f, "OtherIcons/MenuIcon", "More") {
             showingMore = !showingMore
-            if (showingMore) fillMore()
+            if (showingMore) {
+                newsExpanded = false
+                fillMore()
+            }
             arrange()
         }.apply { name = "map-more" }
         shelf.add(moreButton).size(p(44f))
@@ -114,10 +125,34 @@ internal class MapSide(private val world: WorldScreen) : Group() {
         addActor(empires)
         addActor(newsRail)
         addActor(news)
+        addActor(turnNewsBoard)
         addActor(more)
         keyShortcuts.add(KeyboardBinding.Diplomacy) { openDiplomacy() }
         keyShortcuts.add(KeyboardBinding.Undo) { if (world.canUndo()) world.restoreUndoCheckpoint() }
         keyShortcuts.add(KeyboardBinding.Espionage) { if (world.gameInfo.isEspionageEnabled()) openSpies() }
+    }
+
+    private fun updateNewsVisibility() {
+        val allowed = showNews && !showingMore && !suppressNews && !world.isNextTurnUpdateRunning() && world.isPlayersTurn
+        news.isVisible = allowed && !newsExpanded
+        newsRail.isVisible = allowed && !newsExpanded
+        turnNewsBoard.isVisible = allowed && newsExpanded && allTurnNotices.isNotEmpty()
+    }
+
+    fun setNewsExpanded(expanded: Boolean) {
+        newsExpanded = expanded && allTurnNotices.isNotEmpty()
+        if (newsExpanded) {
+            showingMore = false
+            fillTurnNews()
+        }
+        arrange()
+    }
+
+    fun dismissNews(): Boolean {
+        if (!newsExpanded) return false
+        newsExpanded = false
+        arrange()
+        return true
     }
 
     fun arrange() {
@@ -127,12 +162,16 @@ internal class MapSide(private val world: WorldScreen) : Group() {
         shelf.setBounds(width - p(278f), height - p(86f), p(286f), p(53f))
         empires.pack()
         empires.setPosition(width - p(300f), height - p(68f), Align.right)
-        news.isVisible = showNews && !showingMore && !suppressNews
+        updateNewsVisibility()
         news.pack()
         news.setPosition(width - p(27f), height - p(101f), Align.topRight)
-        newsRail.isVisible = news.isVisible
         newsRail.setBounds(width - p(26f), height - p(154f) - p(60f) * selectedNotices.size,
             p(9f), p(62f) + p(60f) * selectedNotices.size)
+        if (turnNewsBoard.isVisible) {
+            turnNewsBoard.pack()
+            turnNewsBoard.setSize(p(286f), turnNewsBoard.prefHeight)
+            turnNewsBoard.setPosition(width - p(8f), height - p(90f), Align.topRight)
+        }
         more.isVisible = showingMore
         if (showingMore) {
             more.setSize(p(214f), more.prefHeight)
@@ -184,14 +223,25 @@ internal class MapSide(private val world: WorldScreen) : Group() {
         val showRecent = settings.notificationScroll != NotificationsScroll.UserSetting.Hidden.name &&
             settings.notificationScroll != NotificationsScroll.UserSetting.Disabled.name
         val notices = world.viewingCiv.notifications
-        val recent = if (showRecent) notices.takeLast(3).asReversed() else emptyList()
+        val ordered = if (showRecent) notices.asReversed().sortedBy {
+            when (it.category) {
+                NotificationCategory.War -> 0
+                NotificationCategory.Trade, NotificationCategory.Diplomacy -> 1
+                NotificationCategory.Cities, NotificationCategory.Production -> 2
+                else -> 3
+            }
+        } else emptyList()
         val extra = world.notificationsScroll.oneTimeNotification
         world.notificationsScroll.oneTimeNotification = null
-        val shown = if (extra != null) (listOf(extra) + recent.filter { it != extra }).take(3) else recent
+        val fullList = if (extra != null) listOf(extra) + ordered.filter { it != extra } else ordered
+        val shown = fullList.take(3)
         showNews = shown.isNotEmpty() || notices.isNotEmpty()
-        if (shown != selectedNotices || !news.hasChildren()) {
+        if (fullList != allTurnNotices || shown != selectedNotices || !news.hasChildren()) {
+            allTurnNotices = fullList
             selectedNotices = shown
+            if (chosenNoticeIndex >= fullList.size) chosenNoticeIndex = -1
             fillNews(shown)
+            if (newsExpanded) fillTurnNews()
         }
         if (showingMore) fillMore()
         arrange()
@@ -242,20 +292,162 @@ internal class MapSide(private val world: WorldScreen) : Group() {
         }
     }
 
+    private fun noticeIcon(notification: Notification, size: Float): Actor {
+        val ruleset = world.gameInfo.ruleset
+        for (iconName in notification.icons) {
+            ruleset.nations[iconName]?.let { return Nation(it, size) }
+            ruleset.units[iconName]?.let { return Thing.create(Thing.Kind.Unit, it.name, size) }
+            ruleset.buildings[iconName]?.let { return Thing.create(Thing.Kind.Building, it.name, size) }
+            ruleset.technologies[iconName]?.let { return Thing.create(Thing.Kind.Tech, it.name, size) }
+            ruleset.tileImprovements[iconName]?.let { return Thing.create(Thing.Kind.Improvement, it.name, size) }
+        }
+        val discIcon = when (notification.category) {
+            NotificationCategory.War -> "archer-red"
+            NotificationCategory.Trade, NotificationCategory.Diplomacy -> "talk-blue"
+            NotificationCategory.Production, NotificationCategory.Cities -> "castle-blue"
+            else -> "bell-blue"
+        }
+        return Disc(discIcon, size, "OtherIcons/Notifications")
+    }
+
+    private fun splitNoticeLines(raw: String): Pair<String, String> {
+        val clean = raw.tr(hideIcons = true).trim()
+        val sepIndex = listOf(" - ", ": ", "! ", ". ", ", ")
+            .map { clean.indexOf(it) }
+            .filter { it in 10..34 }
+            .minOrNull()
+        if (sepIndex != null) {
+            val head = clean.substring(0, sepIndex).trim().trimEnd(',', ':', '-')
+            val tail = clean.substring(sepIndex).trimStart(' ', '-', ':', ',', '!', '.')
+            if (head.isNotEmpty() && tail.isNotEmpty()) return head to tail
+        }
+        return clean to ""
+    }
+
+    private fun fillTurnNews() {
+        turnNewsBoard.clearChildren()
+        turnNewsBoard.pad(p(6f), p(8f), p(6f), p(8f))
+        val items = allTurnNotices
+        val visibleRows = items.size.coerceIn(1, 5)
+        val rowsTable = Table().apply { top().left() }
+        val boneBg = materialPatch(Material.Bone, "inlay") ?: PanelShape.ButtonSelected.create()
+        val hoverBg = com.unciv.ui.images.ImageGetter.getWhiteDotDrawable().tint(com.badlogic.gdx.graphics.Color.valueOf("#ffffff22"))
+
+        for ((index, notification) in items.withIndex()) {
+            val isWar = notification.category == NotificationCategory.War
+            val isChosen = index == chosenNoticeIndex
+            val isRead = notification.text in readNotices && !isChosen
+            val (head, tail) = splitNoticeLines(notification.text)
+
+            val rowBtn = com.badlogic.gdx.scenes.scene2d.ui.Button(com.badlogic.gdx.scenes.scene2d.ui.Button.ButtonStyle()).apply {
+                name = "turn-news-row-$index"
+                touchable = Touchable.enabled
+                if (isChosen) background = boneBg
+            }
+            val line = Table().apply { left() }
+            val textCol = Table().apply {
+                left()
+                clip = true
+            }
+            val headColor = when {
+                isChosen && isWar -> com.badlogic.gdx.graphics.Color.valueOf("#8f2622")
+                isChosen -> HudStyle.boneText
+                isWar -> com.badlogic.gdx.graphics.Color.valueOf("#ffb3a3")
+                else -> HudStyle.text
+            }
+            val subColor = if (isChosen) com.badlogic.gdx.graphics.Color.valueOf("#5c4f38") else com.badlogic.gdx.graphics.Color.valueOf("#a9b3ba")
+            val headLabel = HudStyle.label(head, 16f, headColor, medium = true, translate = false).apply {
+                if (tail.isEmpty()) {
+                    wrap = true
+                    setAlignment(Align.left)
+                } else {
+                    setEllipsis(true)
+                }
+            }
+            textCol.add(headLabel).growX().minWidth(0f).left().row()
+            if (tail.isNotEmpty()) {
+                textCol.add(HudStyle.label(tail, 14.2f, subColor, translate = false).apply {
+                    setEllipsis(true)
+                }).growX().minWidth(0f).left().padTop(p(2f))
+            }
+            if (isRead) textCol.color.a = 0.65f
+
+            line.add(textCol).growX().minWidth(0f).padLeft(p(12f)).padRight(p(6f))
+            val icon = noticeIcon(notification, 46f).apply { touchable = Touchable.disabled }
+            line.add(icon).size(p(46f)).padRight(p(6f))
+            rowBtn.add(line).grow().row()
+            if (index < items.lastIndex) {
+                rowBtn.add(com.unciv.ui.images.ImageGetter.getDot(com.badlogic.gdx.graphics.Color.valueOf("#8f816355")))
+                    .growX().height(p(1f)).padLeft(p(14f)).padRight(p(58f))
+            }
+            if (!isChosen) {
+                rowBtn.addListener(object : com.badlogic.gdx.scenes.scene2d.InputListener() {
+                    override fun enter(event: com.badlogic.gdx.scenes.scene2d.InputEvent?, x: Float, y: Float, pointer: Int, fromActor: Actor?) {
+                        if (pointer == -1) rowBtn.background = hoverBg
+                    }
+                    override fun exit(event: com.badlogic.gdx.scenes.scene2d.InputEvent?, x: Float, y: Float, pointer: Int, toActor: Actor?) {
+                        if (pointer == -1) rowBtn.background = null
+                    }
+                })
+            }
+            rowBtn.onActivation {
+                chosenNoticeIndex = index
+                readNotices.add(notification.text)
+                notification.execute(world)
+                fillTurnNews()
+                world.shouldUpdate = true
+            }
+            hover(rowBtn, notification.text.tr(hideIcons = true))
+            rowsTable.add(rowBtn).width(p(270f)).height(p(60f)).row()
+        }
+
+        val wellH = p(visibleRows * 60f)
+        val well = Well().apply {
+            pad(0f)
+            if (items.size > 5) add(Scroll(rowsTable)).grow() else add(rowsTable).grow()
+        }
+        turnNewsBoard.add(well).width(p(270f)).height(wellH).row()
+
+        val footer = Table().apply {
+            val foldBtn = Table().apply {
+                name = "news-fold"
+                touchable = Touchable.enabled
+                repeat(3) {
+                    add(com.unciv.ui.images.ImageGetter.getDot(HudStyle.woodQuiet))
+                        .size(p(16f), p(2f)).padBottom(if (it == 2) 0f else p(4f)).row()
+                }
+                onActivation { setNewsExpanded(false) }
+                hover(this, "Show only the pictures")
+            }
+            add(foldBtn).size(p(24f), p(24f)).padLeft(p(8f))
+            val allLabel = HudStyle.label("All news".tr().uppercase(), 14.5f, com.badlogic.gdx.graphics.Color.valueOf("#e6d3ad"), medium = true, translate = false).apply {
+                setAlignment(Align.center)
+                touchable = Touchable.enabled
+                onActivation { world.openEmpireOverview(EmpireOverviewCategories.Notifications) }
+            }
+            add(allLabel).growX().center()
+            val allDisc = Disc("more-blue", 38f, "OtherIcons/Notifications", "All news") {
+                world.openEmpireOverview(EmpireOverviewCategories.Notifications)
+            }.apply { name = "news-all" }
+            add(allDisc).size(p(38f)).padRight(p(4f))
+        }
+        turnNewsBoard.add(footer).width(p(270f)).height(p(42f)).padTop(p(2f))
+    }
+
     private fun fillNews(notifications: List<Notification>) {
         news.clear()
         for ((index, notification) in notifications.withIndex()) {
-            val icon = when (notification.category) {
-                NotificationCategory.War -> "archer-red"
-                NotificationCategory.Trade, NotificationCategory.Diplomacy -> "talk-blue"
-                NotificationCategory.Production, NotificationCategory.Cities -> "castle-blue"
-                else -> "bell-blue"
-            }
             val label = notification.text.tr(hideIcons = true)
-            val control = Disc(icon, 50f, "OtherIcons/Notifications", label) {
-                notification.execute(world)
-                world.shouldUpdate = true
-            }.apply { name = "map-news-$index" }
+            val icon = noticeIcon(notification, 50f).apply {
+                name = "map-news-$index"
+                touchable = Touchable.enabled
+                onActivation {
+                    readNotices.add(notification.text)
+                    notification.execute(world)
+                    world.shouldUpdate = true
+                }
+                hover(this, label)
+            }
             if (index == notifications.lastIndex) {
                 val note = Note(label, translate = false)
                 note.label.setEllipsis(true)
@@ -263,11 +455,13 @@ internal class MapSide(private val world: WorldScreen) : Group() {
                 hover(note, label)
                 news.add(note).width(labelWidth).height(p(31f)).right().padRight(p(6f))
             } else news.add()
-            news.add(control).size(p(50f)).padBottom(p(10f)).row()
+            news.add(icon).size(p(50f)).padBottom(p(10f)).row()
         }
         news.add()
-        news.add(Disc("more-blue", 50f, "OtherIcons/Notifications", "All news") {
-            world.openEmpireOverview(EmpireOverviewCategories.Notifications)
+        val hasNotices = allTurnNotices.isNotEmpty()
+        news.add(Disc("more-blue", 50f, "OtherIcons/Notifications", if (hasNotices) "Read the news" else "All news") {
+            if (hasNotices) setNewsExpanded(true)
+            else world.openEmpireOverview(EmpireOverviewCategories.Notifications)
         }.apply { name = "map-all-news" }).size(p(50f))
     }
 

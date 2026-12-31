@@ -65,13 +65,16 @@ PARTS = [
     )),
     *(f"moments/{name}-steel.png" for name in ("explore", "fortify", "found", "promote")),
     "moments/accuracy.png",
+    *(f"moments/{name}.png" for name in ("puppet", "annex", "raze", "town")),
+    "painted/other/Science.webp", "painted/other/Culture.webp",
     "city/lock.png",
     *(f"city/land-{name}.webp" for name in ("deer", "hill", "ne", "plains", "river", "se")),
     *(f"relief/other/{name}.webp" for name in ("Timer", "Pencil", "Question")),
 ]
 
 SEPARATE = ["maps/city.jpg", "font/Jost-Regular.ttf", "font/Jost-Medium.ttf", "font/OFL.txt", "pieces/minimap.png",
-            *(f"clock/{gold}{face}.png" for gold in ("", "gold-") for face in ("build", "alert", "next"))]
+            *(f"clock/{gold}{face}.png" for gold in ("", "gold-") for face in ("build", "alert", "next")),
+            *(f"moments/{name}.jpg" for name in ("bronze", "library", "classical", "captured", "ruins", "nile"))]
 
 
 def load(path):

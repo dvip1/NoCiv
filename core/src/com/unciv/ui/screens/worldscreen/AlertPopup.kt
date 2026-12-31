@@ -30,8 +30,11 @@ import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.Popup
+import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.diplomacyscreen.LeaderIntroTable
 import com.unciv.ui.screens.victoryscreen.VictoryScreen
+import com.unciv.ui.screens.worldscreen.hud3d.EventBoard
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 import yairm210.purity.annotations.Readonly
 import java.util.EnumSet
 import kotlin.text.ifEmpty
@@ -79,67 +82,95 @@ class AlertPopup(
     @Readonly private fun getCity(cityId: String): CityView = civView.cities().first { it.id == cityId }
     //endregion
 
+    private var prototypeEventBoard: EventBoard? = null
+
     init {
-        var shouldOpen = true
-
-        // This makes the buttons fill up available width. See comments in #9559.
-        bottomTable.defaults().growX()
-
-        // Add content (text, images, music) based on alert type
-        when (popupAlertView.type) {
-            // Cities
-            AlertType.CityConquered -> addCityConqueredContent()
-            AlertType.CityTraded -> addCityTradedContent()
-            AlertType.DiplomaticMarriage -> addDiplomaticMarriageContent()
-            // Demands and diplomacy
-            AlertType.FirstContact -> addFirstContactContent()
-            AlertType.WarDeclaration -> shouldOpen = addWarDeclarationContent()
-            AlertType.BorderConflict -> shouldOpen = addBorderConflictContent()
-            AlertType.TilesStolen -> shouldOpen = addTilesStolenContent()
-            AlertType.Denounced -> shouldOpen = addDenouncementContent()
-
-            // demands
-            AlertType.DemandToStopSettlingCitiesNear -> shouldOpen = addDemandContent(Demand.DoNotSettleNearUs)
-            AlertType.CitySettledNearOtherCivDespiteOurPromise -> shouldOpen = addDemandViolationNoticedContent(Demand.DoNotSettleNearUs)
-            AlertType.DemandToStopSpreadingReligion -> shouldOpen = addDemandContent(Demand.DoNotSpreadReligion)
-            AlertType.ReligionSpreadDespiteOurPromise -> shouldOpen = addDemandViolationNoticedContent(Demand.DoNotSpreadReligion)
-            AlertType.DemandToStopSpyingOnUs -> shouldOpen = addDemandContent(Demand.DontSpyOnUs)
-            AlertType.SpyingOnUsDespiteOurPromise -> shouldOpen = addDemandViolationNoticedContent(Demand.DontSpyOnUs)
-            AlertType.DemandToNotAttackUs -> shouldOpen = addDemandContent(Demand.DoNotAttackUs)
-            AlertType.AttackedUsDespitePromise -> shouldOpen = addDemandViolationNoticedContent(Demand.DoNotAttackUs)
-            AlertType.AcceptingDemand -> shouldOpen = addAcceptingDemandContent()
-            AlertType.RejectingDemand -> shouldOpen = addRejectingDemandContent()
-
-            AlertType.DeclarationOfFriendship -> shouldOpen = addDeclarationOfFriendshipContent()
-            AlertType.BulliedProtectedMinor, AlertType.AttackedProtectedMinor, AlertType.AttackedAllyMinor ->
-                shouldOpen = addBulliedOrAttackedProtectedOrAlliedMinorContent()
-            AlertType.Defeated -> addDefeatedContent()
-            // We did stuff
-            AlertType.WonderBuilt -> addWonderBuiltContent()
-            AlertType.TechResearched -> addTechResearchedContent()
-            AlertType.GoldenAge -> addGoldenAgeContent()
-            AlertType.StartIntro -> addStartIntroContent()
-            AlertType.RecapturedCivilian -> shouldOpen = addRecapturedCivilianContent()
-            AlertType.GameHasBeenWon -> addGameHasBeenWonContent()
-            AlertType.Event -> shouldOpen = addEventContent()
-        }
-
-        if (shouldOpen) {
-            if (popupAlertView.noActionRequired) {
-                clickBehindToClose = true
-                keyShortcuts.add(KeyCharAndCode.BACK) { close() }
+        if (worldScreen.usesPrototypeHud) {
+            val board = EventBoard(worldScreen, popupAlertView) { close() }
+            if (board.shouldOpen) {
+                prototypeEventBoard = board
+                background = BaseScreen.skinStrings.getUiBackground("General/Popup/Background", tintColor = Color(0.015f, 0.02f, 0.028f, 0.78f))
+                innerTable.background = null
+                bottomTable.pad(0f)
+                topTablePaddingForEventBoard()
+                add(board).width(HudStyle.points(868f)).padTop(HudStyle.points(28f))
+                if (popupAlertView.noActionRequired) {
+                    clickBehindToClose = true
+                    keyShortcuts.add(KeyCharAndCode.BACK) { close() }
+                }
+                open()
+            } else {
+                board.dispose()
+                removeAlert()
             }
-            // Add buttons from getButtonActions() — defaults to getActions, with UI-specific overrides
-            val buttonActions = getButtonActions()
-            for ((text, action) in buttonActions) {
-                addActionButton(text, action)
-            }
-                
-            if (buttonActions.size == 2)
-                equalizeLastTwoButtonWidths()
-            open()
         } else {
-            removeAlert()
+            var shouldOpen = true
+
+            // This makes the buttons fill up available width. See comments in #9559.
+            bottomTable.defaults().growX()
+
+            // Add content (text, images, music) based on alert type
+            when (popupAlertView.type) {
+                // Cities
+                AlertType.CityConquered -> addCityConqueredContent()
+                AlertType.CityTraded -> addCityTradedContent()
+                AlertType.DiplomaticMarriage -> addDiplomaticMarriageContent()
+                // Demands and diplomacy
+                AlertType.FirstContact -> addFirstContactContent()
+                AlertType.WarDeclaration -> shouldOpen = addWarDeclarationContent()
+                AlertType.BorderConflict -> shouldOpen = addBorderConflictContent()
+                AlertType.TilesStolen -> shouldOpen = addTilesStolenContent()
+                AlertType.Denounced -> shouldOpen = addDenouncementContent()
+
+                // demands
+                AlertType.DemandToStopSettlingCitiesNear -> shouldOpen = addDemandContent(Demand.DoNotSettleNearUs)
+                AlertType.CitySettledNearOtherCivDespiteOurPromise -> shouldOpen = addDemandViolationNoticedContent(Demand.DoNotSettleNearUs)
+                AlertType.DemandToStopSpreadingReligion -> shouldOpen = addDemandContent(Demand.DoNotSpreadReligion)
+                AlertType.ReligionSpreadDespiteOurPromise -> shouldOpen = addDemandViolationNoticedContent(Demand.DoNotSpreadReligion)
+                AlertType.DemandToStopSpyingOnUs -> shouldOpen = addDemandContent(Demand.DontSpyOnUs)
+                AlertType.SpyingOnUsDespiteOurPromise -> shouldOpen = addDemandViolationNoticedContent(Demand.DontSpyOnUs)
+                AlertType.DemandToNotAttackUs -> shouldOpen = addDemandContent(Demand.DoNotAttackUs)
+                AlertType.AttackedUsDespitePromise -> shouldOpen = addDemandViolationNoticedContent(Demand.DoNotAttackUs)
+                AlertType.AcceptingDemand -> shouldOpen = addAcceptingDemandContent()
+                AlertType.RejectingDemand -> shouldOpen = addRejectingDemandContent()
+
+                AlertType.DeclarationOfFriendship -> shouldOpen = addDeclarationOfFriendshipContent()
+                AlertType.BulliedProtectedMinor, AlertType.AttackedProtectedMinor, AlertType.AttackedAllyMinor ->
+                    shouldOpen = addBulliedOrAttackedProtectedOrAlliedMinorContent()
+                AlertType.Defeated -> addDefeatedContent()
+                // We did stuff
+                AlertType.WonderBuilt -> addWonderBuiltContent()
+                AlertType.TechResearched -> addTechResearchedContent()
+                AlertType.GoldenAge -> addGoldenAgeContent()
+                AlertType.StartIntro -> addStartIntroContent()
+                AlertType.RecapturedCivilian -> shouldOpen = addRecapturedCivilianContent()
+                AlertType.GameHasBeenWon -> addGameHasBeenWonContent()
+                AlertType.Event -> shouldOpen = addEventContent()
+            }
+
+            if (shouldOpen) {
+                if (popupAlertView.noActionRequired) {
+                    clickBehindToClose = true
+                    keyShortcuts.add(KeyCharAndCode.BACK) { close() }
+                }
+                // Add buttons from getButtonActions() — defaults to getActions, with UI-specific overrides
+                val buttonActions = getButtonActions()
+                for ((text, action) in buttonActions) {
+                    addActionButton(text, action)
+                }
+
+                if (buttonActions.size == 2)
+                    equalizeLastTwoButtonWidths()
+                open()
+            } else {
+                removeAlert()
+            }
+        }
+    }
+
+    private fun topTablePaddingForEventBoard() {
+        getScrollPane()?.actor?.let { actor ->
+            if (actor is Table) actor.pad(0f)
         }
     }
 
@@ -533,6 +564,8 @@ class AlertPopup(
     }
 
     override fun close() {
+        prototypeEventBoard?.dispose()
+        prototypeEventBoard = null
         removeAlert()
         worldScreen.shouldUpdate = true
         super.close()
