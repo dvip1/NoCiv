@@ -2,7 +2,9 @@ package com.unciv.ui.screens.cityscreen
 
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton
 import com.unciv.ui.screens.worldscreen.worldmap.WorldMapRenderer3D
+import com.unciv.ui.screens.worldscreen.hud3d.CityHud
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 import com.unciv.ui.components.widgets.ZoomableScrollPane
 import com.unciv.ui.components.extensions.enableUnless
 import com.unciv.logic.automation.Automation
@@ -88,6 +90,10 @@ class CityScreen(
     /** Toggles or adds/removes all state changing buttons */
     val canChangeState = GUI.isAllowedChangeState() && !isSpying
 
+    internal val usesPrototypeHud = HudStyle.active && !isPortrait() && UncivGame.Current.worldScreen != null
+    internal var prototypeHud: CityHud? = null
+        private set
+
     // Clockwise from the top-left
 
     /** Displays current production, production queue and available productions list
@@ -168,13 +174,17 @@ class CityScreen(
 
         addTiles()
 
-        // If we are spying then we shoulden't be able to see their construction screen.
-        constructionsTable.addActorsToStage()
-        stage.addActor(cityStatsTable)
-        stage.addActor(selectedConstructionTable)
-        stage.addActor(tileTable)
-        stage.addActor(cityPickerTable)  // add late so it's top in Z-order and doesn't get covered in cramped portrait
-        stage.addActor(exitCityButton)
+        if (usesPrototypeHud) {
+            prototypeHud = CityHud(this, GUI.getWorldScreen()).also { stage.addActor(it) }
+        } else {
+            // If we are spying then we shoulden't be able to see their construction screen.
+            constructionsTable.addActorsToStage()
+            stage.addActor(cityStatsTable)
+            stage.addActor(selectedConstructionTable)
+            stage.addActor(tileTable)
+            stage.addActor(cityPickerTable)  // add late so it's top in Z-order and doesn't get covered in cramped portrait
+            stage.addActor(exitCityButton)
+        }
 
         cityView.updateCityStats()
         updateSync() // NOT async since that gives a "visual flash" when entering the city
@@ -212,6 +222,11 @@ class CityScreen(
     }
     
     internal fun updateSync(){
+        if (prototypeHud != null) {
+            prototypeHud!!.update()
+            updateTileGroups()
+            return
+        }
         constructionsTable.isShown = !isSpying
         constructionsTable.update(selectedConstruction)
         updateWithoutConstructionAndMap()
@@ -221,6 +236,10 @@ class CityScreen(
     }
 
     internal fun updateWithoutConstructionAndMap() {
+        if (prototypeHud != null) {
+            prototypeHud!!.update()
+            return
+        }
         // Bottom right: Tile or selected construction info
         tileTable.update(selectedTile)
         tileTable.setPosition(stage.width - posFromEdge, posFromEdge, Align.bottomRight)
@@ -315,7 +334,17 @@ class CityScreen(
         }
 
         mapScrollPane.projection3D?.updateMap(viewingCiv)
+        val proto = prototypeHud
+        val currentNextTile = if (proto != null) cityView.chooseNewTileToOwn() else nextTileToOwn
+        val buyLandMode = proto?.mode == CityHud.Mode.Land
+        val cultureTurns = proto?.cultureExpansionTurns() ?: 0
         for (tileGroup in tileGroups) {
+            if (proto != null) {
+                tileGroup.prototypeBuyLandMode = buyLandMode
+                tileGroup.prototypeSelectedTile = proto.chosenLandTile
+                tileGroup.prototypeNextCultureTile = currentNextTile
+                tileGroup.prototypeCultureTurns = cultureTurns
+            }
             tileGroup.update(cityView.viewingCiv())
             tileGroup.layerMisc.removeHexOutline()
             if (isSpying) continue // the rest is only for own cities
@@ -324,7 +353,9 @@ class CityScreen(
                 displayTutorial(TutorialTrigger.CityTileBlockade)
 
             when {
-                tileGroup.tileView == nextTileToOwn ->
+                buyLandMode && tileGroup.tileView == proto.chosenLandTile ->
+                    tileGroup.layerMisc.addHexOutline(Color.WHITE.cpy().apply { a = 0.85f })
+                tileGroup.tileView == currentNextTile ->
                     // In 3D it also covers the ground
                     tileGroup.layerMisc.addHexOutline(colorFromRGB(200, 20, 220).apply { if (tileGroup.isLandscape3D) a = 0.35f })
                 /** Support for [UniqueType.CreatesOneImprovement] */
@@ -472,6 +503,7 @@ class CityScreen(
             updateAsync()
 
         } else if (tileGroup.tileState == CityTileState.PURCHASABLE) {
+            if (prototypeHud?.onTileClicked(tileGroup.tileView) == true) return
             askToBuyTile(tileGroup.tileView)
         }
     }
@@ -550,6 +582,7 @@ class CityScreen(
             return
         }
 
+        if (prototypeHud?.onTileClicked(tileGroup.tileView) == true) return
         selectTile(tileGroup.tileView)
         updateAsync()
     }
@@ -633,6 +666,7 @@ class CityScreen(
     override fun recreate(): BaseScreen = CityScreen(cityView, selectedConstruction, selectedTile, previousMap = mapScrollPane)
 
     override fun dispose() {
+        prototypeHud?.dispose()
         cityAmbiencePlayer?.dispose()
         fireworks?.dispose()
         super.dispose()

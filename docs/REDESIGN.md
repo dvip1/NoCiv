@@ -12,10 +12,11 @@
 - The late-game baseline used 140, 164 and 219 draw calls at near, middle and far zoom. After the parts it used 146, 169 and 223. The map run used 140, 163 and 218. After step 3 it used 139, 162 and 219.
 - Rebuilt the map’s top strip, shortcuts, tracker, known empires, three-news stack, turn dial, tile readout, map shelf, world map, city labels and unit flags with current game state.
 - Rebuilt the unit panel (single, multi-unit group, city, spy), steel order discs with the More orders walnut board, the walnut combat forecast board (hiding the unit panel while open), and the Build and Promotion walnut drawers.
-- Verified all seven unit states at 1600 × 900, 1280 × 720 and under `--stress` (15 cities, 40 notices), plus `--layout` (including 700 × 900 upright) and `--2d --screens` with zero failures. Exercised More orders, Build toggle, Promotion selection/confirm enablement, Battle Escape dismissal, and GroupPanel narrowing.
+- Rebuilt the desktop city screen (`CityHud`) with the right walnut/dark-slate panel, growth emblem ring, 6-yield bar, Build/Buy/Queue/Specialists/Land modes, citizen focus discs, building detail & sell board, live minimap shelf, and prototype map citizen discs and tile purchase badges.
+- Verified all six city states at 1600 × 900, 1280 × 720, `--stress` (15 cities, long city name) and `--city` with zero failures.
 - Reviewed seven map pairs with a fresh visual reviewer. The revision adds a news rail, tighter city plaques, a muted cartographic palette and darker parchment. The minimaps still lack the prototype's etched compass and trapezoidal viewport.
 - Kept the map's existing visible-territory and movement marks, Golden Age land lighting, and standard Settler founding via the Found City order disc (without a map-projected floating Found button).
-- The map uses current visibility for foreign territory on the inset and world map. Explored terrain remains visible. The city screen and remaining screens are next.
+- The map uses current visibility for foreign territory on the inset and world map. Explored terrain remains visible. Research and policies (step 5) are next.
 - No questions for the owner at this point.
 
 The owner likes the look of the prototype. This branch (`redesign`) builds it into the game, screen by screen. It is not part of the next release and is only merged when the owner says so.
@@ -37,8 +38,8 @@ To click through it: `cd prototype && python3 server.py`, then http://localhost:
 
 *Whoever works on this keeps this part up to date with every commit, so that anybody can go on from here.*
 
-- **Now:** steps 0–3 are implemented. [Unit panel](redesign/map-unit.jpg), [combat forecast](redesign/units-attack.jpg), [build drawer](redesign/units-build.jpg), [promotion drawer](redesign/units-promote.jpg), and [unit group](redesign/units-group.jpg).
-- **Next:** step 4, the city screen.
+- **Now:** steps 0–4 are implemented. [City screen](redesign/city.jpg), [buy](redesign/city-buy.jpg), [queue](redesign/city-queue.jpg), [specialists](redesign/city-specialists.jpg), and [land](redesign/city-land.jpg).
+- **Next:** step 5, science and culture.
 
 ## How to work
 
@@ -125,9 +126,9 @@ In the order in which a player sees things. Stopping after any of them must leav
 - [x] What a worker can build, promotions: `ImprovementDrawer`, `PromotionDrawer`
 
 ### 4. The city (`screens/city.js`)
-- [ ] Panel, what it can build, what it builds: `CityScreen`, `CityProductionPanel`, `CityStatsTable`, `ConstructionInfoCard`
-- [ ] Buying, the queue, specialists and buildings, land
-- [ ] Citizens on their land: `CityMapHolder` and the tile groups of the city
+- [x] Panel, what it can build, what it builds: `CityScreen`, `CityProductionPanel`, `CityStatsTable`, `ConstructionInfoCard`
+- [x] Buying, the queue, specialists and buildings, land
+- [x] Citizens on their land: `CityMapHolder` and the tile groups of the city
 
 ### 5. Science and culture
 - [ ] Research: `TechPickerScreen`, `TechButton`

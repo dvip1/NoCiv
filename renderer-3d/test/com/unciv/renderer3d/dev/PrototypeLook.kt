@@ -594,26 +594,75 @@ internal class PrototypeLook(private val options: Map<String, String>) {
 
     private fun registerCity() {
         screenRoute("city") { CityScreen(view.getCityView(capital)) }
-        screenRoute("city-newyork") { CityScreen(view.getCityView(civ.cities[1])) }
-        screenRoute("city-buy") { CityScreen(view.getCityView(capital), civ.gameInfo.ruleset.buildings.getValue("Monument")) }
-        screenRoute("city-land") {
+        route("city-newyork") {
+            prepare()
+            val ny = civ.cities[1]
+            onGL { map.setCenterPosition(ny.location, immediately = true, selectUnit = false) }
+            show("city-newyork") { CityScreen(view.getCityView(ny)) }
+        }
+        route("city-buy") {
+            prepare()
+            val previous = onGL { screen.also { game.pushScreen { CityScreen(view.getCityView(capital), civ.gameInfo.ruleset.buildings.getValue("Monument")) } } }
+            waitFor("city-buy", 15) { screen is CityScreen || screen is CrashScreen }
+            try {
+                if (onGL { (screen as? CityScreen)?.usesPrototypeHud == true }) clickNamed("city-toggle-buy")
+                shot("city-buy")
+            } finally {
+                onGL { game.popScreen() }
+                waitFor("previous screen") { screen === previous }
+            }
+        }
+        route("city-land") {
+            prepare()
+            onGL { map.setCenterPosition(cityTile.position, immediately = true, selectUnit = false) }
             val city = view.getCityView(capital)
             val tile = cityTile.getTilesAtDistance(2).map { view.getTile(it) }.first { city.canBuyTile(it) }
-            CityScreen(city, initSelectedTile = tile)
+            show("city-land") { CityScreen(city, initSelectedTile = tile) }
         }
         route("city-queue") {
             prepare()
-            onGL { for (item in listOf("Archer", "Granary", "Worker")) capital.cityConstructions.addToQueue(item) }
-            show("city-queue") { CityScreen(view.getCityView(capital)) }
-            onGL { capital.cityConstructions.removeAll(); capital.cityConstructions.addToQueue("Monument") }
+            onGL { for (item in listOf("Worker", "Granary", "Shrine", "Warrior")) capital.cityConstructions.addToQueue(item) }
+            val previous = onGL { screen.also { game.pushScreen { CityScreen(view.getCityView(capital)) } } }
+            waitFor("city-queue", 15) { screen is CityScreen || screen is CrashScreen }
+            try {
+                if (onGL { (screen as? CityScreen)?.usesPrototypeHud == true }) clickNamed("city-queue-toggle")
+                shot("city-queue")
+            } finally {
+                onGL { game.popScreen() }
+                waitFor("previous screen") { screen === previous }
+                onGL { capital.cityConstructions.removeAll(); capital.cityConstructions.addToQueue("Monument") }
+            }
         }
         route("city-specialists") {
             prepare()
-            show("city-specialists") {
-                capital.cityConstructions.addBuilding("University")
-                CityScreen(view.getCityView(capital)).also {
-                    it.stage.actors.filterIsInstance<Group>().forEach { group -> openSpecialists(group) }
+            onGL {
+                for (b in listOf("University", "Market", "Workshop")) capital.cityConstructions.addBuilding(b)
+                capital.population.specialistAllocations.add("Scientist", 1)
+                capital.cityStats.update()
+            }
+            val previous = onGL {
+                screen.also {
+                    game.pushScreen {
+                        CityScreen(view.getCityView(capital)).also {
+                            it.stage.actors.filterIsInstance<Group>().forEach { group -> openSpecialists(group) }
+                        }
+                    }
                 }
+            }
+            waitFor("city-specialists", 15) { screen is CityScreen || screen is CrashScreen }
+            try {
+                if (onGL { (screen as? CityScreen)?.usesPrototypeHud == true }) {
+                    clickNamed("city-mode-specialists")
+                    shot("city-specialists")
+                    clickNamed("city-standing-University")
+                    check(onGL { stageActors().any { it.name == "city-one-building" } }) { "Building detail board did not open" }
+                    clickNamed("city-focus-science")
+                } else {
+                    shot("city-specialists")
+                }
+            } finally {
+                onGL { game.popScreen() }
+                waitFor("previous screen") { screen === previous }
             }
         }
     }

@@ -33,6 +33,7 @@ import com.unciv.view.ForeignCivView
 internal class MapShortcuts(private val world: WorldScreen) : Table() {
     private val board = Board(Align.bottomRight)
     private val tracker = WorldTracker(world)
+    var showTracker: Boolean = true
 
     init {
         left().top()
@@ -60,7 +61,7 @@ internal class MapShortcuts(private val world: WorldScreen) : Table() {
     }
 
     fun update() {
-        tracker.update()
+        if (showTracker) tracker.update() else tracker.isVisible = false
         val trackerCell = getCell(tracker)
         if (tracker.isVisible) trackerCell.height(tracker.prefHeight)
         else trackerCell.height(0f)

@@ -61,7 +61,10 @@ class TileLayerCityButton(tileGroup: TileGroup, size: Float) : TileLayer(tileGro
     }
 
     override fun doUpdate(viewingCiv: CivView?) {
-        if (tileGroup !is WorldTileGroup) return
+        val showOnCityScreen = tileGroup is com.unciv.ui.components.tilegroups.CityTileGroup &&
+            tileGroup.isLandscape3D && com.unciv.ui.screens.worldscreen.hud3d.HudStyle.active &&
+            tileGroup.tileView.isCityCenter()
+        if (tileGroup !is WorldTileGroup && !showOnCityScreen) return
 
         val cityView = tileGroup.tileView.owningCity()
 
@@ -80,11 +83,13 @@ class TileLayerCityButton(tileGroup: TileGroup, size: Float) : TileLayer(tileGro
         if (cityButton == null) {
             cityButtonWrapper = Group().apply {
                 isTransform = false
-                touchable = Touchable.childrenOnly
+                touchable = if (showOnCityScreen) Touchable.disabled else Touchable.childrenOnly
                 setPosition(tileX, tileY)
                 setOrigin(size / 2f, size / 2f)
             }
-            cityButton = CityButton(cityView, tileGroup)
+            cityButton = CityButton(cityView, tileGroup).apply {
+                if (showOnCityScreen) touchable = Touchable.disabled
+            }
             cityButtonWrapper!!.addActor(cityButton!!)
             if (tileGroup.isLandscape3D)
                 anchor = WorldMapProjection3D.Anchor(tileGroup).apply { addActor(cityButtonWrapper) }

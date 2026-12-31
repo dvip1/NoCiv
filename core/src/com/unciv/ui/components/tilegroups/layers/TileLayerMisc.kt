@@ -49,7 +49,7 @@ class TileLayerYield(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, s
 
     private fun getOrCreateYields(): YieldGroup {
         if (yields == null) {
-            val usePlaques = tileGroup.isLandscape3D && tileGroup is WorldTileGroup &&
+            val usePlaques = tileGroup.isLandscape3D && (tileGroup is WorldTileGroup || tileGroup is CityTileGroup) &&
                 com.unciv.ui.screens.worldscreen.hud3d.HudStyle.active
             yields = YieldGroup(usePlaques).apply {
                 isVisible = false
