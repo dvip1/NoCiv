@@ -25,6 +25,6 @@ export const Page=p=>{
   const[more,show]=useState(false),setMore=on=>{show(on);p.point(on?'hold':null)}   // what is explained first
   useEscape(more,()=>setMore(false))
   // the picture shows the orders, not what the page "Display" shows
-  const now={...p.now,yields:false,worked:false,map3d:true,size:2,text:100}
+  const now={...p.now,yields:false,worked:false,size:2,text:100}
   return html`<${Board} x=36 y=32 w=684 h=734 screws="tl tr bl br">${more?html`<${Rare} ...${p}/>`:html`<${Main} ...${p}/>`}<//>
     <${GameView} now=${now} at=${p.at} orders/><${Meaning} id=${p.at}/><${Low} p=${p} more=${more} setMore=${setMore}/>`}

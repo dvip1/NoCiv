@@ -131,8 +131,6 @@ internal object DesktopLauncher {
         if (settings.isFreshlyCreated) {
             settings.screenSize = ScreenSize.Large // By default we guess that Desktops have larger screens
             settings.windowState = WindowState(maximumWindowBounds)
-            settings.worldMap3D = canHaveOpenGL3 // Only for new players, everybody else keeps the map they have
-            settings.mustChooseMapQuality3D = true
 
             FileHandle(dataDirectory + File.separator + SETTINGS_FILE_NAME).writeString(json().toJson(settings), false, Charsets.UTF_8.name()) // so when we later open the game we get fullscreen
         }
@@ -153,7 +151,8 @@ internal object DesktopLauncher {
 
         // HardenGdxAudio extends Lwjgl3Application, and the Lwjgl3Application constructor runs as long as the game runs
         val game = DesktopGame(config, customDataDir)
-        if (settings.worldMap3D && canHaveOpenGL3) runWithOpenGL3(game, config)
+        // The classic map is only for computers which can't do more, and for graphics drivers which only seem to
+        if (canHaveOpenGL3 && "--2d" !in arg) runWithOpenGL3(game, config)
         else HardenGdxAudio(game, config)
         exitProcess(0)
     }

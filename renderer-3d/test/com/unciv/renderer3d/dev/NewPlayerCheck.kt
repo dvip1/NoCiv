@@ -87,7 +87,7 @@ internal object NewPlayerCheck {
         Thread.sleep(2500)
         capture("main-menu")
         checkTexts("main menu")
-        check("3D is on for new players", onGL { UncivGame.Current.settings.worldMap3D && UncivGame.Current.canShowWorldMap3D == true })
+        check("3D is on for new players", onGL { WorldMapRenderer3D.isExpected() })
         check("no multiplayer in the main menu", onGL { find(screen.stage.root) { it is Label && it.text.toString() == "Multiplayer" }.none() })
         check("nothing to resume, and no saves are listed", onGL { UncivGame.Current.files.run { !autosaves.autosaveExists() && getSaves().none() } })
 

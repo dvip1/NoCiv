@@ -7,7 +7,7 @@ All ideas for NoCiv, in detail. What is being done now is in the [release plan](
 **3D world map**
 - [x] Continuous terrain with hills, mountains, rivers, coasts and animated water; forests, jungles and grass; parchment for unexplored land and faded colors for explored land out of sight
 - [x] Borders, movement range, paths and arrows that follow the ground
-- [x] Wrapping maps, clicks, dragging and undo; the classic 2D map can be switched back on at any time
+- [x] Wrapping maps, clicks, dragging and undo; the classic 2D map where a computer can't show it
 - [x] Camera rotation, with a compass on the minimap
 - [x] Light and haze by region, cloud shadows, gulls, chimney smoke
 

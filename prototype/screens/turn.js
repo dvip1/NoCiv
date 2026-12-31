@@ -5,7 +5,7 @@ import {Board,Well} from '../ui/board.js'
 import {Disc,Nation} from '../ui/disc.js'
 import {Thing} from '../ui/thing.js'
 import {nations,play,now as today} from '../data/game.js'
-import {tileAt,at,battle,camps,newsOf,review,others,ours,promotions,archerHere} from '../data/moments.js'
+import {tileAt,at,battle,camps,newsOf,review,others,ours,promotions} from '../data/moments.js'
 import {MapView} from '../hud/map-view.js'
 import {Mark,Tiles,Troop,Greeks,quiet} from './units.js'
 css`
@@ -29,7 +29,7 @@ const People=()=>{const w=battle.warrior,a=battle.archer;return html`<div>${camp
 const Start=()=>{const[open,setOpen]=useState(true),[chosen,setChosen]=useState(newsOf()[0].at?0:null),[step,setStep]=useState(0),[read,setRead]=useState([]),news=newsOf(),ask=review(),n=news[chosen],spot=n&&n.at&&n.at[step%n.at.length]
   const pick=i=>{const o=news[i];if(o.to)return go(o.to);setStep(i==chosen?step+1:0);setChosen(i);setRead([...read,i])}
   const items=news.map((o,i)=>i==chosen&&o.at&&o.at.length>1?{...o,more:`${o.more}  ·  ${step%o.at.length+1} of ${o.at.length}`}:o)
-  return html`<${MapView} list=${[]} also=${play.passed==1?[archerHere()]:[]} tile=${spot?tileAt(spot):null} turn=${{...ask,onClick:()=>go(ask.to)}} news=${html`<${TurnNews} items=${items} chosen=${chosen} read=${read} onPick=${pick} open=${open} onFold=${()=>{quiet();setOpen(!open)}}/>`}>
+  return html`<${MapView} list=${[]} tile=${spot?tileAt(spot):null} turn=${{...ask,onClick:()=>go(ask.to)}} news=${html`<${TurnNews} items=${items} chosen=${chosen} read=${read} onPick=${pick} open=${open} onFold=${()=>{quiet();setOpen(!open)}}/>`}>
     ${spot&&html`<${Mark} tile=${spot} tone=${n.tone=='red'?'#ff9a85':'#fff'} fill=${n.tone=='red'?'#7c20202e':'#ffffff14'}/>`}<${People}/><//>`}
 
 /** The clock while the others move: whose turn it is lies in the glass, and the ring fills up, one piece for each of them */

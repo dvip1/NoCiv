@@ -57,7 +57,7 @@ const Mouse=p=>html`
     <${Groove} y=248/><${Rail} id="zoom" x=56 y=288 w=568 words=${[2,3,4,5,6]} ...${p}/>
     <${Groove} y=398/><${Rail} id="long" x=56 y=440 w=568 min=2 max=40 say=${v=>(v/10).toFixed(1)+' seconds'} ...${p}/>
     <${Rail} id="double" x=56 y=550 w=568 min=15 max=100 say=${v=>(v/100).toFixed(2)+' seconds'} ...${p}/>
-  <//><${GameView} now=${{...p.now,map3d:true}} at=${p.at} y=84/><${Meaning} id=${p.at} y=546/><${Low} p=${p}/>`
+  <//><${GameView} now=${p.now} at=${p.at} y=84/><${Meaning} id=${p.at} y=546/><${Low} p=${p}/>`
 
 export const Page=p=>{
   const[group,setGroup]=useState('map'),[all,setAll]=useState(()=>Object.fromEntries(Object.entries(keyGroups).map(([id,[,keys]])=>[id,keys])))

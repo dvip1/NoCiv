@@ -3,6 +3,7 @@ package com.unciv.ui.audio
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.files.FileHandle
 import com.unciv.UncivGame
+import com.unciv.utils.PlatformSpecific
 import yairm210.purity.annotations.Pure
 
 /** Ambient tracks for the times and the situation of the player, in addition to those in the music folder.
@@ -42,7 +43,7 @@ object PeriodMusic {
     fun getFiles(): Set<FileHandle> {
         val game = UncivGame.Current
         val civ = game.worldScreen?.viewingCiv ?: return emptySet()
-        if (!game.settings.worldMap3D || civ.isSpectator) return emptySet()
+        if (PlatformSpecific.current.canShowWorldMap3D != true || civ.isSpectator) return emptySet()
         return getPaths(civ.getEraNumber(), civ.isAtWar()).map { Gdx.files.internal(it) }.filterTo(HashSet()) { it.exists() }
     }
 }

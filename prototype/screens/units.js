@@ -19,7 +19,7 @@ import {Row} from '../ui/row.js'
 import {pictureOf} from '../ui/thing.js'
 import {washington,units,play} from '../data/game.js'
 import {item} from '../data/city.js'
-import {at,corners,outline,tiles,tileAt,ways,same,ours,first,battle,fight,building,promotions,archerHere,group,intruder} from '../data/moments.js'
+import {at,corners,outline,tiles,tileAt,ways,same,ours,first,battle,fight,building,promotions,group,intruder} from '../data/moments.js'
 css`
 .marks{position:absolute;left:0;top:0;pointer-events:none}.marks path{fill:none;stroke-linecap:round;stroke-linejoin:round}.marks .hit{pointer-events:all;fill:#0000;cursor:pointer}
 .marks .edge{stroke:#f6eedb;stroke-width:2.6;opacity:.92}.marks .dark{stroke:#0b0f08;stroke-width:5;opacity:.34}
@@ -123,7 +123,7 @@ const Building=()=>{const[open,setOpen]=useState(true),[job,setJob]=useState(nul
     <${Troop} kind="warrior" tile=${[-1,0]} health=${ours.warrior.health} tip="Warrior" onClick=${()=>go('units/move')}/><${Greeks}/><${Troop} kind="worker" tile=${building.at} tip="Worker"/>
     ${job&&html`<${Note} class="flagnote" style=${`position:absolute;left:${p[0]}px;top:${p[1]-76}px`}>${job.name}, ${job.turns} turns<//>`}<//>`}
 const Promoting=()=>{const[open,setOpen]=useState(true),[pick,setPick]=useState(null),[has,setHas]=useState(null),A=ours.archer,here=tileAt(promotions.at),heal=has&&has.name.startsWith('Heal'),U={...A,health:heal?100:A.health,orders:has?A.orders.slice(1):A.orders,land:here.name,gives:here.gives},n=promotions.list.length
-  return html`<${MapView} list=${[]} also=${[archerHere()]} tile=${here} above=${html`<${UnitPanel} unit=${U} onOrder=${o=>o.includes('promote')&&setOpen(!open)}/>${open&&!has&&html`
+  return html`<${MapView} list=${[]} tile=${here} above=${html`<${UnitPanel} unit=${U} onOrder=${o=>o.includes('promote')&&setOpen(!open)}/>${open&&!has&&html`
     <${Drawer} title="Promotion" h=${104+n*62} onClose=${()=>setOpen(false)}><${Well} x=0 y=0 w=288 h=${n*62+4} style="padding:2px 0">
       ${promotions.list.map((b,i)=>html`<${Row} size=62 name=${b.name} second=${b.words} on=${pick==b} last=${i==n-1} style="padding-left:62px" card=${()=>html`<div class="name">${b.name}</div><div class="wire"/><p style="margin:0">${b.words}.</p>${b.next.length>0&&html`<p class="quiet">Leads to ${b.next.join(', ')}</p>`}`} onClick=${()=>setPick(b)}/>`)}
       ${promotions.list.map((b,i)=>html`<div style="pointer-events:none"><div class="thing relief abs" style=${`left:7px;top:${10+i*62}px;width:46px;height:46px;background-image:url('art/${b.sign}')`}/></div>`)}<//>

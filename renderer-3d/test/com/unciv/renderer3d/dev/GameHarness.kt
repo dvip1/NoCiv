@@ -111,13 +111,14 @@ object GameHarness {
             onGL { Gdx.app.exit() }
         }
         val launcher = Class.forName("com.unciv.app.desktop.DesktopLauncher")
-        launcher.getMethod("main", Array<String>::class.java).invoke(null, if (isNewPlayer) emptyArray<String>() else arrayOf("--data-dir=$dataDir"))
+        launcher.getMethod("main", Array<String>::class.java).invoke(null, if (isNewPlayer) emptyArray<String>()
+            else listOfNotNull("--data-dir=$dataDir", "--2d".takeIf { "2d" in options }).toTypedArray())
         exitProcess(0)
     }
 
     private fun writeSettings(dataDir: File, options: Map<String, String>) {
         val settings = GameSettings().apply {
-            worldMap3D = "2d" !in options
+            mustChooseMapQuality3D = false
             options["quality"]?.let { worldMap3DQuality = GameSettings.MapQuality3D.valueOf(it) }
             showTutorials = false
             screenSize = GameSettings.ScreenSize.valueOf(options["ui"] ?: "Large")
@@ -887,12 +888,10 @@ object GameHarness {
         time("world screen update", 1) { with(WorldMapTileUpdater) { map.updateTiles(civView) } }
     }
 
-    /** Like the checkbox in the options */
+    /** The game goes on in 2D if 3D fails, and everything of it is gone */
     private fun checkToggle() {
-        val settings = UncivGame.Current.settings
-        val initial = settings.worldMap3D
-        for (value in listOf(!initial, initial)) {
-            settings.worldMap3D = value
+        for (value in listOf(false, true)) {
+            WorldMapRenderer3D.isTurnedOff = !value
             runBlocking { UncivGame.Current.reloadWorldscreen() }
             settle("switched to ${if (value) "3D" else "2D"}")
             closePopups()

@@ -99,13 +99,15 @@ interface WorldMapRenderer3D : Disposable {
         private var instance: WorldMapRenderer3D? = null
         private var hasFailed = false
 
+        /** For tests: 2D is what remains if a computer can't do 3D */
+        internal var isTurnedOff = false
+
         /** Whether the map will be in 3D, as far as known before [getIfEnabled] */
-        fun isExpected() = !hasFailed && UncivGame.Current.settings.worldMap3D && PlatformSpecific.current.canShowWorldMap3D == true
+        fun isExpected() = !hasFailed && !isTurnedOff && PlatformSpecific.current.canShowWorldMap3D == true
 
         /** @return The shared renderer, or `null` if the map should be shown in 2D */
         fun getIfEnabled(): WorldMapRenderer3D? {
-            if (!UncivGame.Current.settings.worldMap3D) release()
-            // Turned on just now, but the window was made without what 3D needs: wait for the restart the options ask for
+            if (isTurnedOff) release()
             else if (PlatformSpecific.current.canShowWorldMap3D != true) return null
             else if (instance == null && !hasFailed) try {
                 instance = PlatformSpecific.current.createWorldMapRenderer3D()

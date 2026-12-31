@@ -17,7 +17,6 @@ export const autosaves=[[29,'2840 BC','21:13'],[28,'2880 BC','21:11'],[27,'2920 
 
 // ---- Options. Every one is a setting of the game: ui/popups/options/*Tab.kt. id: [name on the board, what it does, how it stands at the start]
 export const options={
-  map3d:['3D map','Shows the world as a landscape with models. When off, it is a flat map made of tiles.',true],
   quality:['Quality','Shadows, water, edges and everything that grows. Choose a lower one if the map does not move smoothly.',2],
   animate:['Animate the map','Moving water, smoke, birds and units that do not stand still.',true],
   fastFights:['Fast fights','Shortens attacks, for long wars.',false],

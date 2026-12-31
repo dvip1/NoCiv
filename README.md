@@ -7,7 +7,7 @@ A free, open source, turn-based strategy game about building an empire, from the
 - A landscape with hills, mountains, rivers, forests and seas, where cities grow and change with their era and region
 - Units as small groups of figures that march, fight and fall
 - An interface made for a large screen and a mouse, which explains its numbers
-- Runs on modest computers: it chooses its quality by itself, and has a classic 2D map as well
+- Runs on modest computers: it chooses its quality by itself
 
 | | |
 |---|---|
@@ -24,7 +24,7 @@ cd NoCiv
 ./gradlew :desktop:run
 ```
 
-On Windows, the last one is `gradlew.bat :desktop:run`. If you had Unciv settings there already, turn the 3D map on under Options, Graphics.
+On Windows, the last one is `gradlew.bat :desktop:run`.
 
 **This is an early version.** It has only been tested on Linux so far. It should run on Windows, and macOS only has the 2D map. The 3D map needs OpenGL 3.3, which computers since about 2012 have. Single player and hotseat only, no online multiplayer. Please [report](https://github.com/dvip1/NoCiv/issues) what doesn't work, and whether it does on your computer.
 

@@ -1,4 +1,4 @@
-// The small map with its shelf: what the map shows, the world map, the map without 3D. The frame is one rendered piece (from the earlier prototype, nociv-wireframe/look/mini.py).
+// The small map with its shelf: what the map shows, the world map. The frame is one rendered piece (from the earlier prototype, nociv-wireframe/look/mini.py).
 import {html,css,part,useState} from '../ui/base.js'
 import {Board,Well,Note} from '../ui/board.js'
 import {Disc,Amount} from '../ui/disc.js'
@@ -16,9 +16,9 @@ export const frameOf=(view,x,y,k)=>'M'+view.map(p=>`${((p[0]-x)*k).toFixed(1)} $
 export const kinds=[['yields','Yields'],['worked','Citizens'],['res','Resources'],['impr','Improvements'],['moves','Movement']]
 export const MapShows=part(import.meta.url,'MapShows',({shows,onChange})=>html`<${Board} class="shows" x=8 y=466 w=176 h=212><div class="abs" style="left:14px;top:213px;width:16px;height:9px;background:#8a744b;clip-path:polygon(0 0,100% 0,50% 100%)"/>
   ${kinds.map(([k,t],i)=>html`<div class=${'line'+(shows[k]?' on':'')} style=${i?'':'margin-top:8px'} onClick=${()=>onChange({...shows,[k]:!shows[k]})}><${Disc} icon=${'show-'+k} tone=${shows[k]?'on':'off'} size=34/>${t}</div>`)}<//>`)
-/** open = shows | world: which of them is lit. turnTo(what) opens or closes it. Without onShows or onFlat (in a city) these two are not there. first: the first turn, almost nothing is known, so there is no world map yet */
-export const MiniMap=part(import.meta.url,'MiniMap',({view=0,shows,onShows,open,turnTo,flat,onFlat,tile,first})=>{const[world_,setWorld]=useState(false),toWorld=turnTo?()=>turnTo('world'):()=>setWorld(!world_)
-  const shelf=[onShows&&['options','What the map shows',open=='shows',()=>turnTo('shows')],!first&&['world','World map',open=='world'||world_,toWorld],onFlat&&['flat','Flat map, without 3D',flat,onFlat]].filter(Boolean)
+/** open = shows | world: which of them is lit. turnTo(what) opens or closes it. Without onShows (in a city) the first is not there. first: the first turn, almost nothing is known, so there is no world map yet */
+export const MiniMap=part(import.meta.url,'MiniMap',({view=0,shows,onShows,open,turnTo,tile,first})=>{const[world_,setWorld]=useState(false),toWorld=turnTo?()=>turnTo('world'):()=>setWorld(!world_)
+  const shelf=[onShows&&['options',null,open=='shows',()=>turnTo('shows')],!first&&['world','World map',open=='world'||world_,toWorld]].filter(Boolean)
   return html`<div class="minimap">${first?html`<div class="land" style="background-image:url(art/moments/first-small.jpg);cursor:default"/>`:html`<div class="land" onClick=${toWorld}><svg width="308" height="150"><path d=${frameOf(world.views[view],cx,cy,308/cw)} fill="#fff3" stroke="#fff" stroke-width="1.6"/></svg></div>`}<div class="frame"/>
   ${shelf.map(([icon,name,on,f],i)=>html`<${Disc} icon=${icon} tone=${on?'on':'blue'} size=36 x=${30+i*46} y=717 tip=${name} onClick=${f}/>`)}
   ${open=='shows'?html`<${MapShows} shows=${shows} onChange=${onShows}/>`:tile&&html`<${Note} x=6 y=634 h=52 style="padding:0 7px;min-width:170px"><div style="margin-top:-1px;font-weight:500">${tile.name}</div><div class="row" style="gap:12px;margin-top:-1px">${Object.entries(tile.gives).map(([g,n])=>html`<${Amount} of=${g} size=19 plain>${n}<//>`)}</div><//>`}

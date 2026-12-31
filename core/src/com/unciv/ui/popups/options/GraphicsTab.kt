@@ -9,7 +9,6 @@ import com.unciv.models.tilesets.TileSetCache
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.images.ImageGetter
-import com.unciv.ui.popups.ToastPopup
 import com.unciv.utils.Display
 import com.unciv.utils.PlatformSpecific
 import com.unciv.utils.ScreenMode
@@ -67,31 +66,17 @@ internal class GraphicsTab(
     }
 
     private fun addMap3DOptions() {
-        // null where this doesn't exist at all, false where it needs a restart
-        val canShowWorldMap3D = PlatformSpecific.current.canShowWorldMap3D ?: return
-        fun getProblem() = when {
-            !settings.worldMap3D -> "Only for the 3D map."
-            !canShowWorldMap3D -> "You need to restart the game for this change to take effect."
-            else -> null
-        }
-
+        if (PlatformSpecific.current.canShowWorldMap3D != true) return
         addHeader("3D map")
-        addCheckbox("Show the world map in 3D", settings.worldMap3D,
-            "Shows the world as a landscape with models. When off, it is a flat map made of tiles.",
-            note = if (canShowWorldMap3D) RELOADS else "Needs a restart.") {
-            settings.worldMap3D = it
-            if (canShowWorldMap3D) reloadWorldAndOptions()
-            else if (it) ToastPopup("You need to restart the game for this change to take effect.", optionsPopup.stageToShowOn)
-        }
         addSelectBox("Quality of the 3D map", settings::worldMap3DQuality, GameSettings.MapQuality3D.entries,
             "Sets the detail of shadows, water, edges and everything that grows. Choose a lower one if the map does not move smoothly. For new players, the game finds the best one for this computer by itself.",
-            defaultSettings.worldMap3DQuality, blocked = ::getProblem) { _, _ -> settings.mustChooseMapQuality3D = false }
+            defaultSettings.worldMap3DQuality) { _, _ -> settings.mustChooseMapQuality3D = false }
         addCheckbox("Animate the 3D map", settings::animateWorldMap3D,
-            "Moving water, smoke, birds and units that do not stand still.", defaultSettings.animateWorldMap3D, blocked = ::getProblem)
+            "Moving water, smoke, birds and units that do not stand still.", defaultSettings.animateWorldMap3D)
         addCheckbox("Fast combat animations on the 3D map", settings::fastCombat3D,
-            "Shortens attacks, for long wars.", defaultSettings.fastCombat3D, blocked = ::getProblem)
+            "Shortens attacks, for long wars.", defaultSettings.fastCombat3D)
         addCheckbox("Show icons of improvements on the 3D map", settings::showImprovementIcons3D,
-            "Also for those that can be seen as models.", defaultSettings.showImprovementIcons3D, updateWorld = true, blocked = ::getProblem)
+            "Also for those that can be seen as models.", defaultSettings.showImprovementIcons3D, updateWorld = true)
     }
 
     private fun addScreenModeSelectBox() {

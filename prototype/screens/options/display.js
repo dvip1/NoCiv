@@ -6,11 +6,11 @@ import {Switch,Sign,Rail,Choice,Groove,Meaning,Low} from './instruments.js'
 import {GameView} from './view.js'
 
 /** The options of this page: Reset takes back these. The first one is explained when nothing is pointed at */
-export const ids=['map3d','animate','quality','size','text','window','yields','worked','res','icons',
+export const ids=['animate','quality','size','text','window','yields','worked','res','icons',
   'fastFights','minimap','improvementIcons','zoomButtons','continuous','alternative','pixel','tiles','figures']
 
 const Main=p=>html`
-  <${Switch} id="map3d" x=112 y=36 large ...${p}/><${Switch} id="animate" x=284 y=36 large ...${p}/>
+  <${Switch} id="animate" x=198 y=36 large ...${p}/>
   <${Rail} id="quality" x=404 y=78 w=220 words=${['Low','Medium','High','Ultra']} ...${p}/>
   <${Groove} y=246/>
   <${Rail} id="size" x=56 y=284 w=568 words=${sizes} ...${p}/>

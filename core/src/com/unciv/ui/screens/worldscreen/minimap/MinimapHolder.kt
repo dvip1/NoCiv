@@ -158,7 +158,7 @@ class MinimapHolder(val mapHolder: WorldMapHolder) : Table(), Disposable {
         }
         shelf.add(Table().apply {
             top().left().pad(p(9f), p(12f), 0f, 0f)
-            add(Disc("options-blue", 36f, "OtherIcons/Settings", "What the map shows") {
+            add(Disc("options-blue", 36f, "OtherIcons/Settings") {
                 if (optionsOpen) closeMapOptions()
                 else {
                     optionsOpen = true
@@ -168,14 +168,10 @@ class MinimapHolder(val mapHolder: WorldMapHolder) : Table(), Disposable {
                 }
             }.apply { name = "map-options" }).size(p(36f)).padRight(p(10f))
             add(Disc("world-blue", 36f, "OtherIcons/World", "World map") { openWorldMap() }
-                .apply { name = "map-world" }).size(p(36f)).padRight(p(10f))
-            add(Disc("flat-blue", 36f, "OtherIcons/Map", "Flat map, without 3D") {
-                worldScreen.game.settings.worldMap3D = false
-                Concurrency.run("Use flat map") { worldScreen.game.reloadWorldscreen() }
-            }).size(p(36f))
+                .apply { name = "map-world" }).size(p(36f))
             add().growX()
             row()
-            add().colspan(4).grow()
+            add().colspan(3).grow()
         })
         shelf.add(Table().apply {
             add(getCornerHandleIcon()).size(p(20f)).top().right().pad(p(52f), 0f, 0f, p(21f))

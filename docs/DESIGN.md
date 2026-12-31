@@ -31,6 +31,7 @@ In `core/src/com/unciv/ui`:
 | Buttons for the large screens, next policy and golden age | `hud3d/Tracker3D.kt` |
 | Row with name, control, explanation, default | `popups/options/OptionRow.kt` |
 | Reasons of disabled buttons | `disable(reason)`, `enableUnless(reason)` |
+| What appears on pointing at something | `hover`, `hoverCard`, `hoverIfCut` in `hud3d/HoverCard.kt`, `addTooltip` elsewhere |
 
 ## When it applies
 
@@ -61,7 +62,7 @@ Scripted games take pictures and click through the screens, with settings and sa
 | `--layout`, `--sizes=1600x900,700x900` | Buttons and goals below the top bar, clicked one after the other |
 | `--whole-game` | A game to the last era, played by the computer (some minutes) |
 | `--benchmark` | How fast it is, see [Performance](PERFORMANCE.md) (5 minutes) |
-| `--2d`, `--hotseat` | The flat map, two players |
+| `--2d`, `--hotseat` | The flat map of computers which can't show the 3D map, two players |
 | `--ui=Small`, `--window=700x1000` | Together with the others: size of the interface and the window |
 
 Look at the pictures, not only at the result. Then run the unit tests. `TranslationTests` fails if a text is in `template.properties` twice.

@@ -9,6 +9,7 @@ import com.unciv.UncivGame
 import com.unciv.logic.map.HexCoord
 import com.unciv.logic.map.TileMap
 import com.unciv.models.UncivSound
+import com.unciv.models.metadata.GameSettings
 import com.unciv.renderer3d.map.CityStyle
 import com.unciv.renderer3d.map.HexGeometry
 import com.unciv.renderer3d.map.OverlayGrid
@@ -63,7 +64,7 @@ class GameMapRenderer3D : WorldMapRenderer3D {
     init {
         val settings = UncivGame.Current.settings
         if (settings.mustChooseMapQuality3D) {
-            settings.worldMap3DQuality = QualityChooser.choose(renderer)
+            if (settings.worldMap3DQuality == GameSettings().worldMap3DQuality) settings.worldMap3DQuality = QualityChooser.choose(renderer)
             settings.mustChooseMapQuality3D = false
             settings.save()
         }

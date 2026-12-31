@@ -45,7 +45,7 @@ internal object MenusCheck {
         Show long-press indicators;Show zoom buttons in world screen;Never close popups by clicking outside;Use circles to indicate movable tiles
         Size of Unitset art in Civilopedia;Tile info pane position;Show unit movement arrows;Show suggested city locations for units that can found cities
         Show tile yields;Show worked tiles;Show resources and improvements;Show pixel improvements;Unit icon opacity;Continuous rendering
-        Enable alternative rendering;Animate Unit movement button;Animate Unit actions menu;Show the world map in 3D;Quality of the 3D map
+        Enable alternative rendering;Animate Unit movement button;Animate Unit actions menu;Quality of the 3D map
         Animate the 3D map;Fast combat animations on the 3D map;Show icons of improvements on the 3D map;Check for idle units
         'Next unit' button cycles idle units;Show Small Skip/Cycle Unit Button;Auto Unit Cycle;Cycle idle units by distance;Move units with a single click
         Move units by holding the mouse button;Order trade offers by amount;Ask for confirmation when pressing next turn;Notifications log max turns

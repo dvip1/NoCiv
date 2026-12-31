@@ -45,7 +45,7 @@ const EndTurn=()=>html`<${Note} x=1130 y=742 w=262 h=106 style="padding:8px;text
 
 /** now: how the options stand. at: the one that is pointed at. orders: show where units can go */
 export const GameView=part(import.meta.url,'GameView',({now,at,orders,y=32})=>{
-  const[mx,my,k]=CUTS[at]||MAP,cut=CUTS[at],flat=!now.map3d||FLAT.includes(at),large=SIZE[now.size]
+  const[mx,my,k]=CUTS[at]||MAP,cut=CUTS[at],flat=FLAT.includes(at),large=SIZE[now.size]
   const shows={yields:now.yields,worked:now.worked,res:now.res}
   const text=[['s',14.5],['m',16],['l',18]].map(([n,v])=>`--${n}:${v*now.text/100}px`).join(';')
   const move=`transform:translate(${W/2-mx*k}px,${H/2-my*k}px) scale(${k})`
@@ -55,7 +55,7 @@ export const GameView=part(import.meta.url,'GameView',({now,at,orders,y=32})=>{
       ${flat?html`<${FlatMap} shows=${shows} set=${now.tiles}/>`:html`<${Scene} shows=${shows}/>`}
       ${orders&&!Object.values(CORNER).includes(cut)&&html`<${Orders} now=${now}/>`}
       ${cut==CORNER.topleft&&html`<div class="hudpart" style=${grow('0 0')}><${Tracker} y=40/><${TopBar}/></div>`}
-      ${cut==CORNER.bottomleft&&now.minimap&&html`<div class="hudpart" style=${grow('0 100%')}><${MiniMap} onShows=${()=>{}} onFlat=${()=>{}}/></div>`}
+      ${cut==CORNER.bottomleft&&now.minimap&&html`<div class="hudpart" style=${grow('0 100%')}><${MiniMap} onShows=${()=>{}} /></div>`}
       ${cut==CORNER.bottomright&&html`<div class="hudpart" style=${grow('100% 100%')}>
         <${TurnButton} now=${orders&&!now.idle?'next':'alert'}/>${now.confirm&&!now.idle&&html`<${EndTurn}/>`}</div>`}
     </div><//>`})
