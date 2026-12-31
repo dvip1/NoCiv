@@ -27,6 +27,7 @@ Or in the background: `systemd-run --user --unit=nociv-prototype --working-direc
 | a sign the game has not, or has badly | draw it in `make/own_signs.py`, name it in `OWN_RELIEF` in `ui/thing.js` |
 | the banner of an empire | its line in `make/banners.sh` (13 seconds each) |
 | wood, brass, leather, enamel | `make/pieces.py`; its first lines say how to render each |
+| the signs on the land of the game's map | `make/ground.py`, from the goods and the flat signs |
 | which screens exist | a line in `screens/index.js` and a file in `screens/`; a way to it, for example in `hud/more.js` |
 
 **You don't know which file?** Press **E** on any screen and point at the thing: it tells you its name and its file. You can also move it with the mouse or the arrow keys, and change its words. What you change there is kept in `data/edits.json` until somebody writes it into the file.

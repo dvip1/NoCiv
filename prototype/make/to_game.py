@@ -59,7 +59,7 @@ PARTS = [
         "science-sky", "policies-violet", "faith-slate", "castle-blue", "units-grey", "chart-brown",
         "bell-blue", "politics-blue", "archer-red", "build-steel", "alert-blue", "more-blue",
         "trade-blue", "wonders-blue", "resources-blue", "talk-blue",
-        "world-blue", "options-blue", "flat-blue", "worked-blue",
+        "world-blue", "options-blue", "worked-blue",
         "auto-steel", "more-steel", "more-on", "out-steel", "skip-steel", "sleep-steel",
         "tile-on", "tile-off", "land-blue", "land-on", "specialists-blue", "specialists-on", "plus-blue",
     )),
@@ -168,7 +168,7 @@ def main():
         "painted/improvement/*.webp", "painted/unit/*.webp", "painted/building/*.webp", "relief/promotion/*.webp",
         "painted/tech/*.webp", "culture/policy/*.webp", "painted/resource/*.webp",
         "flat/unit/*.webp", "flat/building/*.webp", "flat/improvement/*.webp", "flat/resource/*.webp",
-        "flat/citystate/*.webp",
+        "flat/citystate/*.webp", "ground/*.webp", "ground/resource/*.webp", "ground/improvement/*.webp",
     ):
         paths.extend(sorted(ART.glob(glob)))
     paths.append(ART / "flat/other/Timer.webp")

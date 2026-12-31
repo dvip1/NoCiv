@@ -6,7 +6,10 @@ import com.unciv.view.CivView
 import com.unciv.logic.map.tile.Tile
 import com.unciv.models.tilesets.TileSetCache
 import com.unciv.ui.components.tilegroups.TileGroup
+import com.unciv.ui.components.tilegroups.CityTileGroup
 import com.unciv.ui.components.tilegroups.TileSetStrings
+import com.unciv.ui.components.tilegroups.WorldTileGroup
+import com.unciv.ui.screens.worldscreen.hud3d.GroundSign
 
 abstract class TileLayer(val tileGroup: TileGroup, val size: Float) {
 
@@ -76,6 +79,11 @@ abstract class TileLayer(val tileGroup: TileGroup, val size: Float) {
         this.y = baseY + tileGroup.hexagonImagePosition.second
         this.setScale(scale ?: TileSetCache.getCurrent().config.tileScale)
         return this
+    }
+
+    /** Whether our signs are drawn as part of the landscape, see [GroundSign] */
+    protected val liesOnGround by lazy(LazyThreadSafetyMode.NONE) {
+        tileGroup.isLandscape3D && (tileGroup is WorldTileGroup || tileGroup is CityTileGroup) && GroundSign.available
     }
 
     fun isViewable(viewingCiv: CivView?) = viewingCiv == null || tileGroup.isViewable(viewingCiv)

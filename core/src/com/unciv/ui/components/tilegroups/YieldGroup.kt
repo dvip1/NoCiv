@@ -12,41 +12,32 @@ import com.unciv.ui.components.NonTransformGroup
 import com.unciv.ui.components.extensions.addToCenter
 import com.unciv.ui.components.extensions.surroundWithCircle
 import com.unciv.ui.components.extensions.toLabel
-import com.unciv.ui.screens.worldscreen.hud3d.Good
-import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
-import com.unciv.ui.screens.worldscreen.hud3d.YieldIcon
-import com.unciv.ui.screens.worldscreen.hud3d.prototypePatch
+import com.unciv.ui.screens.worldscreen.hud3d.GroundSign
 
-class YieldGroup(private val usePlaques: Boolean = false) : HorizontalGroup() {
+/** @param liesOnGround On the 3D map, see [GroundSign] */
+class YieldGroup(private val liesOnGround: Boolean = false) : HorizontalGroup() {
     private var currentStats = Stats()
+
+    init {
+        if (liesOnGround) isTransform = false
+    }
 
     fun setStats(stats: Stats) {
         if (currentStats.equals(stats)) return // don't need to update - this is a memory and time saver!
         currentStats = stats
         clearChildren()
-        if (usePlaques) {
-            val plaque = Table().apply {
-                isTransform = false
-                background = prototypePatch("key-dark")?.apply { setMinSize(0f, 0f) }
-                pad(1f, 3f, 1f, 3f)
-            }
-            for ((stat, amount) in stats) {
-                val count = amount.toInt()
-                if (count <= 0) continue
-                val symbol = YieldIcon.valueOf(stat.name)
-                if (count <= 4) repeat(count) { plaque.add(Good(symbol, 12f)).size(12f) }
-                else {
-                    plaque.add(Good(symbol, 12f)).size(12f)
-                    plaque.add(HudStyle.label(count.tr(), 11f, translate = false)).padRight(2f)
-                }
-            }
-            if (plaque.hasChildren()) addActor(plaque)
+        if (liesOnGround) {
+            addActor(GroundSign.yields(stats))
         } else for ((stat, amount) in stats) {
             if (amount > 0f)  // Defense against upstream bugs - negatives would show as "lots"
                 addActor(getStatIconsTable(stat.name, amount.toInt()))
         }
         pack()
         setOrigin(Align.center)
+    }
+
+    fun setSeen(isSeen: Boolean) {
+        if (liesOnGround) for (sign in children) GroundSign.setSeen(sign, isSeen)
     }
 
     private fun getIcon(statName: String) =

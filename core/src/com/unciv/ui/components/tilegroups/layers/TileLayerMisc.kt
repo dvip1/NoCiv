@@ -7,6 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.utils.Align
 import com.unciv.UncivGame
+import com.unciv.ui.screens.worldscreen.hud3d.GroundSign
 import com.unciv.ui.screens.worldscreen.worldmap.WorldMapRenderer3D
 import com.unciv.view.CivView
 import com.unciv.view.TileView
@@ -49,12 +50,10 @@ class TileLayerYield(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, s
 
     private fun getOrCreateYields(): YieldGroup {
         if (yields == null) {
-            val usePlaques = tileGroup.isLandscape3D && (tileGroup is WorldTileGroup || tileGroup is CityTileGroup) &&
-                com.unciv.ui.screens.worldscreen.hud3d.HudStyle.active
-            yields = YieldGroup(usePlaques).apply {
+            yields = YieldGroup(liesOnGround).apply {
                 isVisible = false
                 setOrigin(Align.center)
-                setScale(0.7f)
+                if (!liesOnGround) setScale(0.7f)
             }
             addOwnedActor(yields!!)
             // Rough initial Y; updateYieldIcon corrects it once height is known after setStats.
@@ -90,6 +89,7 @@ class TileLayerYield(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, s
                 setStats(tileGroup.tileView.getShownTileStats(viewingCiv, tileGroup.cityView))
             else
                 setStats(tileGroup.tileView.getShownTileStats(viewingCiv))
+            if (liesOnGround) setSeen(isViewable(viewingCiv))
             toFront()
             // Centre horizontally; recalculate Y now that height is known after setStats
             x = tileX + (tileGroup.width - width) / 2
@@ -103,7 +103,7 @@ class TileLayerYield(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, s
         this.isVisible = isVisible // don't try rendering the layer if there's nothing in it
     }
 
-    fun dimYields(dim: Boolean) { yields?.color?.a = if (dim) 0.5f else 1f }
+    fun dimYields(dim: Boolean) { yields?.color?.a = if (dim) (if (liesOnGround) 0.62f else 0.5f) else 1f }
 
     fun reset() {
         updateYieldIcon(null, false)
@@ -137,7 +137,8 @@ class TileLayerResource(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup
 
         // Get a fresh Icon if and only if necessary
         if (resourceName != null && effectiveVisible && resourceIcon == null) {
-            val icon = ImageGetter.getResourcePortrait(resourceName!!, 20f, resourceAmount)
+            val icon = if (liesOnGround) GroundSign.resource(resourceName!!, 19f, resourceAmount)
+                else ImageGetter.getResourcePortrait(resourceName!!, 20f, resourceAmount)
             // Centre on tile, offset left and up
             icon.x = tileX + (tileGroup.width - icon.width) / 2 - 22f
             icon.y = tileY + (tileGroup.height - icon.height) / 2 + 10f
@@ -155,7 +156,10 @@ class TileLayerResource(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup
             val shouldResourceProvidedBeDisplayed =
                 viewingCiv != null && tileView.getOwner()?.civName == viewingCiv.civName
                         && tileView.providesResources(viewingCiv)
-            if (shouldResourceProvidedBeDisplayed && resourceProvidedIcon == null){
+            if (shouldResourceProvidedBeDisplayed && resourceProvidedIcon == null && liesOnGround) {
+                resourceProvidedIcon = GroundSign.connected(resourceIcon!!.width).apply { setPosition(resourceIcon!!.x, resourceIcon!!.y) }
+                addOwnedActor(resourceProvidedIcon!!)
+            } else if (shouldResourceProvidedBeDisplayed && resourceProvidedIcon == null){
                 val group = NonTransformGroup()
                 group.setSize(12f,12f)
 
@@ -191,7 +195,11 @@ class TileLayerResource(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup
         updateResourceIcon(null, false)
     }
 
-    fun dimResource(dim: Boolean) { resourceIcon?.color?.a = if (dim) 0.5f else 1f }
+    fun dimResource(dim: Boolean) {
+        val icon = resourceIcon ?: return
+        if (liesOnGround) GroundSign.setSeen(icon, !dim)
+        else icon.color.a = if (dim) 0.5f else 1f
+    }
 
     override fun doUpdate(viewingCiv: CivView?) {
         val showResourcesAndImprovements = if (tileGroup is WorldTileGroup)
@@ -248,7 +256,8 @@ class TileLayerImprovement(tileGroup: TileGroup, size: Float) : TileLayer(tileGr
 
         // Get new icon when needed
         if (improvementPlusPillagedID != null && show && improvementIcon == null) {
-            val icon = ImageGetter.getImprovementPortrait(improvementToShow!!, isPillaged = isPillaged)
+            val icon = if (liesOnGround) GroundSign.improvement(improvementToShow!!, 17f, isPillaged)
+                else ImageGetter.getImprovementPortrait(improvementToShow!!, isPillaged = isPillaged)
             // Centre on tile, offset left and down
             icon.x = tileX + (tileGroup.width - icon.width) / 2 - 22f
             icon.y = tileY + (tileGroup.height - icon.height) / 2 - 12f

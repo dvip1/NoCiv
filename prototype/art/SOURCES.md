@@ -9,6 +9,7 @@ Before anything goes into the game it needs its entry in the game's `docs/Credit
 | `goods/gold` | a coin of Claudius, photographed by the Cleveland Museum of Art | CC0 |
 | `painted`, `pictures`, `culture` | 0 A.D., Wildfire Games, cropped. `pictures/monument, granary, shrine, temple` are our renders of its models | CC BY-SA 3.0 |
 | `relief`, `flat`, `nations` | the game's own icons (`make/icons.py`) | the game's credits |
+| `ground` | the signs of `goods` and `flat` again, matt and with a shadow on the ground (`make/ground.py`) | as those |
 | `relief/own` | ours, drawn (`make/own_signs.py`): B17, Zero, drawer, laurel wreath | ours |
 | `maps`, `units` | the game's own 3D map and soldiers; `maps/newyork.jpg` is `moments/first.jpg` in a mirror | ours |
 | `diplomacy` | ours, rendered in Blender (`make/diplomacy.py`, `make/banners.sh`); signs from the game's icons, the coin as above | the game's credits, CC0 |

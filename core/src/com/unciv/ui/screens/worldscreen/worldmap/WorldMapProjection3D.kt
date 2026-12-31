@@ -20,6 +20,7 @@ import com.unciv.ui.components.tilegroups.TileGroupMap
 import com.unciv.ui.components.tilegroups.TileGroupMapProjection
 import com.unciv.ui.components.widgets.UnitIconGroup
 import com.unciv.ui.components.widgets.ZoomableScrollPane
+import com.unciv.ui.screens.worldscreen.hud3d.GroundSign
 import com.unciv.view.CivView
 import com.unciv.view.CombatantView
 import com.unciv.view.ForeignMapUnitView
@@ -393,6 +394,35 @@ internal class WorldMapProjection3D(
         return iconReduction > 0f && !view.isCityCenter() && view.naturalWonder == null && view.resource?.let { renderer.hasResourceModel(it) } == true
     }
 
+    /** What only tells about the land lies on it, under everything that stands there.
+     *
+     *  Flattening all by the same factor instead of giving each its own place in space allows drawing them in one go. */
+    private fun drawGroundSigns(batch: Batch, parentAlpha: Float) {
+        val flat = getVerticalForeshortening().coerceAtLeast(MIN_FLATNESS)
+        for (reduced in listOf(false, true)) {
+            if (reduced && iconReduction == 0f) return
+            // Those that only have to tell what the model next to them is
+            val size = if (reduced) 1 - 0.2f * iconReduction else 1f
+            val scaleX = uprightScale * size
+            val scaleY = scaleX * flat
+            batch.transformMatrix = matrix.setToScaling(scaleX, scaleY, 1f)
+            fun draw(sign: Actor, tile: ProjectedTile) {
+                // Keeps its distance from the center of the tile
+                val x = tile.onStage.x + (sign.x + sign.width / 2 - tile.group.x - centerX) * uprightScale
+                val y = tile.onStage.y + (sign.y + sign.height / 2 - tile.group.y - centerY) * uprightScale * flat
+                drawAt(sign, x / scaleX - sign.width / 2, y / scaleY - sign.height / 2, batch, parentAlpha)
+            }
+            for (tile in tiles) {
+                if (!tile.isVisible) continue
+                if (isReduced(tile) == reduced) tile.group.layerResource.forEachOwnedActor { draw(it, tile) }
+                if (reduced) continue
+                // The city is there as a model already
+                if (!tile.group.tileView.isCityCenter()) tile.group.layerImprovement.forEachOwnedActor { draw(it, tile) }
+                tile.group.layerYield.forEachOwnedActor { draw(it, tile) }
+            }
+        }
+    }
+
     /** Icons that only have to tell what the model next to them is */
     private fun drawReducedIcons(batch: Batch, parentAlpha: Float) {
         if (iconReduction == 0f) return
@@ -410,7 +440,11 @@ internal class WorldMapProjection3D(
 
     private fun drawUpright(batch: Batch, parentAlpha: Float) {
         drawnFlags.clear()
-        drawReducedIcons(batch, parentAlpha)
+        val hasGroundSigns = GroundSign.available
+        if (hasGroundSigns) {
+            drawGroundSigns(batch, parentAlpha)
+            batch.transformMatrix = matrix.setToScaling(uprightScale, uprightScale, 1f)
+        } else drawReducedIcons(batch, parentAlpha)
         for (tile in tiles) {
             if (!tile.isVisible) continue
             for (layer in tile.uprightLayers) {
@@ -418,6 +452,7 @@ internal class WorldMapProjection3D(
                 if (layer === tile.group.layerImprovement && tile.group.tileView.isCityCenter()) continue
                 if (layer === tile.group.layerUnitFlag) continue // After all others
                 if (layer === tile.group.layerResource && isReduced(tile)) continue
+                if (hasGroundSigns && (layer === tile.group.layerResource || layer === tile.group.layerYield || layer === tile.group.layerImprovement)) continue
                 layer.forEachOwnedActor { drawUpright(it, tile, batch, parentAlpha) }
             }
             tile.citizenIcon?.let { drawUpright(it, tile, batch, parentAlpha) }
@@ -555,6 +590,8 @@ internal class WorldMapProjection3D(
         /** Distance from the center of a hex to its corners in a [TileGroupMap] */
         const val HEX_RADIUS = 0.8f * TileGroupMap.groupSize
         const val MIN_UPRIGHT_SCALE = 0.8f
+        /** Signs on the ground stay readable, however low the camera is */
+        const val MIN_FLATNESS = 0.86f
         const val STEPS_PER_TURN = 8
         /** Slightly above flat land. The same for hills, as roads of neighboring tiles would not fit together otherwise. */
         const val LYING_HEIGHT = 0.18f
