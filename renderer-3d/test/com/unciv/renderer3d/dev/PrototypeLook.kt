@@ -673,19 +673,73 @@ internal class PrototypeLook(private val options: Map<String, String>) {
     }
 
     private fun registerBooks() {
-        screenRoute("research") { TechPickerScreen(civ) }
-        screenRoute("research-path") { TechPickerScreen(civ, civ.gameInfo.ruleset.technologies.getValue("Engineering")) }
+        route("research") {
+            prepare()
+            val prevQueue = onGL { ArrayList(civ.tech.techsToResearch) }
+            val previous = onGL { screen.also { game.pushScreen { TechPickerScreen(civ) } } }
+            waitFor("research", 15) { screen is TechPickerScreen || screen is CrashScreen }
+            try {
+                shot("research")
+                if (onGL { (screen as? TechPickerScreen)?.usesPrototypeHud == true }) {
+                    clickNamed("tech-Writing")
+                    check(onGL { civ.tech.currentTechnologyName() == "Writing" }) { "Clicking open tech did not select Writing" }
+                }
+            } finally {
+                onGL {
+                    civ.tech.techsToResearch = prevQueue
+                    game.popScreen()
+                }
+                waitFor("previous screen") { screen === previous }
+            }
+        }
+        screenRoute("research-path") { TechPickerScreen(civ, civ.gameInfo.ruleset.technologies.getValue("Education")) }
         screenRoute("policies") { PolicyPickerScreen(civ, true) }
         route("policies-ready") {
             prepare()
             val before = civ.policies.storedCulture
             onGL { civ.policies.addCulture(civ.policies.getCultureNeededForNextPolicy()) }
-            show("policies-ready") { PolicyPickerScreen(civ, true) }
-            onGL { civ.policies.storedCulture = before }
+            val previous = onGL { screen.also { game.pushScreen { PolicyPickerScreen(civ, true) } } }
+            waitFor("policies-ready", 15) { screen is PolicyPickerScreen || screen is CrashScreen }
+            try {
+                shot("policies-ready")
+                if (onGL { (screen as? PolicyPickerScreen)?.usesPrototypeHud == true }) {
+                    clickNamed("policy-Legalism")
+                    val adoptBtn = onGL { stageActors().filterIsInstance<TextButton>().first { it.name == "policy-adopt" } }
+                    check(onGL { !adoptBtn.isDisabled }) { "Adopt button did not enable after picking Legalism" }
+                }
+            } finally {
+                onGL {
+                    civ.policies.storedCulture = before
+                    game.popScreen()
+                }
+                waitFor("previous screen") { screen === previous }
+            }
         }
-        screenRoute("policies-later") {
+        route("policies-later") {
+            prepare()
             researchTo("Renaissance era")
-            PolicyPickerScreen(civ, true, "Rationalism")
+            val previous = onGL { screen.also { game.pushScreen { PolicyPickerScreen(civ, true) } } }
+            waitFor("policies-later", 15) { screen is PolicyPickerScreen || screen is CrashScreen }
+            try {
+                shot("policies-later")
+                if (onGL { (screen as? PolicyPickerScreen)?.usesPrototypeHud == true }) {
+                    val quiet = onGL { stageActors().first { it.name?.startsWith("policy-quiet-") == true } }
+                    clickActor(quiet)
+                    check(onGL { stageActors().any { it.name?.startsWith("policy-overlay-") == true } }) {
+                        "Clicking a quiet policy branch did not open its overlay board"
+                    }
+                    onGL {
+                        Gdx.input.inputProcessor.keyDown(com.badlogic.gdx.Input.Keys.ESCAPE)
+                        Gdx.input.inputProcessor.keyUp(com.badlogic.gdx.Input.Keys.ESCAPE)
+                    }
+                    check(onGL { stageActors().none { it.name?.startsWith("policy-overlay-") == true } }) {
+                        "Escape did not close quiet branch overlay"
+                    }
+                }
+            } finally {
+                onGL { game.popScreen() }
+                waitFor("previous screen") { screen === previous }
+            }
         }
         for ((name, link) in listOf("civilopedia" to "Unit/Swordsman", "civilopedia-tech" to "Technology/Iron Working", "civilopedia-search" to "Unit/Horseman")) route(name) {
             prepare()

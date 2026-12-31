@@ -9,14 +9,15 @@
 - Added shared walnut, brass, leather, enamel and bone pieces, two Jost weights, and standard keys, levers, list rails, framed desks, pictures, badges and rings. Existing small, upright and 2D screens still use their existing material and fonts.
 - Compared the parts gallery at 1600 × 900 and 1280 × 720 and exercised a key, a disabled key, a lever and a slider. The gallery uses live yields and diplomacy; some text spacing and lighting differ from the prototype.
 - After the materials, the 2D screens and 3D menus harnesses reported zero failures. The 2D captures have visible fixture and animation variation; a pixel-identical final comparison is still pending.
-- The late-game baseline used 140, 164 and 219 draw calls at near, middle and far zoom. After the parts it used 146, 169 and 223. The map run used 140, 163 and 218. After step 3 it used 139, 162 and 219.
+- The late-game baseline used 140, 164 and 219 draw calls at near, middle and far zoom. After the parts it used 146, 169 and 223. The map run used 140, 163 and 218. After step 3 it used 139, 162 and 219. After step 5 it used 141, 164 and 220.
 - Rebuilt the map’s top strip, shortcuts, tracker, known empires, three-news stack, turn dial, tile readout, map shelf, world map, city labels and unit flags with current game state.
 - Rebuilt the unit panel (single, multi-unit group, city, spy), steel order discs with the More orders walnut board, the walnut combat forecast board (hiding the unit panel while open), and the Build and Promotion walnut drawers.
 - Rebuilt the desktop city screen (`CityHud`) with the right walnut/dark-slate panel, growth emblem ring, 6-yield bar, Build/Buy/Queue/Specialists/Land modes, citizen focus discs, building detail & sell board, live minimap shelf, and prototype map citizen discs and tile purchase badges.
-- Verified all six city states at 1600 × 900, 1280 × 720, `--stress` (15 cities, long city name) and `--city` with zero failures.
+- Rebuilt Research (`ResearchDesk`) and Policies (`PoliciesDesk`) on framed leather and violet-leather desks with era header strips, brass prerequisite wires, painted/relief portraits, flat unlock icons, gold path step medals, luminous adopted/ready rims, quiet-branch walnut overlays, and the bottom ChoiceBar.
+- Verified Research and Policies at 1600 × 900, 1280 × 720, `--stress` and `--late` with zero failures.
 - Reviewed seven map pairs with a fresh visual reviewer. The revision adds a news rail, tighter city plaques, a muted cartographic palette and darker parchment. The minimaps still lack the prototype's etched compass and trapezoidal viewport.
 - Kept the map's existing visible-territory and movement marks, Golden Age land lighting, and standard Settler founding via the Found City order disc (without a map-projected floating Found button).
-- The map uses current visibility for foreign territory on the inset and world map. Explored terrain remains visible. Research and policies (step 5) are next.
+- The map uses current visibility for foreign territory on the inset and world map. Explored terrain remains visible. A fresh visual review of steps 3–5 and step 6 (turn start, events, small windows) are next.
 - No questions for the owner at this point.
 
 The owner likes the look of the prototype. This branch (`redesign`) builds it into the game, screen by screen. It is not part of the next release and is only merged when the owner says so.
@@ -38,8 +39,8 @@ To click through it: `cd prototype && python3 server.py`, then http://localhost:
 
 *Whoever works on this keeps this part up to date with every commit, so that anybody can go on from here.*
 
-- **Now:** steps 0–4 are implemented. [City screen](redesign/city.jpg), [buy](redesign/city-buy.jpg), [queue](redesign/city-queue.jpg), [specialists](redesign/city-specialists.jpg), and [land](redesign/city-land.jpg).
-- **Next:** step 5, science and culture.
+- **Now:** steps 0–5 are implemented. [Research](redesign/research.jpg), [path](redesign/research-path.jpg), [policies](redesign/policies.jpg), [ready](redesign/policies-ready.jpg), and [later](redesign/policies-later.jpg).
+- **Next:** fresh visual review of steps 3–5, then step 6 (turn start, events, small windows).
 
 ## How to work
 
@@ -131,8 +132,8 @@ In the order in which a player sees things. Stopping after any of them must leav
 - [x] Citizens on their land: `CityMapHolder` and the tile groups of the city
 
 ### 5. Science and culture
-- [ ] Research: `TechPickerScreen`, `TechButton`
-- [ ] Policies: `PolicyPickerScreen`
+- [x] Research: `TechPickerScreen`, `TechButton`
+- [x] Policies: `PolicyPickerScreen`
 
 ### 6. What comes up
 - [ ] Start of a turn and waiting (`screens/turn.js`)

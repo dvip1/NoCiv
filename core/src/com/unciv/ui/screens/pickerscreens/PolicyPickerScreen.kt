@@ -37,7 +37,9 @@ import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.ConfirmPopup
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.basescreen.RecreateOnResize
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 import com.unciv.ui.screens.worldscreen.hud3d.MenuFrame
+import com.unciv.ui.screens.worldscreen.hud3d.PoliciesDesk
 import com.unciv.utils.Concurrency
 import yairm210.purity.annotations.Readonly
 import kotlin.math.abs
@@ -162,98 +164,91 @@ class PolicyPickerScreen(
         const val iconSize = 50f
     }
 
+    val usesPrototypeHud: Boolean = HudStyle.active && MenuFrame.isFor(this)
     private val policyNameToButton = HashMap<String, PolicyButton>()
     private var selectedPolicyButton: PolicyButton? = null
+    private var prototypeDesk: PoliciesDesk? = null
 
     init {
-        val branchToGroup = HashMap<String, BranchGroup>()
-
-        val policies = viewingCiv.policies
         displayTutorial(TutorialTrigger.CultureAndPolicies)
 
-        rightSideButton.setText(when {
-            policies.allPoliciesAdopted(checkEra = false) ->
-                "All policies adopted"
-            policies.freePolicies > 0 ->
-                "Adopt free policy"
-            else ->
-                "{Adopt policy}\n(${policies.storedCulture}/${policies.getCultureNeededForNextPolicy()})"
-        }.tr())
-
-        setDefaultCloseAction()
-
-        rightSideButton.onClick(UncivSound.Policy) {
-            confirmAction()
-        }
-
-        if (!canChangeState)
-            rightSideButton.disable(GUI.getChangeStateProblem() ?: GUI.notYourTurn)
-
-        topTable.row()
-
-        val branches = viewingCiv.gameInfo.ruleset.policyBranches
-        val branchesPerRow: Int
-
-        // estimate how many branch boxes fit using average size (including pad)
-        // TODO If we'd want to use scene2d correctly, this is supposed to happen inside an overridden layout() method
-        val numBranchesY = scrollPane.height / 305f
-            // Landscape - arrange in as few rows as looks nice
-        branchesPerRow = if (numBranchesY > 1.5f) {
-            val numRows = if (numBranchesY < 2.9f) 2 else (numBranchesY + 0.1f).toInt()
-            (branches.size + numRows - 1) / numRows
-        } else branches.size
-
-
-        // Actually create and distribute the policy branches
-        val numberOfRows = ceil(branches.size / branchesPerRow.toFloat()).toInt()
-
-        val positionToTable = HashMap<String,Table>()
-        val allPoliciesTable = Table()
-        for (rowNum in 0 until numberOfRows){
-            val row = Table()
-            for (columnNum in 0 until branchesPerRow){
-                val branchTable = Table()
-                row.add(branchTable).grow()
-                positionToTable["$rowNum-$columnNum"] = branchTable
+        if (usesPrototypeHud) {
+            closeButton.keyShortcuts.clear()
+            pickerPane.remove()
+            prototypeDesk = PoliciesDesk(this, viewingCiv, canChangeState, select).also {
+                stage.addActor(it)
             }
-            allPoliciesTable.add(row).pad(5f,10f)
-            if (rowNum != numberOfRows-1) allPoliciesTable.addSeparator().pad(0f, 10f)
-        }
+        } else {
+            val branchToGroup = HashMap<String, BranchGroup>()
 
-        for ((index, branch) in branches.values.withIndex()){
-            val branchGroup = BranchGroup(branch)
-            branchToGroup[branch.name] = branchGroup
+            val policies = viewingCiv.policies
 
-            val rowNumber = index / branchesPerRow
-            val isRowLeftToRight = rowNumber % 2 == 0
-            val numberInRow =  index % branchesPerRow // RTL rows
-            val rowPosition = if (isRowLeftToRight) numberInRow else branchesPerRow-1-numberInRow
-            val policyTable = positionToTable["$rowNumber-$rowPosition"]!!
-            policyTable.add(branchGroup).grow()
-        }
-        topTable.add(allPoliciesTable)
+            rightSideButton.setText(when {
+                policies.allPoliciesAdopted(checkEra = false) ->
+                    "All policies adopted"
+                policies.freePolicies > 0 ->
+                    "Adopt free policy"
+                else ->
+                    "{Adopt policy}\n(${policies.storedCulture}/${policies.getCultureNeededForNextPolicy()})"
+            }.tr())
+
+            setDefaultCloseAction()
+
+            rightSideButton.onClick(UncivSound.Policy) {
+                confirmAction()
+            }
+
+            if (!canChangeState)
+                rightSideButton.disable(GUI.getChangeStateProblem() ?: GUI.notYourTurn)
+
+            topTable.row()
+
+            val branches = viewingCiv.gameInfo.ruleset.policyBranches
+            val branchesPerRow: Int
+
+            // estimate how many branch boxes fit using average size (including pad)
+            // TODO If we'd want to use scene2d correctly, this is supposed to happen inside an overridden layout() method
+            val numBranchesY = scrollPane.height / 305f
+                // Landscape - arrange in as few rows as looks nice
+            branchesPerRow = if (numBranchesY > 1.5f) {
+                val numRows = if (numBranchesY < 2.9f) 2 else (numBranchesY + 0.1f).toInt()
+                (branches.size + numRows - 1) / numRows
+            } else branches.size
 
 
-        // If topTable is larger than available space, scroll in a little - up to top/left
-        // total padding, or up to where the axis is centered, whichever is smaller
-        splitPane.pack()    // packs topTable but also ensures scrollPane.maxXY is calculated
-        if (topTable.height > scrollPane.height) {
-            val vScroll = min(0f, scrollPane.maxY / 2)
-            scrollPane.scrollY = vScroll
-        }
-        if (topTable.width > scrollPane.width) {
-            val hScroll = min(20f, scrollPane.maxX / 2)
-            scrollPane.scrollX = hScroll
-        }
-        scrollPane.updateVisualScroll()
+            // Actually create and distribute the policy branches
+            val numberOfRows = ceil(branches.size / branchesPerRow.toFloat()).toInt()
 
-        when (select) {
-            in branches -> branchToGroup[select]?.toggle()
-            in policyNameToButton -> pickPolicy(policyNameToButton[select]!!)
-        }
+            val positionToTable = HashMap<String,Table>()
+            val allPoliciesTable = Table()
+            for (rowNum in 0 until numberOfRows){
+                val row = Table()
+                for (columnNum in 0 until branchesPerRow){
+                    val branchTable = Table()
+                    row.add(branchTable).grow()
+                    positionToTable["$rowNum-$columnNum"] = branchTable
+                }
+                allPoliciesTable.add(row).pad(5f,10f)
+                if (rowNum != numberOfRows-1) allPoliciesTable.addSeparator().pad(0f, 10f)
+            }
 
-        if (MenuFrame.isFor(this)) {
-            MenuFrame.wrapPickerScreen(this, "Social policies") { game.popScreen() }
+            for ((index, branch) in branches.values.withIndex()){
+                val branchGroup = BranchGroup(branch)
+                branchToGroup[branch.name] = branchGroup
+
+                val rowNumber = index / branchesPerRow
+                val isRowLeftToRight = rowNumber % 2 == 0
+                val numberInRow =  index % branchesPerRow // RTL rows
+                val rowPosition = if (isRowLeftToRight) numberInRow else branchesPerRow-1-numberInRow
+                val policyTable = positionToTable["$rowNumber-$rowPosition"]!!
+                policyTable.add(branchGroup).grow()
+            }
+            topTable.add(allPoliciesTable)
+
+
+            // If topTable is larger than available space, scroll in a little - up to top/left
+            // total padding, or up to where the axis is centered, whichever is smaller
+            splitPane.pack()    // packs topTable but also ensures scrollPane.maxXY is calculated
             if (topTable.height > scrollPane.height) {
                 val vScroll = min(0f, scrollPane.maxY / 2)
                 scrollPane.scrollY = vScroll
@@ -263,6 +258,24 @@ class PolicyPickerScreen(
                 scrollPane.scrollX = hScroll
             }
             scrollPane.updateVisualScroll()
+
+            when (select) {
+                in branches -> branchToGroup[select]?.toggle()
+                in policyNameToButton -> pickPolicy(policyNameToButton[select]!!)
+            }
+
+            if (MenuFrame.isFor(this)) {
+                MenuFrame.wrapPickerScreen(this, "Social policies") { game.popScreen() }
+                if (topTable.height > scrollPane.height) {
+                    val vScroll = min(0f, scrollPane.maxY / 2)
+                    scrollPane.scrollY = vScroll
+                }
+                if (topTable.width > scrollPane.width) {
+                    val hScroll = min(20f, scrollPane.maxX / 2)
+                    scrollPane.scrollX = hScroll
+                }
+                scrollPane.updateVisualScroll()
+            }
         }
     }
 
@@ -701,10 +714,13 @@ class PolicyPickerScreen(
     }
 
     override fun recreate(): BaseScreen {
-        val newScreen = PolicyPickerScreen(viewingCiv, canChangeState, selectedPolicyButton?.policy?.name)
-        newScreen.scrollPane.scrollPercentX = scrollPane.scrollPercentX
-        newScreen.scrollPane.scrollPercentY = scrollPane.scrollPercentY
-        newScreen.scrollPane.updateVisualScroll()
+        val chosen = prototypeDesk?.chosenPolicyName ?: selectedPolicyButton?.policy?.name
+        val newScreen = PolicyPickerScreen(viewingCiv, canChangeState, chosen)
+        if (!usesPrototypeHud && !newScreen.usesPrototypeHud) {
+            newScreen.scrollPane.scrollPercentX = scrollPane.scrollPercentX
+            newScreen.scrollPane.scrollPercentY = scrollPane.scrollPercentY
+            newScreen.scrollPane.updateVisualScroll()
+        }
         return newScreen
     }
 }

@@ -41,7 +41,9 @@ import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.ToastPopup
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.basescreen.RecreateOnResize
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 import com.unciv.ui.screens.worldscreen.hud3d.MenuFrame
+import com.unciv.ui.screens.worldscreen.hud3d.ResearchDesk
 import com.unciv.utils.Concurrency
 import yairm210.purity.annotations.Readonly
 import kotlin.math.abs
@@ -89,53 +91,63 @@ class TechPickerScreen(
 
     private val turnsToTech = ruleset.technologies.values.associateBy({ it.name }, { civTech.turnsToTech(it.name) })
 
+    val usesPrototypeHud: Boolean = HudStyle.active && MenuFrame.isFor(this)
+
     init {
-        setDefaultCloseAction()
-        scrollPane.setOverscroll(false, false)
-
-        descriptionLabel.onActivation {
-            if (selectedTech != null)
-                openCivilopedia(selectedTech!!.makeLink())
-        }
-        descriptionLabel.keyShortcuts.add(KeyboardBinding.Civilopedia)
-
-        tempTechsToResearch = ArrayList(civTech.techsToResearch)
-
-        createTechTable()
-        setButtonsInfo()
-        techTable.addActor(lines)
-        techTable.addActor(orderIndicators)
-        topTable.add(techTable)
-        techTable.background = skinStrings.getUiBackground("TechPickerScreen/Background", tintColor = skinStrings.skinConfig.clearColor)
-        pickerPane.bottomTable.background = skinStrings.getUiBackground("TechPickerScreen/BottomTable", tintColor = skinStrings.skinConfig.clearColor)
-
-        rightSideButton.setText(if (freeTechPick) "Pick a free tech".tr() else "Pick a tech".tr())
-        rightSideButton.onClick(UncivSound.Paper) { tryExit() }
-
-        // per default show current/recent technology,
-        // and possibly select it to show description,
-        // which is very helpful when just discovered and clicking the notification
-        val tech = centerOnTech ?: civInfo.tech.currentTechnology()
-        if (tech != null) {
-            // select only if there it doesn't mess up tempTechsToResearch
-            if (civInfo.tech.isResearched(tech.name) || civInfo.tech.techsToResearch.size <= 1)
-                selectTechnology(tech, queue = false, center = true)
-            else centerOnTechnology(tech)
+        if (usesPrototypeHud) {
+            tempTechsToResearch = ArrayList(civTech.techsToResearch)
+            closeButton.keyShortcuts.clear()
+            pickerPane.remove()
+            selectedTech = centerOnTech
+            stage.addActor(ResearchDesk(this, civInfo, centerOnTech) { selectedTech = it })
         } else {
-            // center on any possible technology which is ready for the research right now
-            val firstAvailable = researchableTechs.firstOrNull()
-            val firstAvailableTech = ruleset.technologies[firstAvailable]
-            if (firstAvailableTech != null)
-                centerOnTechnology(firstAvailableTech)
-        }
+            setDefaultCloseAction()
+            scrollPane.setOverscroll(false, false)
 
-        if (MenuFrame.isFor(this)) {
-            buildSearchIndex()
-            val searchField = UncivTextField("Search technologies...").apply {
-                onChange { filterTechnologies(text) }
+            descriptionLabel.onActivation {
+                if (selectedTech != null)
+                    openCivilopedia(selectedTech!!.makeLink())
             }
-            MenuFrame.wrapPickerScreen(this, "Technology Tree", extra = searchField) {
-                game.popScreen()
+            descriptionLabel.keyShortcuts.add(KeyboardBinding.Civilopedia)
+
+            tempTechsToResearch = ArrayList(civTech.techsToResearch)
+
+            createTechTable()
+            setButtonsInfo()
+            techTable.addActor(lines)
+            techTable.addActor(orderIndicators)
+            topTable.add(techTable)
+            techTable.background = skinStrings.getUiBackground("TechPickerScreen/Background", tintColor = skinStrings.skinConfig.clearColor)
+            pickerPane.bottomTable.background = skinStrings.getUiBackground("TechPickerScreen/BottomTable", tintColor = skinStrings.skinConfig.clearColor)
+
+            rightSideButton.setText(if (freeTechPick) "Pick a free tech".tr() else "Pick a tech".tr())
+            rightSideButton.onClick(UncivSound.Paper) { tryExit() }
+
+            // per default show current/recent technology,
+            // and possibly select it to show description,
+            // which is very helpful when just discovered and clicking the notification
+            val tech = centerOnTech ?: civInfo.tech.currentTechnology()
+            if (tech != null) {
+                // select only if there it doesn't mess up tempTechsToResearch
+                if (civInfo.tech.isResearched(tech.name) || civInfo.tech.techsToResearch.size <= 1)
+                    selectTechnology(tech, queue = false, center = true)
+                else centerOnTechnology(tech)
+            } else {
+                // center on any possible technology which is ready for the research right now
+                val firstAvailable = researchableTechs.firstOrNull()
+                val firstAvailableTech = ruleset.technologies[firstAvailable]
+                if (firstAvailableTech != null)
+                    centerOnTechnology(firstAvailableTech)
+            }
+
+            if (MenuFrame.isFor(this)) {
+                buildSearchIndex()
+                val searchField = UncivTextField("Search technologies...").apply {
+                    onChange { filterTechnologies(text) }
+                }
+                MenuFrame.wrapPickerScreen(this, "Technology Tree", extra = searchField) {
+                    game.popScreen()
+                }
             }
         }
     }

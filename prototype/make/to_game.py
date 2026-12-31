@@ -78,11 +78,13 @@ def load(path):
     name = path.relative_to(ART).with_suffix("").as_posix()
     with Image.open(path) as original:
         bitmap = original.convert("RGBA")
-    if name.startswith(("discs/", "goods/", "pictures/", "painted/unit/", "moments/")):
+    if name.startswith("flat/"):
+        bitmap.thumbnail((48, 48), Image.Resampling.LANCZOS)
+    elif name.startswith(("discs/", "goods/", "pictures/", "painted/unit/", "moments/")):
         bitmap.thumbnail((144, 144), Image.Resampling.LANCZOS)
-    elif name.startswith("relief/building/"):
+    elif name.startswith(("relief/building/", "relief/tech/", "relief/policy/")):
         bitmap.thumbnail((96, 96), Image.Resampling.LANCZOS)
-    elif name.startswith(("painted/", "relief/", "city/")):
+    elif name.startswith(("painted/", "culture/", "relief/", "city/")):
         bitmap.thumbnail((128, 128), Image.Resampling.LANCZOS)
     if name.startswith(("symbols/", "flat/")):
         alpha = bitmap.getchannel("A")
@@ -147,8 +149,11 @@ def main():
     for glob in (
         "nations/*.png", "goods/*.png", "discs/show-*.png", "discs/focus-*.png", "symbols/unit-*.png",
         "painted/improvement/*.webp", "painted/unit/*.webp", "painted/building/*.webp", "relief/promotion/*.webp",
+        "painted/tech/*.webp", "culture/policy/*.webp",
+        "flat/unit/*.webp", "flat/building/*.webp", "flat/improvement/*.webp", "flat/resource/*.webp",
     ):
         paths.extend(sorted(ART.glob(glob)))
+    paths.append(ART / "flat/other/Timer.webp")
     painted_improvements = {p.stem for p in (ART / "painted/improvement").glob("*.webp")}
     for path in sorted((ART / "relief/improvement").glob("*.webp")):
         if path.stem not in painted_improvements:
@@ -156,6 +161,19 @@ def main():
     painted_buildings = {p.stem for p in (ART / "painted/building").glob("*.webp")}
     for path in sorted((ART / "relief/building").glob("*.webp")):
         if path.stem not in painted_buildings:
+            paths.append(path)
+    painted_techs = {p.stem for p in (ART / "painted/tech").glob("*.webp")}
+    for path in sorted((ART / "relief/tech").glob("*.webp")):
+        if path.stem not in painted_techs:
+            paths.append(path)
+    culture_policies = {p.stem for p in (ART / "culture/policy").glob("*.webp")}
+    painted_policies = set()
+    for path in sorted((ART / "painted/policy").glob("*.webp")):
+        if path.stem not in culture_policies:
+            paths.append(path)
+            painted_policies.add(path.stem)
+    for path in sorted((ART / "relief/policy").glob("*.webp")):
+        if path.stem not in culture_policies and path.stem not in painted_policies:
             paths.append(path)
     unique_paths = list(dict.fromkeys(paths))
     make_atlas(load(path) for path in unique_paths)

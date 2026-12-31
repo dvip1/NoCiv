@@ -28,6 +28,9 @@ internal object Thing {
     fun painting(kind: Kind, name: String): String? {
         val custom = own[kind]?.get(name)?.let { "pictures/$it" }
         if (custom != null && InterfaceArt.region(custom) != null) return custom
+        if (kind == Kind.Policy) {
+            "culture/policy/$name".takeIf { InterfaceArt.region(it) != null }?.let { return it }
+        }
         return "painted/${kind.directory}/$name".takeIf { InterfaceArt.region(it) != null }
     }
 
@@ -44,6 +47,12 @@ internal object Thing {
     fun create(kind: Kind, name: String, size: Float = 50f, off: Boolean = false, tip: String? = null): Actor {
         val picture = painting(kind, name)
         val reliefIcon = relief(kind, name)
+        val fallbackPath = kind.icon(name)
+        val fallback = when {
+            ImageGetter.imageExists(fallbackPath) -> ImageGetter.getDrawable(fallbackPath)
+            kind == Kind.Policy && ImageGetter.imageExists(Kind.Branch.icon(name)) -> ImageGetter.getDrawable(Kind.Branch.icon(name))
+            else -> InterfaceArt.icon("relief/other/Question")
+        }
         val actor = when {
             picture == null && reliefIcon != null -> Image(reliefIcon).apply {
                 setSize(HudStyle.points(size), HudStyle.points(size))
@@ -52,16 +61,21 @@ internal object Thing {
             picture == null && kind == Kind.Promotion -> ImageGetter.getPromotionPortrait(name, HudStyle.points(size)).apply {
                 if (off) color = HudStyle.off
             }
-            else -> Round(picture, ImageGetter.getDrawable(kind.icon(name)), size, off)
+            else -> Round(picture, fallback, size, off)
         }
         if (tip != null) actor.touchable = Touchable.enabled
         hover(actor, tip)
         return actor
     }
 
-    fun flat(kind: Kind, name: String, size: Float = 22f, color: Color = Color.valueOf("#c8d4dc")) =
-        Image(InterfaceArt.icon("flat/${kind.directory}/$name") ?: ImageGetter.getDrawable(kind.icon(name)), Scaling.fit).apply {
+    fun flat(kind: Kind, name: String, size: Float = 22f, color: Color = Color.valueOf("#c8d4dc")): Image {
+        val icon = InterfaceArt.icon("flat/${kind.directory}/$name")
+            ?: kind.icon(name).takeIf { ImageGetter.imageExists(it) }?.let { ImageGetter.getDrawable(it) }
+            ?: InterfaceArt.icon("relief/other/Question")
+            ?: ImageGetter.getWhiteDotDrawable()
+        return Image(icon, Scaling.fit).apply {
             this.color = color
             setSize(HudStyle.points(size), HudStyle.points(size))
         }
+    }
 }
