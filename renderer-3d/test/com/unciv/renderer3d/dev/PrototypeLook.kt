@@ -90,7 +90,6 @@ internal class PrototypeLook(private val options: Map<String, String>) {
     private val cityTile get() = capital.getCenterTile()
     private val routes = linkedMapOf<String, () -> Unit>()
     private val unavailable = linkedMapOf(
-        "map-more" to "The dedicated More menu has no equivalent yet",
         "event-era" to "The game has no separate new-era popup",
         "event-ruins" to "The game reports ruins through notifications",
     )
@@ -201,6 +200,8 @@ internal class PrototypeLook(private val options: Map<String, String>) {
         gameInfo.turns = 29
         settler.destroy()
         val washington = america.addCity(start.position)
+        for (tile in start.getTilesAtDistance(2).filter { it.isLand && !it.isImpassible() && it.getOwner() == null }.take(4))
+            washington.expansion.takeOwnership(tile)
         washington.population.setPopulation(6)
         washington.cityConstructions.addToQueue("Monument")
         val newYorkTile = start.getTilesAtDistance(5)
@@ -231,18 +232,22 @@ internal class PrototypeLook(private val options: Map<String, String>) {
         america.getDiplomacyManager(egypt)!!.signDeclarationOfFriendship()
         val greece = gameInfo.getCivilization("Greece")
         america.getDiplomacyManager(greece)!!.declareWar()
-        val workerTile = start.getTilesAtDistance(3)
+        val workerTile = start.getTilesAtDistance(4)
             .filter { it.isLand && !it.isImpassible() && it.civilianUnit == null }
-            .minBy { HexGeometry.centerY(it.position) + kotlin.math.abs(HexGeometry.centerX(it.position) - HexGeometry.centerX(start.position)) }
+            .minBy { HexGeometry.centerY(it.position) + kotlin.math.abs(HexGeometry.centerX(it.position) - HexGeometry.centerX(start.position) - 1.5f) }
         america.units.placeUnitNearTile(workerTile.position, "Worker")
-        america.units.placeUnitNearTile(start.position, "Archer")!!.promotions.XP = 40
+        america.units.placeUnitNearTile(newYorkTile.position, "Archer")!!.promotions.XP = 40
         val warrior = america.units.getCivUnits().first { it.name == "Warrior" }
-        val warriorTile = start.neighbors.first { it.isLand && !it.isImpassible() && it.militaryUnit == null }
+        val warriorTile = start.neighbors.filter { it.isLand && !it.isImpassible() && it.militaryUnit == null }
+            .minBy { HexGeometry.centerX(it.position) + HexGeometry.centerY(it.position) }
         warrior.removeFromTile()
         warrior.putInTile(warriorTile)
-        val enemyTile = warrior.getTile().neighbors.first { it.isLand && !it.isImpassible() && it.militaryUnit == null }
+        val enemyTile = warrior.getTile().neighbors.filter { it.isLand && !it.isImpassible() && it.militaryUnit == null && !it.isCityCenter() }
+            .minBy { HexGeometry.centerX(it.position) }
         greece.units.placeUnitNearTile(enemyTile.position, "Archer")
-        greece.units.placeUnitNearTile(newYorkTile.position, "Archer")
+        val borderTile = start.getTilesAtDistance(2).filter { it.isLand && !it.isImpassible() && it.militaryUnit == null }
+            .maxBy { HexGeometry.centerX(it.position) }
+        greece.units.placeUnitNearTile(borderTile.position, "Archer")
         for (tile in start.getTilesInDistance(5)) tile.setExplored(america, true)
         america.cache.updateViewableTiles()
         america.popupAlerts.clear()
@@ -261,13 +266,14 @@ internal class PrototypeLook(private val options: Map<String, String>) {
         val workerTile = unit("Worker").getTile()
         map.setCenterPosition(workerTile.position, immediately = true, selectUnit = false)
         map.projection3D?.let { projection ->
+            map.zoom(2.15f)
             val x = HexGeometry.centerX(workerTile.position) * .55f + HexGeometry.centerX(cityTile.position) * .45f
             val y = HexGeometry.centerY(workerTile.position) * .55f + HexGeometry.centerY(cityTile.position) * .45f
             val scroll = projection.getScrollPosition(Vector2(x, y))
             map.scrollTo(scroll.x, scroll.y, immediately = true)
         }
         world.bottomUnitTable.selectUnit()
-        val inspected = workerTile.neighbors.firstOrNull { it.isLand && it.isExplored(civ) } ?: workerTile
+        val inspected = workerTile.neighbors.filter { it.isLand && it.isExplored(civ) }.maxByOrNull { it.terrainFeatures.size } ?: workerTile
         map.selectedTile = view.getTile(inspected)
         world.shouldUpdate = true
     }
@@ -280,7 +286,7 @@ internal class PrototypeLook(private val options: Map<String, String>) {
             }
             america.addCity(tile.position)
         }
-        america.cities.last().name = "The Long-Named Settlement Beyond the Northern Mountains"
+        america.getCapital()!!.name = "The Long-Named Settlement Beyond the Northern Mountains"
         repeat(40) { index ->
             val city = america.cities[index % america.cities.size]
             america.addNotification("[${city.name}] has grown to [${city.population.population}]",
@@ -346,6 +352,10 @@ internal class PrototypeLook(private val options: Map<String, String>) {
         clickActor(onGL { stageActors().first { it is TextButton && it.text.toString() == text.tr() } })
     }
 
+    private fun clickNamed(name: String) {
+        clickActor(onGL { stageActors().first { it.name == name } })
+    }
+
     private fun clickActor(actor: Actor, x: Float = actor.width / 2, y: Float = actor.height / 2) {
         val target = onGL {
             actor.stage.stageToScreenCoordinates(actor.localToStageCoordinates(Vector2(x, y)))
@@ -403,19 +413,41 @@ internal class PrototypeLook(private val options: Map<String, String>) {
         route("map-options") {
             prepare()
             frameMap()
+            addNews()
             val settings = game.settings
             onGL { settings.showTileYields = true; settings.showWorkedTiles = true; world.shouldUpdate = true }
+            if (onGL { world.usesPrototypeHud }) clickNamed("map-options")
             shot("map-options")
-            onGL { settings.showTileYields = false; settings.showWorkedTiles = false; world.shouldUpdate = true }
+            onGL {
+                world.minimapWrapper.closeMapOptions()
+                settings.showTileYields = false
+                settings.showWorkedTiles = false
+                world.shouldUpdate = true
+            }
         }
         route("map-world") {
             prepare()
+            if (onGL { world.usesPrototypeHud }) {
+                clickNamed("map-world")
+                check(onGL { stageActors().any { it.name == "world-map" } })
+                shot("map-world")
+                onGL { world.minimapWrapper.closeWorldMap() }
+                return@route
+            }
             val minimap = world.minimapWrapper
             val corner = onGL { world.stage.stageToScreenCoordinates(Vector2(minimap.x + minimap.width - 17, minimap.y + 17)) }
             GameHarness.click(corner.x, corner.y)
             shot("map-world")
             val expanded = onGL { world.stage.stageToScreenCoordinates(Vector2(minimap.x + minimap.width - 17, minimap.y + 17)) }
             GameHarness.click(expanded.x, expanded.y)
+        }
+        route("map-more") {
+            prepare()
+            frameMap()
+            addNews()
+            clickNamed("map-more")
+            shot("map-more")
+            clickNamed("map-more")
         }
         route("units-move") {
             prepare()
@@ -458,11 +490,11 @@ internal class PrototypeLook(private val options: Map<String, String>) {
     }
 
     private fun withEndTurn(action: () -> Unit) {
-        val city = civ.cities[1]
+        val idleCities = onGL { civ.cities.filter { it.cityConstructions.currentConstructionName().isEmpty() } }
         val settings = game.settings
         val checkUnits = settings.checkForDueUnits
         onGL {
-            city.cityConstructions.addToQueue("Worker")
+            for (city in idleCities) city.cityConstructions.addToQueue("Worker")
             settings.checkForDueUnits = false
             world.bottomUnitTable.selectUnit()
             world.shouldUpdate = true
@@ -471,7 +503,11 @@ internal class PrototypeLook(private val options: Map<String, String>) {
             check(onGL { NextTurnAction.getPrimaryAction(world) == NextTurnAction.NextTurn }) { "A decision is still pending" }
             action()
         } finally {
-            onGL { city.cityConstructions.removeAll(); settings.checkForDueUnits = checkUnits; world.shouldUpdate = true }
+            onGL {
+                for (city in idleCities) city.cityConstructions.removeAll()
+                settings.checkForDueUnits = checkUnits
+                world.shouldUpdate = true
+            }
         }
     }
 

@@ -68,10 +68,14 @@ open class BasicTileInfo(
             return
         }
         isVisible = true
-        innerTable.add(getStatsTable(tileView)).fillX().row()
-        innerTable.add(getDescription(tileView)).row()
-        innerTable.addAdditionalContent(tileView)
+        fillTileInfo(innerTable, tileView)
         pack()
+    }
+
+    protected open fun fillTileInfo(table: Table, tileView: TileView) {
+        table.add(getStatsTable(tileView)).fillX().row()
+        table.add(getDescription(tileView)).row()
+        table.addAdditionalContent(tileView)
     }
 
     open fun shouldBeVisible(tileView: TileView) = true

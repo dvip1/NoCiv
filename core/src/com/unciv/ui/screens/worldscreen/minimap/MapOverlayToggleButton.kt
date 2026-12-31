@@ -33,6 +33,7 @@ class MapOverlayToggleButton(
 ) {
     /** Replaces the circles with a button like all others */
     private val background3D = if (Hud3D.isActive) Image() else null
+    internal val isOn get() = getter()
 
     init {
         circle.color = ImageGetter.CHARCOAL

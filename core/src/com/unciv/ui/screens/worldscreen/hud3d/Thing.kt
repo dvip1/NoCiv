@@ -14,7 +14,8 @@ internal object Thing {
         Building("building", "BuildingIcons"), Policy("policy", "PolicyIcons"), Branch("branch", "PolicyBranchIcons"),
         Promotion("promotion", "UnitPromotionIcons"), Resource("resource", "ResourceIcons"),
         Improvement("improvement", "ImprovementIcons"), Religion("religion", "ReligionIcons"),
-        CityState("citystate", "CityStateIcons"), Belief("belief", "BeliefIcons"), Victory("victory", "VictoryIcons");
+        CityState("citystate", "CityStateIcons"), Belief("belief", "BeliefIcons"), Victory("victory", "VictoryIcons"),
+        Other("other", "OtherIcons");
 
         fun icon(name: String) = "$icons/$name"
     }
@@ -32,7 +33,8 @@ internal object Thing {
 
     fun create(kind: Kind, name: String, size: Float = 50f, off: Boolean = false, tip: String? = null): Actor {
         val picture = painting(kind, name)
-        val relief = InterfaceArt.icon("relief/${kind.directory}/$name")
+        val relief = if (kind == Kind.Victory && name == "Victory") InterfaceArt.icon("relief/own/wreath")
+            else InterfaceArt.icon("relief/${kind.directory}/$name")
         val actor = if (picture == null && relief != null) Image(relief).apply {
             setSize(HudStyle.points(size), HudStyle.points(size))
             if (off) color = HudStyle.off

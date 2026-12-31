@@ -2,6 +2,10 @@ package com.unciv.ui.screens.worldscreen.bottombar
 
 import com.unciv.ui.screens.worldscreen.hud3d.HudLayout3D
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.unciv.ui.screens.worldscreen.hud3d.Amount
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.YieldIcon
+import com.unciv.ui.screens.worldscreen.hud3d.prototypePatch
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.scenes.scene2d.InputEvent
 import com.badlogic.gdx.scenes.scene2d.Touchable
@@ -13,7 +17,9 @@ import com.unciv.models.metadata.GameSettings
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.fonts.Fonts
+import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.widgets.BasicTileInfo
+import com.unciv.ui.popups.Popup
 import com.unciv.ui.screens.worldscreen.WorldScreen
 import com.unciv.utils.DebugUtils
 import com.unciv.view.CivView
@@ -36,15 +42,51 @@ class TileInfoTable(
 
     var position by worldScreen.game.settings::tileInfoPosition
     val showMinimap by worldScreen.game.settings::showMinimap
+    private var inspectedTile: TileView? = null
 
     init {
         touchable = Touchable.enabled
         if (!Hud3D.isActive) addListener(MoveDragListener())
+        if (worldScreen.usesPrototypeHud) {
+            background = prototypePatch("key-dark") ?: background
+            pad(0f)
+            onActivation { inspectedTile?.let(::openDetails) }
+        }
     }
 
     override fun shouldBeVisible(tileView: TileView) = DebugUtils.VISIBLE_MAP || civView.hasExplored(tileView)
 
-    override fun Table.addAdditionalContent(tileView: TileView) {
+    override fun fillTileInfo(table: Table, tileView: TileView) {
+        if (!worldScreen.usesPrototypeHud) return super.fillTileInfo(table, tileView)
+        inspectedTile = tileView
+        val description = (listOf(tileView.baseTerrain) + tileView.terrainFeatures).joinToString(", ") { it.tr(hideIcons = true) }
+        val label = HudStyle.label(description, translate = false, medium = true).apply { setEllipsis(true) }
+        val size = (label.prefWidth + HudStyle.points(10f)).coerceIn(HudStyle.points(158f), HudStyle.points(270f))
+        table.defaults().space(0f)
+        table.add(label).width(size).left().row()
+        table.add(Table().apply {
+            for ((stat, amount) in tileView.getShownTileStats(civView)) {
+                val icon = YieldIcon.entries.firstOrNull { it.name == stat.name } ?: continue
+                add(Amount(icon, amount.roundToInt().tr(), 19f, plain = true)).padRight(HudStyle.points(12f))
+            }
+        }).left()
+    }
+
+    private fun openDetails(tileView: TileView) {
+        val popup = Popup(worldScreen)
+        val details = object : BasicTileInfo(worldScreen, civView, null, false,
+            "WorldScreen/TileInfoTable", 0f, "WorldScreen/TileInfoTable") {
+            override fun Table.addAdditionalContent(tileView: TileView) = appendDetails(this, tileView)
+        }
+        details.update(tileView)
+        popup.add(details).row()
+        popup.addCloseButton()
+        popup.open()
+    }
+
+    override fun Table.addAdditionalContent(tileView: TileView) = appendDetails(this, tileView)
+
+    private fun appendDetails(table: Table, tileView: TileView) = with(table) {
         val selectedUnit = worldScreen.bottomUnitTable.selectedUnit
         // Unified viewer-safe movement preview via MovementCost(..., viewerSafe = true): matches real rules without leaking invisible units or fogged state
         if (selectedUnit != null && tileView.isShownVisible() && selectedUnit.getTile() != tileView && selectedUnit.getTile().aerialDistanceTo(tileView) == 1) {

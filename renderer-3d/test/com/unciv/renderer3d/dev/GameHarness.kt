@@ -37,6 +37,7 @@ import com.unciv.renderer3d.map.OverlayGrid
 import com.unciv.renderer3d.render.MapRenderer3D
 import com.unciv.ui.components.tilegroups.layers.TileLayerCityButton
 import com.unciv.ui.popups.Popup
+import com.unciv.ui.crashhandling.CrashScreen
 import com.unciv.ui.screens.cityscreen.CityScreen
 import com.unciv.ui.screens.mainmenuscreen.MainMenuScreen
 import com.unciv.ui.screens.worldscreen.PlayerReadyScreen
@@ -180,6 +181,7 @@ object GameHarness {
     /** Draws a frame and reads it before it is swapped */
     internal fun capture(name: String, numbered: Boolean = true) = onGL {
         UncivGame.Current.render()
+        require(UncivGame.Current.screen !is CrashScreen) { "The game crashed before the $name screenshot" }
         val width = Gdx.graphics.backBufferWidth
         val height = Gdx.graphics.backBufferHeight
         val pixmap = Pixmap.createFromFrameBuffer(0, 0, width, height)

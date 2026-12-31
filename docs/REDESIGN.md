@@ -9,8 +9,12 @@
 - Added shared walnut, brass, leather, enamel and bone pieces, two Jost weights, and standard keys, levers, list rails, framed desks, pictures, badges and rings. Existing small, upright and 2D screens still use their existing material and fonts.
 - Compared the parts gallery at 1600 × 900 and 1280 × 720 and exercised a key, a disabled key, a lever and a slider. The gallery uses live yields and diplomacy; some text spacing and lighting differ from the prototype.
 - After the materials, the 2D screens and 3D menus harnesses reported zero failures. The 2D captures have visible fixture and animation variation; a pixel-identical final comparison is still pending.
-- The late-game baseline used 140, 164 and 219 draw calls at near, middle and far zoom. After the parts it used 146, 169 and 223 on the same hardware.
-- The map and remaining screens still need the prototype layouts. Dedicated new-era and ruins popups are absent. See [Left out](#left-out).
+- The late-game baseline used 140, 164 and 219 draw calls at near, middle and far zoom. After the parts it used 146, 169 and 223. The map run used 140, 163 and 218.
+- Rebuilt the map’s top strip, shortcuts, tracker, known empires, three-news stack, turn dial, tile readout, map shelf, world map, city labels and unit flags with current game state.
+- Checked both map sizes, opened research, policies, diplomacy, empire pages, tutorials and the world map through their controls, toggled yields and closed the world map with Escape. The 700 × 900 harness exercised its existing controls.
+- Reviewed seven map pairs with a fresh visual reviewer. The revision adds a news rail, tighter city plaques, a muted cartographic palette and darker parchment. The minimaps still lack the prototype's etched compass and trapezoidal viewport.
+- Kept the map's existing visible-territory and movement marks and Golden Age land lighting. The prototype's gold line, thinner movement boundary and warm land tint differ.
+- The map uses current visibility for foreign territory on the inset and world map. Explored terrain remains visible. Shift-selected units, combat and the remaining screens are next.
 - No questions for the owner at this point.
 
 The owner likes the look of the prototype. This branch (`redesign`) builds it into the game, screen by screen. It is not part of the next release and is only merged when the owner says so.
@@ -32,8 +36,8 @@ To click through it: `cd prototype && python3 server.py`, then http://localhost:
 
 *Whoever works on this keeps this part up to date with every commit, so that anybody can go on from here.*
 
-- **Now:** steps 0 and 1 supplied the baseline, named game screenshots, shared actors, and the parts gallery.
-- **Next:** step 2, the map.
+- **Now:** steps 0–2 are implemented. [Map comparison](redesign/map.jpg), [world map comparison](redesign/map-world.jpg) and [map overlay comparison](redesign/map-options.jpg).
+- **Next:** step 3, units.
 
 ## How to work
 
@@ -103,16 +107,16 @@ In the order in which a player sees things. Stopping after any of them must leav
 - [x] Existing panels, check boxes and sliders use the shared materials in supported windows. Legacy lists retain their arrangement until rebuilt.
 
 ### 2. The map (`screens/map.js`, `hud/`)
-- [ ] Black strip at the top: `WorldScreenTopBar*`
-- [ ] Round buttons for the large screens, three dots for the rest: `Launcher3D` in `Tracker3D.kt`, `TechPolicyDiplomacyButtons`
-- [ ] World tracker: `Goals3D` in `Tracker3D.kt`
-- [ ] Empires with their lamp, at the top right
-- [ ] News: `NotificationsScroll`. Three, then three dots; no matter how many there are
-- [ ] The large round button: `NextTurnButton`. All actions of `NextTurnAction`, golden age, waiting. Opens the same menus as now
-- [ ] Small map with its shelf, what the map shows, the world map: `Minimap*`, `MapOverlayToggleButton`
-- [ ] The land you point at: `TileInfoTable`
-- [ ] City labels: `CityTable`, `CityButton`. Badges of units: `ui/unit.js`
-- [ ] Arrangement: `HudLayout3D`
+- [x] Black strip at the top: `WorldScreenTopBar*`
+- [x] Round buttons for the large screens, three dots for the rest: `Launcher3D` in `Tracker3D.kt`, `TechPolicyDiplomacyButtons`
+- [x] World tracker: `Goals3D` in `Tracker3D.kt`
+- [x] Empires with their lamp, at the top right
+- [x] News: `NotificationsScroll`. Three, then three dots; no matter how many there are
+- [x] The large round button: `NextTurnButton`. All actions of `NextTurnAction`, golden age, waiting. Opens the same menus as now
+- [x] Small map with its shelf, what the map shows, the world map: `Minimap*`, `MapOverlayToggleButton`
+- [x] The land you point at: `TileInfoTable`
+- [x] City labels: `CityTable`, `CityButton`. Badges of units: `ui/unit.js`
+- [x] Arrangement: `HudLayout3D`
 
 ### 3. Units (`screens/units.js`)
 - [ ] Panel and orders: `UnitTable`, `UnitActionsTable`, `SummaryPresenter`. Several units, spies and cities, too
@@ -177,7 +181,8 @@ In the order in which a player sees things. Stopping after any of them must leav
 
 *What was left as it was, and why.*
 
-- The prototype's dedicated More menu is part of step 2.
+- The world and inset maps use the existing navigable map geometry. Compass engraving and the tapered footprint are pending. The prototype's atlas artwork contains fictional geography.
+- World terrain, border effects, and reachable-area geometry use the existing renderer. Changing those fell outside the interface work.
 - New-era and ruins event pictures have no dedicated popups in the original game. The harness records them as unavailable.
 
 ## Questions for the owner

@@ -127,7 +127,8 @@ internal class Note(words: String, blue: Boolean = false, translate: Boolean = t
 
     init {
         background = prototypePatch(if (blue) "key-blue" else "key-dark") ?: PanelShape.Note.create()
-        add(label).pad(0f, HudStyle.points(7f), 0f, HudStyle.points(7f))
+        pad(0f)
+        add(label).growX().minWidth(0f).pad(0f, HudStyle.points(7f), 0f, HudStyle.points(7f))
     }
 }
 

@@ -101,9 +101,11 @@ class NextTurnProgress(
             if (GUI.getWorldScreenIfActive()?.autoPlay?.isAutoPlaying() == true)
                 updateButton(NextTurnAction.AutoPlay)
             else updateButton(NextTurnAction.Working)
-            barWidth = width - removeHorizontalPad -
-                (background.leftWidth + background.rightWidth)  // "cut off" the rounded parts of the button
-            this@NextTurnProgress.setPosition((width - barWidth) / 2, barYPos)
+            val frame = background
+            val padding = if (frame == null) 0f else frame.leftWidth + frame.rightWidth
+            barWidth = (width - removeHorizontalPad - padding).coerceAtLeast(0f)
+            val y = if (dial == null) barYPos else com.unciv.ui.screens.worldscreen.hud3d.HudStyle.points(32f)
+            this@NextTurnProgress.setPosition((width - barWidth) / 2, y)
         }
 
         val cellWidth = barWidth * progress.coerceAtMost(progressMax) / progressMax

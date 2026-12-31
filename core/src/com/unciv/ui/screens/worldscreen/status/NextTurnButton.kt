@@ -7,12 +7,15 @@ import com.unciv.ui.components.extensions.enableUnless
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
 import com.badlogic.gdx.scenes.scene2d.ui.Cell
 import com.badlogic.gdx.scenes.scene2d.ui.Label
+import com.badlogic.gdx.scenes.scene2d.ui.Button
+import com.badlogic.gdx.utils.Disposable
 import com.unciv.logic.civilization.managers.TurnManager
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.UncivTooltip.Companion.addTooltip
 import com.unciv.ui.components.UncivTooltip.Companion.removeTooltips
 import com.unciv.ui.components.extensions.isEnabled
 import com.unciv.ui.components.extensions.setSize
+import com.unciv.ui.components.extensions.setBlockedReason
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
@@ -21,13 +24,15 @@ import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.AnimatedMenuPopup.Companion.addContextMenu
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.worldscreen.WorldScreen
+import com.unciv.ui.screens.worldscreen.hud3d.TurnDial
 import com.unciv.ui.screens.worldscreen.status.NextTurnAction.Default
 import com.unciv.utils.Concurrency
 import yairm210.purity.annotations.Readonly
 
 class NextTurnButton(
     private val worldScreen: WorldScreen
-) : IconTextButton("", null, if (Hud3D.isActive) 22 else 30) {
+) : IconTextButton("", null, if (Hud3D.isActive) 22 else 30), Disposable {
+    internal val dial = if (worldScreen.usesPrototypeHud) TurnDial(worldScreen) else null
     private var nextTurnAction = Default
     private val unitsDueLabel = Label("", BaseScreen.skin)
     private val unitsDueCell: Cell<Label>
@@ -46,6 +51,12 @@ class NextTurnButton(
         keyShortcuts.add(KeyboardBinding.NextTurnAlternate)
         labelCell.row()
         unitsDueCell = add(unitsDueLabel).padTop(if (Hud3D.isActive) 1f else 6f).colspan(2).center()
+        if (dial != null) {
+            clearChildren()
+            style = Button.ButtonStyle()
+            pad(0f)
+            add(dial)
+        }
     }
 
     /** Why this is disabled, `null` if it isn't */
@@ -72,7 +83,11 @@ class NextTurnButton(
             worldScreen.waitingForAutosave -> "The game is being saved"
             else -> null
         }
-        enableUnless(problem)
+        if (dial != null) {
+            isDisabled = problem != null
+            touchable = com.badlogic.gdx.scenes.scene2d.Touchable.enabled
+            setBlockedReason(problem)
+        } else enableUnless(problem)
         if (problem == null) {
             addTooltip(KeyboardBinding.NextTurn)
         } else {
@@ -83,6 +98,12 @@ class NextTurnButton(
     }
 
     internal fun updateButton(nextTurnAction: NextTurnAction) {
+        if (dial != null) {
+            setStyle(Button.ButtonStyle())
+            dial.update(nextTurnAction)
+            pack()
+            return
+        }
         label.setText(nextTurnAction.getText(worldScreen).tr())
         val color = when {
             !Hud3D.isActive -> nextTurnAction.color
@@ -110,8 +131,12 @@ class NextTurnButton(
         setSize(width.coerceAtLeast(Hud3D.nextTurnButtonWidth), height.coerceAtLeast(Hud3D.nextTurnButtonHeight))
     }
 
-    override fun getPrefWidth() = if (Hud3D.isActive) super.getPrefWidth().coerceAtLeast(Hud3D.nextTurnButtonWidth) else super.getPrefWidth()
-    override fun getPrefHeight() = if (Hud3D.isActive) super.getPrefHeight().coerceAtLeast(Hud3D.nextTurnButtonHeight) else super.getPrefHeight()
+    override fun getPrefWidth() = if (Hud3D.isActive && dial == null) super.getPrefWidth().coerceAtLeast(Hud3D.nextTurnButtonWidth) else super.getPrefWidth()
+    override fun getPrefHeight() = if (Hud3D.isActive && dial == null) super.getPrefHeight().coerceAtLeast(Hud3D.nextTurnButtonHeight) else super.getPrefHeight()
+
+    override fun dispose() {
+        dial?.dispose()
+    }
 
     private fun getNextTurnAction(worldScreen: WorldScreen) =
         NextTurnAction.getPrimaryAction(worldScreen)

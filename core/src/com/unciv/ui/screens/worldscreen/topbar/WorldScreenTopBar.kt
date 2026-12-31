@@ -80,6 +80,7 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
 
     private val statsTable = WorldScreenTopBarStats(this)
     private val resourceTable = WorldScreenTopBarResources(this)
+    private val topStrip by lazy { com.unciv.ui.screens.worldscreen.hud3d.TopStrip(worldScreen, statsTable, resourceTable) }
     private val selectedCivTable = SelectedCivilizationTable(worldScreen)
     private val overviewButton = OverviewAndSupplyTable(worldScreen)
     private val commands3D = TopBarCommands3D(worldScreen)
@@ -112,6 +113,17 @@ class WorldScreenTopBar(internal val worldScreen: WorldScreen) : Table() {
     }
 
     internal fun update(civInfo: Civilization) {
+        if (worldScreen.usesPrototypeHud) {
+            if (topStrip.parent == null) {
+                clear()
+                background = null
+                add(topStrip).grow()
+            }
+            topStrip.update(civInfo)
+            baseHeight = com.unciv.ui.screens.worldscreen.hud3d.HudStyle.points(33f)
+            setBounds(0f, stage.height - baseHeight, stage.width, baseHeight)
+            return
+        }
         // Labels must invalidate their preferred sizes before updateLayout measures the rows.
         statsTable.update(civInfo)
         resourceTable.update(civInfo)

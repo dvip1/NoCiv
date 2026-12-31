@@ -51,172 +51,208 @@ discs/chart-brown
   bounds: 616, 860, 196, 196
 discs/faith-slate
   bounds: 820, 860, 196, 196
-discs/more-blue
+discs/flat-blue
   bounds: 1024, 860, 196, 196
-discs/policies-violet
+discs/more-blue
   bounds: 1228, 860, 196, 196
-discs/politics-blue
+discs/options-blue
   bounds: 1432, 860, 196, 196
-discs/science-sky
+discs/policies-violet
   bounds: 1636, 860, 196, 196
-discs/show-impr-off
+discs/politics-blue
   bounds: 1840, 860, 196, 196
-discs/show-impr-on
+discs/resources-blue
   bounds: 4, 1064, 196, 196
-discs/show-moves-off
+discs/science-sky
   bounds: 208, 1064, 196, 196
-discs/show-moves-on
+discs/show-impr-off
   bounds: 412, 1064, 196, 196
-discs/show-res-off
+discs/show-impr-on
   bounds: 616, 1064, 196, 196
-discs/show-res-on
+discs/show-moves-off
   bounds: 820, 1064, 196, 196
-discs/show-worked-off
+discs/show-moves-on
   bounds: 1024, 1064, 196, 196
-discs/show-worked-on
+discs/show-res-off
   bounds: 1228, 1064, 196, 196
-discs/show-yields-off
+discs/show-res-on
   bounds: 1432, 1064, 196, 196
-discs/show-yields-on
+discs/show-worked-off
   bounds: 1636, 1064, 196, 196
-discs/units-grey
+discs/show-worked-on
   bounds: 1840, 1064, 196, 196
-goods/gold
+discs/show-yields-off
   bounds: 4, 1268, 196, 196
-goods/production
+discs/show-yields-on
   bounds: 208, 1268, 196, 196
-painted/building/Library
+discs/talk-blue
   bounds: 412, 1268, 196, 196
-painted/improvement/Farm
+discs/trade-blue
   bounds: 616, 1268, 196, 196
-painted/resource/Horses
+discs/units-grey
   bounds: 820, 1268, 196, 196
-painted/tech/Writing
+discs/wonders-blue
   bounds: 1024, 1268, 196, 196
-pictures/archer
+discs/worked-blue
   bounds: 1228, 1268, 196, 196
-pictures/granary
+discs/world-blue
   bounds: 1432, 1268, 196, 196
-pictures/monument
+goods/gold
   bounds: 1636, 1268, 196, 196
-pictures/scout
+goods/production
   bounds: 1840, 1268, 196, 196
-pictures/settler
+painted/building/Library
   bounds: 4, 1472, 196, 196
-pictures/shrine
+painted/improvement/Farm
   bounds: 208, 1472, 196, 196
-pictures/temple
+painted/resource/Horses
   bounds: 412, 1472, 196, 196
-pictures/warrior
+painted/tech/Writing
   bounds: 616, 1472, 196, 196
-pictures/worker
+painted/unit/Great Artist
   bounds: 820, 1472, 196, 196
+pictures/archer
+  bounds: 1024, 1472, 196, 196
+pictures/granary
+  bounds: 1228, 1472, 196, 196
+pictures/monument
+  bounds: 1432, 1472, 196, 196
+pictures/scout
+  bounds: 1636, 1472, 196, 196
+pictures/settler
+  bounds: 1840, 1472, 196, 196
+pictures/shrine
+  bounds: 4, 1676, 196, 196
+pictures/temple
+  bounds: 208, 1676, 196, 196
+pictures/warrior
+  bounds: 412, 1676, 196, 196
+pictures/worker
+  bounds: 616, 1676, 196, 196
 nations/america
-  bounds: 1024, 1472, 192, 192
+  bounds: 820, 1676, 192, 192
 nations/egypt
-  bounds: 1224, 1472, 192, 192
+  bounds: 1020, 1676, 192, 192
 nations/france
-  bounds: 1424, 1472, 192, 192
+  bounds: 1220, 1676, 192, 192
 nations/greece
-  bounds: 1624, 1472, 192, 192
+  bounds: 1420, 1676, 192, 192
 nations/japan
-  bounds: 1824, 1472, 192, 192
+  bounds: 1620, 1676, 192, 192
 relief/branch/Tradition
-  bounds: 4, 1676, 192, 192
-relief/building/Big Ben
-  bounds: 204, 1676, 192, 192
-relief/citystate/Maritime
-  bounds: 404, 1676, 192, 192
-relief/promotion/Medic
-  bounds: 604, 1676, 192, 192
-relief/religion/Buddhism
-  bounds: 804, 1676, 192, 192
-relief/religion/Shinto
-  bounds: 1004, 1676, 192, 192
-relief/resource/Wine
-  bounds: 1204, 1676, 192, 192
-relief/tech/Radio
-  bounds: 1404, 1676, 192, 192
-relief/unit/Tank
-  bounds: 1604, 1676, 192, 192
-relief/victory/Cultural
-  bounds: 1804, 1676, 192, 192
+  bounds: 1820, 1676, 192, 192
 
 parts-1.png
 size: 2048, 2048
 format: RGBA8888
 filter: MipMapLinearLinear, Linear
 repeat: none
+relief/building/Big Ben
+  bounds: 4, 4, 192, 192
+relief/citystate/Maritime
+  bounds: 204, 4, 192, 192
+relief/other/Spy_White
+  bounds: 404, 4, 192, 192
+relief/own/wreath
+  bounds: 604, 4, 192, 192
+relief/promotion/Medic
+  bounds: 804, 4, 192, 192
+relief/religion/Buddhism
+  bounds: 1004, 4, 192, 192
+relief/religion/Shinto
+  bounds: 1204, 4, 192, 192
+relief/resource/Wine
+  bounds: 1404, 4, 192, 192
+relief/tech/Globalization
+  bounds: 1604, 4, 192, 192
+relief/tech/Radio
+  bounds: 1804, 4, 192, 192
+relief/unit/Tank
+  bounds: 4, 204, 192, 192
+relief/victory/Cultural
+  bounds: 204, 204, 192, 192
+symbols/unit-archer
+  bounds: 404, 204, 192, 192
+symbols/unit-spearman
+  bounds: 604, 204, 192, 192
+symbols/unit-worker
+  bounds: 804, 204, 192, 192
 goods/food
-  bounds: 4, 4, 190, 190
+  bounds: 1004, 204, 190, 190
 pieces/slide
-  bounds: 202, 4, 26, 188
+  bounds: 1202, 204, 26, 188
 pieces/rim
-  bounds: 236, 4, 184, 184
+  bounds: 1236, 204, 184, 184
 pieces/rim-pale
-  bounds: 428, 4, 168, 168
+  bounds: 1428, 204, 168, 168
 goods/happiness
-  bounds: 604, 4, 160, 160
+  bounds: 1604, 204, 160, 160
 painted/belief/Pilgrimage
-  bounds: 772, 4, 128, 128
+  bounds: 1772, 204, 128, 128
 painted/policy/Legalism
-  bounds: 908, 4, 128, 128
+  bounds: 1908, 204, 128, 128
 painted/tech/Bronze Working
-  bounds: 1044, 4, 128, 128
+  bounds: 4, 404, 128, 128
 pieces/key-blue
-  bounds: 1180, 4, 328, 104
+  bounds: 140, 404, 328, 104
   split: 28, 28, 28, 28
 pieces/key-bone
-  bounds: 1516, 4, 328, 104
+  bounds: 476, 404, 328, 104
   split: 28, 28, 28, 28
 pieces/key-dark
-  bounds: 4, 202, 328, 104
+  bounds: 812, 404, 328, 104
   split: 28, 28, 28, 28
 pieces/key-green
-  bounds: 340, 202, 328, 104
+  bounds: 1148, 404, 328, 104
   split: 28, 28, 28, 28
 pieces/key-red
-  bounds: 676, 202, 328, 104
+  bounds: 1484, 404, 328, 104
   split: 28, 28, 28, 28
 pieces/key-violet
-  bounds: 1012, 202, 328, 104
+  bounds: 4, 540, 328, 104
   split: 28, 28, 28, 28
 pieces/nameplate
-  bounds: 1348, 202, 488, 100
+  bounds: 340, 540, 488, 100
   split: 52, 52, 24, 24
 symbols/archer
-  bounds: 1844, 202, 100, 100
+  bounds: 836, 540, 100, 100
 symbols/jungle
-  bounds: 4, 314, 100, 100
+  bounds: 944, 540, 100, 100
 symbols/shield
-  bounds: 112, 314, 100, 100
+  bounds: 1052, 540, 100, 100
 symbols/steps
-  bounds: 220, 314, 100, 100
+  bounds: 1160, 540, 100, 100
+symbols/unit-scout
+  bounds: 1268, 540, 100, 100
+symbols/unit-settler
+  bounds: 1376, 540, 100, 100
+symbols/unit-warrior
+  bounds: 1484, 540, 100, 100
 symbols/warrior
-  bounds: 328, 314, 100, 100
+  bounds: 1592, 540, 100, 100
 symbols/worker
-  bounds: 436, 314, 100, 100
+  bounds: 1700, 540, 100, 100
 goods/culture
-  bounds: 544, 314, 96, 96
+  bounds: 1808, 540, 96, 96
 goods/faith
-  bounds: 648, 314, 96, 96
+  bounds: 1912, 540, 96, 96
 goods/heart
-  bounds: 752, 314, 96, 96
+  bounds: 4, 652, 96, 96
 goods/horses
-  bounds: 856, 314, 96, 96
+  bounds: 108, 652, 96, 96
 goods/science
-  bounds: 960, 314, 96, 96
+  bounds: 212, 652, 96, 96
 goods/sun
-  bounds: 1064, 314, 96, 96
+  bounds: 316, 652, 96, 96
 pieces/strip
-  bounds: 1168, 314, 484, 60
+  bounds: 420, 652, 484, 60
   split: 2, 2, 6, 6
 pieces/knob
-  bounds: 1660, 314, 56, 56
+  bounds: 912, 652, 56, 56
 pieces/rail
-  bounds: 4, 422, 408, 28
+  bounds: 976, 652, 408, 28
   split: 12, 12, 12, 12
 pieces/screw
-  bounds: 420, 422, 24, 24
+  bounds: 1392, 652, 24, 24
 pieces/fill
-  bounds: 452, 422, 240, 12
+  bounds: 1424, 652, 240, 12

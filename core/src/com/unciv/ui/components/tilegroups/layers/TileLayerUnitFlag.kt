@@ -10,9 +10,11 @@ import com.unciv.view.ForeignMapUnitView
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.extensions.toLabel
 import com.unciv.ui.components.tilegroups.TileGroup
+import com.unciv.ui.components.tilegroups.WorldTileGroup
 import com.unciv.ui.components.widgets.UnitIconGroup
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 
 /** The unit flag is the symbol that appears behind the map unit - circle regularly, shield when defending, etc */
 class TileLayerUnitFlag(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup, size) {
@@ -36,7 +38,9 @@ class TileLayerUnitFlag(tileGroup: TileGroup, size: Float) : TileLayer(tileGroup
         var newIcon: UnitIconGroup? = null
 
         if (unit != null && isViewable) {
-            newIcon = UnitIconGroup(unit, 30f)
+            val badge = tileGroup is WorldTileGroup && HudStyle.active
+            newIcon = UnitIconGroup(unit, if (badge) HudStyle.points(38f) * .78f else 30f,
+                prototypeBadge = badge, enemy = badge && viewingCiv != null && unit.civ().isAtWarWith(viewingCiv))
             setIconPosition(slot, newIcon)
             addOwnedActor(newIcon)
 

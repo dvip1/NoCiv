@@ -1,6 +1,10 @@
 package com.unciv.ui.components.tilegroups.citybutton
 
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.Nation
+import com.unciv.ui.screens.worldscreen.hud3d.Thing
+import com.unciv.ui.screens.worldscreen.hud3d.hover
 import com.unciv.Constants
 import com.unciv.view.getCivInnerColor
 import com.unciv.view.getCurrentConstruction
@@ -11,6 +15,7 @@ import com.unciv.view.isStarving
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Table
+import com.badlogic.gdx.scenes.scene2d.ui.Label
 import com.badlogic.gdx.utils.Align
 import com.unciv.GUI
 import com.unciv.models.ruleset.INonPerpetualConstruction
@@ -52,7 +57,9 @@ internal class CityTable(
     defaultBgShape = BaseScreen.skinStrings.roundedEdgeRectangleMidShape,
     defaultBgBorder = BaseScreen.skinStrings.roundedEdgeRectangleMidBorderShape
 ) {
-    private val barHeight get() = if (Hud3D.isActive) 22f else 30f
+    private val ribbon = HudStyle.active
+    private val barHeight get() = if (ribbon) HudStyle.points(18f) else if (Hud3D.isActive) 22f else 30f
+    private val labelColor = if (ribbon && city.owningCiv().getNation().name in Nation.enamel) HudStyle.text else city.getCivInnerColor()
 
     init {
         isTransform = false
@@ -76,6 +83,13 @@ internal class CityTable(
             }
         }
         bgColor = city.getNationOuterColor().cpy().apply { a = 0.9f }
+        if (ribbon) {
+            bgColor = Nation.enamelColor(city.owningCiv().getNation()).cpy()
+            bgBorderColor = Color.valueOf("#b09a6c")
+            borderOnTop = true
+            borderSize = HudStyle.points(3.5f)
+            hover(this, city.name)
+        }
 
         val detailedCityView = city.tryGetCityView()
 
@@ -94,10 +108,10 @@ internal class CityTable(
     }
 
     private fun addCityPopNumber(city: ForeignCityView) {
-        val textColor = city.getCivInnerColor()
-        val popLabel = city.getPopulationCount().tr()
-            .toLabel(fontColor = textColor, fontSize = if (Hud3D.isActive) 16 else 18, alignment = Align.center)
-        add(popLabel).minWidth(26f)
+        val text = city.getPopulationCount().tr()
+        val popLabel = if (ribbon) HudStyle.label(text, 15f, labelColor, medium = true, translate = false).apply { setAlignment(Align.center) }
+            else text.toLabel(fontColor = labelColor, fontSize = if (Hud3D.isActive) 16 else 18, alignment = Align.center)
+        add(popLabel).minWidth(if (ribbon) HudStyle.points(18f) else 26f)
     }
 
     private fun addCityGrowthBar(city: CityView) {
@@ -130,8 +144,8 @@ internal class CityTable(
             }
             else -> "-"
         }
-        val textColor = city.getCivInnerColor()
-        val turnLabel = turnLabelText.toLabel(fontColor = textColor, fontSize = 13)
+        val turnLabel = if (ribbon) HudStyle.label(turnLabelText, 13f, HudStyle.food, translate = false)
+            else turnLabelText.toLabel(fontColor = labelColor, fontSize = 13)
 
         table.add(growthBar).padRight(2f)
         table.add(turnLabel).expandY().bottom()
@@ -139,7 +153,7 @@ internal class CityTable(
     }
 
     private fun addCityText(city: ForeignCityView, forPopup: Boolean) {
-        val textColor = city.getCivInnerColor()
+        val textColor = labelColor
         val table = Table().apply { isTransform = false }
 
         if (city.isCapital()) {
@@ -148,11 +162,15 @@ internal class CityTable(
                     .apply { color = textColor }
                 else -> ImageGetter.getImage("OtherIcons/Capital")
             }
-            table.add(capitalIcon).size(20f).padRight(5f)
+            table.add(capitalIcon).size(if (ribbon) HudStyle.points(13f) else 20f).padRight(if (ribbon) 3f else 5f)
         }
 
-        val cityName = city.name.toLabel(fontColor = textColor, fontSize = if (Hud3D.isActive) 16 else Constants.defaultFontSize, alignment = Align.center, hideIcons = true)
-        table.add(cityName).growY().center().padTopDescent()
+        val cityName = if (ribbon) HudStyle.label(city.name.tr(hideIcons = true), 14.5f, textColor, medium = true, translate = false)
+            .apply { setAlignment(Align.center); setEllipsis(true) }
+        else city.name.toLabel(fontColor = textColor, fontSize = if (Hud3D.isActive) 16 else Constants.defaultFontSize, alignment = Align.center, hideIcons = true)
+        val nameCell = table.add(cityName).growY().center()
+        if (ribbon) nameCell.width(cityName.prefWidth.coerceIn(HudStyle.points(55f), HudStyle.points(124f)))
+        else nameCell.padTopDescent()
 
         if (!forPopup) {
             val cityReligion = city.getMajorityReligion()
@@ -165,14 +183,14 @@ internal class CityTable(
 
         table.pack()
         add(table)
-            .minHeight(if (Hud3D.isActive) 27f else 34f)
-            .padLeft(10f)
-            .padRight(10f)
+            .minHeight(if (ribbon) HudStyle.points(22f) else if (Hud3D.isActive) 27f else 34f)
+            .padLeft(if (ribbon) HudStyle.points(4f) else 10f)
+            .padRight(if (ribbon) HudStyle.points(4f) else 10f)
             .expandY().center()
     }
 
     private fun addCityConstruction(city: CityView) {
-        val textColor = city.getCivInnerColor()
+        val textColor = labelColor
 
         val cityConstructions = city.constructions
         val currentName = cityConstructions.currentConstructionName() // Once: a second read could see a different queue
@@ -184,8 +202,12 @@ internal class CityTable(
         // getCurrentConstruction does not distinuish these, only currentConstructionName does. And we want the icon to only show in the second case.
         var nextTurnPercentage = 0f
         var percentage = 0f
-        val icon = if (currentName.isEmpty()) null
-            else ImageGetter.getConstructionPortrait(cityCurrentConstruction.name, if (Hud3D.isActive) 21f else 24f)
+        val icon = if (currentName.isEmpty()) {
+            if (ribbon) com.unciv.ui.screens.worldscreen.hud3d.Disc("alert-blue", 26f, "OtherIcons/ExclamationMark") else null
+        } else if (ribbon && cityCurrentConstruction is INonPerpetualConstruction) {
+            val kind = if (cityCurrentConstruction is com.unciv.models.ruleset.unit.BaseUnit) Thing.Kind.Unit else Thing.Kind.Building
+            Thing.create(kind, cityCurrentConstruction.name, 26f)
+        } else ImageGetter.getConstructionPortrait(cityCurrentConstruction.name, if (Hud3D.isActive) 21f else 24f)
         val turns = when (cityCurrentConstruction) {
             PerpetualConstruction.Idle -> {
                 "-"
@@ -210,11 +232,12 @@ internal class CityTable(
         productionBar.setSemiProgress(CityButton.ColorConstruction.cpy().darken(0.4f), nextTurnPercentage, 1f)
         productionBar.color.a = 0.8f
 
-        progressTable.add(turns.toLabel(textColor, 13)).expandY().bottom()
+        val remaining: Label = if (ribbon) HudStyle.label(turns, 13f, HudStyle.production, translate = false) else turns.toLabel(textColor, 13)
+        progressTable.add(remaining).expandY().bottom()
         progressTable.add(productionBar).padLeft(2f)
 
         add(progressTable).minWidth(6f).padRight(2f)
-        add(icon).minWidth(26f)
+        add(icon).minWidth(if (ribbon) HudStyle.points(18f) else 26f)
     }
 
     private fun addCivIcon(city: ForeignCityView) {

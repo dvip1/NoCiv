@@ -3,6 +3,7 @@
 package com.unciv.renderer3d.dev
 
 import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.Input
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
@@ -98,6 +99,7 @@ internal object LayoutCheck {
     }
 
     private fun clickEverything(size: String) {
+        if (onGL { world.usesPrototypeHud }) return clickPrototype(size)
         fun launcher() = onGL { find(world.stage.root) { it is Launcher3D }.single().let { (it as Group).children.toList() } }
         fun goals() = onGL { find(world.stage.root) { it is Goals3D }.single().let { (it as Group).children.toList() } }
         // First, as some of the screens complete tasks. Any completed task opens the card of the next one
@@ -117,6 +119,50 @@ internal object LayoutCheck {
         opens("$size: the golden age opens the overview", EmpireOverviewScreen::class) { click(goals()[1]) }
 
         onGL { world.stage.stageToScreenCoordinates(Vector2(world.stage.width - 24f, world.stage.height - 21f)) }.let { click(it.x, it.y) }
+        check("$size: the menu is at the top right", onGL { world.stage.actors.any { it is WorldScreenMenuPopup } })
+        closePopups()
+    }
+
+    private fun clickPrototype(size: String) {
+        fun named(name: String) = onGL { find(world.stage.root) { it.name == name }.single() }
+        for ((name, screen) in listOf(
+            "science-sky" to TechPickerScreen::class,
+            "policies-violet" to PolicyPickerScreen::class,
+            "map-nation-Greece" to DiplomacyScreen::class,
+            "map-own-nation" to EmpireOverviewScreen::class,
+            "castle-blue" to EmpireOverviewScreen::class,
+            "units-grey" to EmpireOverviewScreen::class,
+            "chart-brown" to EmpireOverviewScreen::class,
+            "bell-blue" to EmpireOverviewScreen::class,
+            "politics-blue" to EmpireOverviewScreen::class,
+            "trade-blue" to EmpireOverviewScreen::class,
+            "wonders-blue" to EmpireOverviewScreen::class,
+            "resources-blue" to EmpireOverviewScreen::class,
+            "faith-slate" to EmpireOverviewScreen::class,
+        )) opens("$size: $name opens ${screen.simpleName}", screen) { click(named(name)) }
+
+        onGL { UncivGame.Current.isTutorialTaskCollapsed = true; world.shouldUpdate = true }
+        Thread.sleep(350)
+        click(named("map-more"))
+        click(named("map-more-Tutorials"))
+        check("$size: tutorials can still be opened", onGL { world.tutorialTaskTable.isVisible })
+        capture("$size-task")
+        click(onGL { world.tutorialTaskTable })
+        check("$size: tutorials can be collapsed again", onGL { !world.tutorialTaskTable.isVisible })
+
+        click(named("map-options"))
+        val yieldsBefore = onGL { UncivGame.Current.settings.showTileYields }
+        click(named("map-toggle-yields"))
+        check("$size: the minimap shelf toggles yields", onGL { UncivGame.Current.settings.showTileYields != yieldsBefore })
+        click(named("map-toggle-yields"))
+        click(named("map-options"))
+
+        click(named("map-world"))
+        check("$size: the World map opens", onGL { find(world.stage.root) { it.name == "world-map" }.size == 1 })
+        onGL { Gdx.input.inputProcessor.keyDown(Input.Keys.ESCAPE); Gdx.input.inputProcessor.keyUp(Input.Keys.ESCAPE) }
+        check("$size: Escape closes the World map", onGL { find(world.stage.root) { it.name == "world-map" }.isEmpty() })
+
+        click(named("map-menu"))
         check("$size: the menu is at the top right", onGL { world.stage.actors.any { it is WorldScreenMenuPopup } })
         closePopups()
     }

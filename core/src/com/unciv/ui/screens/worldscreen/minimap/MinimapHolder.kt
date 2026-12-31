@@ -2,6 +2,13 @@ package com.unciv.ui.screens.worldscreen.minimap
 
 import com.unciv.ui.screens.worldscreen.hud3d.HudLayout3D
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.unciv.ui.screens.worldscreen.hud3d.Board
+import com.unciv.ui.screens.worldscreen.hud3d.Disc
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.InterfaceArt
+import com.unciv.ui.screens.worldscreen.hud3d.Material
+import com.unciv.ui.screens.worldscreen.hud3d.Screen
+import com.unciv.ui.screens.worldscreen.hud3d.materialSurface
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.math.Vector2
@@ -13,7 +20,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.scenes.scene2d.ui.Stack
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.utils.DragListener
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable
 import com.badlogic.gdx.utils.Align
+import com.badlogic.gdx.utils.Disposable
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.unciv.GUI
 import com.unciv.UncivGame
 import com.unciv.logic.civilization.Civilization
@@ -21,17 +31,26 @@ import com.unciv.ui.components.InputDisabling
 import com.unciv.ui.components.extensions.addInTable
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
+import com.unciv.ui.components.input.onRightClick
 import com.unciv.ui.components.widgets.ScalingTableWrapper
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.worldscreen.worldmap.WorldMapHolder
 import com.unciv.utils.Concurrency
+import kotlin.math.roundToInt
 
-class MinimapHolder(val mapHolder: WorldMapHolder) : Table() {
+class MinimapHolder(val mapHolder: WorldMapHolder) : Table(), Disposable {
     private val worldScreen = mapHolder.worldScreen
     private var minimapSize = Int.MIN_VALUE
     private var maximized = false
     private var lastCutoutSetting = false
+    private val shelfArt = lazy { InterfaceArt.openPicture("pieces/minimap.png") }
+    private val paper = lazy { InterfaceArt.openPicture("pieces/map-paper.jpg") }
+    private var worldMap: Screen? = null
+    private var returnToSmallMap: (() -> Unit)? = null
+    private val mapOptions = Board()
+    private var optionsOpen = false
+    private var optionsState: List<Boolean> = emptyList()
     lateinit var minimap: Minimap
 
     /** Button, next to the minimap, to toggle the unit movement map overlay. */
@@ -95,6 +114,10 @@ class MinimapHolder(val mapHolder: WorldMapHolder) : Table() {
 
     private fun rebuild(civInfo: Civilization?) {
         this.clear()
+        if (worldScreen.usesPrototypeHud) {
+            rebuildShelf(civInfo)
+            return
+        }
         minimap = Minimap(mapHolder, minimapSize, civInfo)
         val wrappedMinimap = getWrappedMinimap()
         if (Hud3D.isActive) add(getToggleIconRow(wrappedMinimap.width)).left().padBottom(5f).row()
@@ -112,6 +135,139 @@ class MinimapHolder(val mapHolder: WorldMapHolder) : Table() {
 
         addListener(ResizeDragListener(civInfo))
     }
+
+    private fun rebuildShelf(civInfo: Civilization?) {
+        val sizeScale = (1f + (minimapSize - 6) * .035f).coerceAtLeast(.35f)
+        val mapWidth = p(308f) * sizeScale
+        val mapHeight = p(150f) * sizeScale
+        val frameHeight = mapHeight + p(64f)
+        val frameWidth = mapWidth + p(28f)
+        minimap = Minimap(mapHolder, minimapSize, civInfo, Vector2(mapWidth, mapHeight))
+
+        val shelf = Stack()
+        shelf.add(Table().apply {
+            val ground = Table().apply {
+                background = parchment()
+                add(minimap).size(mapWidth, mapHeight)
+                onRightClick { openWorldMap() }
+            }
+            add(ground).bottom().left().pad(p(54f), p(9f), p(10f), p(19f))
+        })
+        shelfArt.value?.let { texture ->
+            shelf.add(Image(TextureRegionDrawable(TextureRegion(texture))).apply { touchable = Touchable.disabled })
+        }
+        shelf.add(Table().apply {
+            top().left().pad(p(9f), p(12f), 0f, 0f)
+            add(Disc("options-blue", 36f, "OtherIcons/Settings", "What the map shows") {
+                if (optionsOpen) closeMapOptions()
+                else {
+                    optionsOpen = true
+                    stage.addActor(mapOptions)
+                    updateOptions(force = true)
+                    mapOptions.toFront()
+                }
+            }.apply { name = "map-options" }).size(p(36f)).padRight(p(10f))
+            add(Disc("world-blue", 36f, "OtherIcons/World", "World map") { openWorldMap() }
+                .apply { name = "map-world" }).size(p(36f)).padRight(p(10f))
+            add(Disc("flat-blue", 36f, "OtherIcons/Map", "Flat map, without 3D") {
+                worldScreen.game.settings.worldMap3D = false
+                Concurrency.run("Use flat map") { worldScreen.game.reloadWorldscreen() }
+            }).size(p(36f))
+            add().growX()
+            row()
+            add().colspan(4).grow()
+        })
+        shelf.add(Table().apply {
+            add(getCornerHandleIcon()).size(p(20f)).top().right().pad(p(52f), 0f, 0f, p(21f))
+                .expand().top().right()
+        })
+        add(shelf).size(frameWidth, frameHeight)
+        pack()
+        val drag = listeners.filterIsInstance<ResizeDragListener>().firstOrNull()
+        if (drag != null) removeListener(drag)
+        addListener(ResizeDragListener(civInfo))
+    }
+
+    internal fun closeMapOptions(): Boolean {
+        if (!optionsOpen) return false
+        optionsOpen = false
+        mapOptions.remove()
+        return true
+    }
+
+    private fun updateOptions(force: Boolean = false) {
+        if (!optionsOpen) return
+        val overlays = listOf(yieldImageButton, populationImageButton, resourceImageButton, improvementsImageButton, movementsImageButton)
+        val state = overlays.map { it.isOn }
+        if (force || optionsState != state) {
+            optionsState = state
+            mapOptions.clearChildren()
+            mapOptions.pad(p(8f))
+            for ((index, entry) in listOf("yields" to "Yields", "worked" to "Citizens", "res" to "Resources",
+                "impr" to "Improvements", "moves" to "Movement").withIndex()) {
+                val (icon, text) = entry
+                val on = state[index]
+                val row = Table().apply {
+                    name = "map-toggle-$icon"
+                    add(Disc("show-$icon-${if (on) "on" else "off"}", 34f, "OtherIcons/Settings")).size(p(34f)).padRight(p(12f))
+                    add(HudStyle.label(text, 16.5f, if (on) HudStyle.woodText else HudStyle.off, medium = true)).growX()
+                    touchable = Touchable.enabled
+                    onActivation { overlays[index].toggle() }
+                }
+                mapOptions.add(row).height(p(39.2f)).growX().row()
+            }
+            mapOptions.setSize(p(176f), p(212f))
+        }
+        mapOptions.setPosition(x + p(8f), y + height + p(8f))
+    }
+
+    internal fun openWorldMap() {
+        if (!worldScreen.usesPrototypeHud || worldMap != null) return
+        closeMapOptions()
+        val civ = if (worldScreen.selectedGameView.spectatorMode) null else worldScreen.selectedGameView.civView.getCiv()
+        val stageWidth = worldScreen.stage.width
+        val height = worldScreen.stage.height - p(33f)
+        val previousListener = mapHolder.onViewportChangedListener
+        val full = Minimap(mapHolder, minimapSize, civ, Vector2(stageWidth - p(68f), height - p(113f)), showNames = true)
+        val fullListener = mapHolder.onViewportChangedListener
+        val desk = Screen("World map", Material.Bone, onClose = { closeWorldMap() }).apply {
+            contents.background = parchment()
+            contents.add(full).grow()
+            touchable = Touchable.enabled
+            setBounds(0f, 0f, stageWidth, height)
+            name = "world-map"
+        }
+        worldMap = desk
+        returnToSmallMap = {
+            if (mapHolder.onViewportChangedListener == fullListener)
+                mapHolder.onViewportChangedListener = previousListener
+            mapHolder.onViewportChanged()
+        }
+        full.onClick { closeWorldMap() }
+        full.update(civ ?: worldScreen.viewingCiv)
+        mapHolder.onViewportChanged()
+        worldScreen.stage.addActor(desk)
+    }
+
+    internal fun closeWorldMap(): Boolean {
+        val desk = worldMap ?: return false
+        desk.remove()
+        worldMap = null
+        returnToSmallMap?.invoke()
+        returnToSmallMap = null
+        return true
+    }
+
+    private fun parchment() = paper.value?.let {
+        TextureRegionDrawable(TextureRegion(it)).tint(Color.valueOf("#c0af93")).apply { setMinSize(0f, 0f) }
+    } ?: materialSurface(Material.Bone)
+
+    override fun dispose() {
+        if (shelfArt.isInitialized()) shelfArt.value?.dispose()
+        if (paper.isInitialized()) paper.value?.dispose()
+    }
+
+    private fun p(value: Float) = HudStyle.points(value)
 
     private fun rebuildAndUpdateMap(civInfo: Civilization?) {
         rebuild(civInfo) // re-create views
@@ -223,7 +379,8 @@ class MinimapHolder(val mapHolder: WorldMapHolder) : Table() {
         if (isVisible) {
             minimap.update(civInfo)
             for (button in buttons) button.update()
-        }
+            if (worldScreen.usesPrototypeHud) updateOptions()
+        } else closeMapOptions()
     }
 
     // For debugging purposes
@@ -239,7 +396,9 @@ class MinimapHolder(val mapHolder: WorldMapHolder) : Table() {
                 return
             dragged = true
             val targetSize = Vector2(if (Hud3D.isActive) event.stageX else stage.width - event.stageX, event.stageY)
-            val newMinimapSize = minimap.getClosestMinimapSize(targetSize) 
+            val newMinimapSize = if (worldScreen.usesPrototypeHud)
+                (6 + ((targetSize.x / p(336f) - 1f) / .035f).roundToInt()).coerceIn(0, 25)
+            else minimap.getClosestMinimapSize(targetSize)
             if (newMinimapSize == minimapSize) return
             
             minimapSize = newMinimapSize

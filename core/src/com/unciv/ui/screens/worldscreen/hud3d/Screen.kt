@@ -12,10 +12,12 @@ internal class Screen(title: String, desk: Material = Material.Leather, keys: Ac
 
     init {
         background = materialPatch(Material.Walnut, "edge") ?: PanelShape.Panel.create()
+        pad(0f)
         if (strip != null) add(strip).height(HudStyle.points(33f)).growX().row()
         add(deskTitle(title, keys, side, onClose)).height(HudStyle.points(56f)).growX().row()
         val inner = Table().apply {
             background = materialPatch(desk, "screen") ?: PanelShape.Inset.create()
+            pad(0f)
             add(contents).grow().pad(HudStyle.points(21f))
         }
         add(inner).grow().pad(0f, HudStyle.points(3f), HudStyle.points(3f), HudStyle.points(3f))

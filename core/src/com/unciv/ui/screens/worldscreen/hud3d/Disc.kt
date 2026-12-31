@@ -87,10 +87,12 @@ internal class Amount(yield: YieldIcon, words: String = "", size: Float = 20f, p
 internal class Nation(nation: RulesetNation, size: Float = 52f, mood: Mood? = null) : Group() {
     enum class Mood(val shade: String) { Friend("#8fd46a"), War("#e8745c"), Neutral("#cfd4d8") }
 
-    private companion object {
+    companion object {
         // The enamel colors of the five insignia supplied by the prototype.
         val enamel = mapOf("America" to "#26367c", "Japan" to "#9c2a26", "Egypt" to "#8a7a1f",
             "Greece" to "#4577ad", "France" to "#33449e").mapValues { Color.valueOf(it.value) }
+
+        fun enamelColor(nation: RulesetNation) = enamel[nation.name] ?: nation.getOuterColor()
     }
 
     init {
@@ -110,7 +112,7 @@ internal class Nation(nation: RulesetNation, size: Float = 52f, mood: Mood? = nu
         val enamelInset = rimInset + HudStyle.points(1.5f)
         val background = Image(circle).apply {
             setBounds(enamelInset, enamelInset, side - enamelInset * 2, side - enamelInset * 2)
-            color = enamel[nation.name] ?: nation.getOuterColor()
+            color = enamelColor(nation)
         }
         val badge = InterfaceArt.icon("nations/${nation.name.lowercase()}")
         val icon = badge ?: ImageGetter.getDrawable("NationIcons/${nation.name}")

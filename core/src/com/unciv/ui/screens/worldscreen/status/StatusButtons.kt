@@ -2,6 +2,7 @@ package com.unciv.ui.screens.worldscreen.status
 
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.utils.Disposable
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 
 class StatusButtons(
     val nextTurnButton: NextTurnButton
@@ -50,9 +51,17 @@ class StatusButtons(
         }).padBottom(padYSpace).right().row()
         add(nextTurnButton).right()
         pack()
+        val dial = nextTurnButton.dial
+        if (dial != null) {
+            addActor(dial.age)
+            dial.age.setPosition(width - (nextTurnButton.width + dial.age.width) / 2f, HudStyle.points(2f))
+            addActor(dial.pending)
+            dial.pending.setPosition(width - nextTurnButton.width - HudStyle.points(8f), HudStyle.points(126f))
+        }
     }
 
     override fun dispose() {
+        nextTurnButton.dispose()
         autoPlayStatusButton?.dispose()
         multiplayerStatusButton?.dispose()
     }

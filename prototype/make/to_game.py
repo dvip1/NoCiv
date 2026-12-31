@@ -45,6 +45,8 @@ PARTS = [
     "painted/resource/Horses.webp", "relief/resource/Wine.webp", "painted/improvement/Farm.webp",
     "relief/religion/Buddhism.webp", "relief/religion/Shinto.webp",
     "relief/citystate/Maritime.webp", "relief/victory/Cultural.webp",
+    "relief/own/wreath.webp", "painted/unit/Great Artist.webp",
+    "relief/other/Spy_White.webp", "relief/tech/Globalization.webp",
     "painted/belief/Pilgrimage.webp",
     "flat/unit/Spearman.webp", "flat/building/Barracks.webp", "flat/building/Statue of Zeus.webp",
     "flat/improvement/Farm.webp", "flat/resource/Iron.webp",
@@ -56,10 +58,13 @@ PARTS = [
     *(f"discs/{name}.png" for name in (
         "science-sky", "policies-violet", "faith-slate", "castle-blue", "units-grey", "chart-brown",
         "bell-blue", "politics-blue", "archer-red", "build-steel", "alert-blue", "more-blue",
+        "trade-blue", "wonders-blue", "resources-blue", "talk-blue",
+        "world-blue", "options-blue", "flat-blue", "worked-blue",
     )),
 ]
 
-SEPARATE = ["maps/city.jpg", "font/Jost-Regular.ttf", "font/Jost-Medium.ttf", "font/OFL.txt"]
+SEPARATE = ["maps/city.jpg", "font/Jost-Regular.ttf", "font/Jost-Medium.ttf", "font/OFL.txt", "pieces/minimap.png",
+            *(f"clock/{gold}{face}.png" for gold in ("", "gold-") for face in ("build", "alert", "next"))]
 
 
 def load(path):
@@ -128,14 +133,23 @@ def make_atlas(images):
 def main():
     DESTINATION.mkdir(parents=True, exist_ok=True)
     paths = [ART / name for name in PARTS]
-    for glob in ("nations/*.png", "goods/*.png", "discs/show-*.png"):
+    for glob in ("nations/*.png", "goods/*.png", "discs/show-*.png", "symbols/unit-*.png"):
         paths.extend(sorted(ART.glob(glob)))
     make_atlas(load(path) for path in paths)
     separate = SEPARATE + [file.relative_to(ART) for file in ART.glob("pieces/sheet-*.jpg")]
     for name in separate:
         target = DESTINATION / Path(name)
         target.parent.mkdir(parents=True, exist_ok=True)
-        copyfile(ART / name, target)
+        if target.parent.name == "clock":
+            with Image.open(ART / name) as face:
+                face.thumbnail((512, 512), Image.Resampling.LANCZOS)
+                face.save(target, optimize=True)
+        else:
+            copyfile(ART / name, target)
+    with Image.open(ART / "empire/paper.webp") as paper:
+        paper.crop((24, 24, paper.width - 24, paper.height - 24)).convert("RGB").save(
+            DESTINATION / "pieces/map-paper.jpg", quality=93, optimize=True,
+        )
 
 
 if __name__ == "__main__":

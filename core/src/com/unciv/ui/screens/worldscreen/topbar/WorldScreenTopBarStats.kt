@@ -205,7 +205,7 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
         return if (value.roundToInt() == 0) "±0" else value.roundToInt().toStringSigned()
     }
 
-    private fun formatStatBreakdown(stat: Stat): String {
+    internal fun formatStatBreakdown(stat: Stat): String {
         val civ = worldScreen.selectedCiv
         val statMap = civ.stats.getStatMapForNextTurn()
         val lines = ArrayList<String>()
@@ -225,7 +225,7 @@ internal class WorldScreenTopBarStats(topbar: WorldScreenTopBar) : ScalingTableW
         return lines.joinToString("\n")
     }
 
-    private fun formatHappinessBreakdown(): String {
+    internal fun formatHappinessBreakdown(): String {
         val civ = worldScreen.selectedCiv
         val breakdown = civ.stats.getHappinessBreakdown()
         val lines = ArrayList<String>()

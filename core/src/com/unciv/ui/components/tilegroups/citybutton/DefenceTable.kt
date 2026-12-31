@@ -10,6 +10,8 @@ import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.components.widgets.BorderedTable
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.Symbol
 import com.unciv.view.ForeignCityView
 
 /**
@@ -33,8 +35,11 @@ internal class DefenceTable(cityView: ForeignCityView, selectedCiv: Civilization
         }
 
         val cityStrength = cityView.getDefendingStrength()
-        val cityStrengthLabel = "${Fonts.strength}$cityStrength"
-            .toLabel(fontSize = 12, alignment = Align.center)
+        val cityStrengthLabel = if (HudStyle.active) {
+            bgBorderColor = Color.valueOf("#b09a6c")
+            add(Symbol("shield", 13f, "OtherIcons/Shield")).size(HudStyle.points(13f)).padRight(HudStyle.points(5f))
+            HudStyle.label(cityStrength.toString(), 15f, HudStyle.woodText, medium = true, translate = false)
+        } else "${Fonts.strength}$cityStrength".toLabel(fontSize = 12, alignment = Align.center)
         add(cityStrengthLabel).grow().center()
     }
 }

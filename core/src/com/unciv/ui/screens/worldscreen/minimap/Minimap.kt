@@ -1,6 +1,9 @@
 package com.unciv.ui.screens.worldscreen.minimap
 
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.Note
+import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Rectangle
@@ -10,6 +13,8 @@ import com.badlogic.gdx.scenes.scene2d.Group
 import com.badlogic.gdx.scenes.scene2d.InputEvent
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Image
+import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable
+import com.badlogic.gdx.scenes.scene2d.utils.TransformDrawable
 import com.badlogic.gdx.utils.Align
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.map.MapShape
@@ -32,10 +37,14 @@ class TileLayerGroup: NonTransformGroup() {
     override fun draw(batch: Batch?, parentAlpha: Float) = super.draw(batch, parentAlpha)
 }
 
-class Minimap(val mapHolder: WorldMapHolder, minimapSize: Int, private val civInfo: Civilization?) : NonTransformGroup() {
+class Minimap(val mapHolder: WorldMapHolder, minimapSize: Int, private val civInfo: Civilization?,
+              fixedSize: Vector2? = null, private val showNames: Boolean = false) : NonTransformGroup() {
+    private val prototype = fixedSize != null
     private val tileLayer = TileLayerGroup()
     private val borderLayer = NonTransformGroup()
     private val cityLayer = NonTransformGroup()
+    private val placeNames = NonTransformGroup()
+    private val nameLabels = mutableMapOf<MinimapTile, Note>()
 
     private val minimapTiles: List<MinimapTile>
     private val scrollPositionIndicators: List<ClippingImage>
@@ -52,7 +61,7 @@ class Minimap(val mapHolder: WorldMapHolder, minimapSize: Int, private val civIn
 
     init {
         // Set fixed minimap size
-        val stageMinimapSize = calcMinimapSize(minimapSize)
+        val stageMinimapSize = fixedSize ?: calcMinimapSize(minimapSize)
         setSize(stageMinimapSize.x, stageMinimapSize.y)
 
         // Calculate max tileSize to fit in mimimap
@@ -84,6 +93,7 @@ class Minimap(val mapHolder: WorldMapHolder, minimapSize: Int, private val civIn
         scrollPositionIndicators = createScrollPositionIndicators()
         scrollPositionIndicators.forEach(scrollIndicatorLayer::addActor)
         addActor(scrollIndicatorLayer)
+        if (showNames) addActor(placeNames)
 
         compass?.let(::addActor)
 
@@ -191,8 +201,8 @@ class Minimap(val mapHolder: WorldMapHolder, minimapSize: Int, private val civIn
         val indicatorAmount = if (mapHolder.continuousScrollingX) 3 else 1
 
         return List(indicatorAmount, init = {
-            val indicator = ClippingImage(ImageGetter.getDrawable("OtherIcons/Camera"))
-            if (Hud3D.isActive) indicator.color = Hud3D.brightGold.cpy().apply { a = 0.7f }
+            val indicator = ClippingImage(if (prototype) ViewportFrame() else ImageGetter.getDrawable("OtherIcons/Camera"))
+            if (Hud3D.isActive && !prototype) indicator.color = Hud3D.brightGold.cpy().apply { a = 0.7f }
             indicator.touchable = Touchable.disabled
             return@List indicator
         })
@@ -229,7 +239,7 @@ class Minimap(val mapHolder: WorldMapHolder, minimapSize: Int, private val civIn
             exploredRegion?.getMinimapLeft(tileSize) ?: -Float.MAX_VALUE
         for (tileInfo in mapHolder.tileMap.values) {
             if (civInfo?.exploredRegion?.isPositionInRegion(tileInfo.position) == false) continue
-            val minimapTile = MinimapTile(tileInfo, tileSize)
+            val minimapTile = MinimapTile(tileInfo, tileSize, prototype)
             if (minimapTile.image.x < leftSide)
                 minimapTile.image.x += pad
             tiles.add(minimapTile)
@@ -318,11 +328,17 @@ class Minimap(val mapHolder: WorldMapHolder, minimapSize: Int, private val civIn
     }
 
     fun update(viewingCiv: Civilization) {
+        fun ownerFor(tile: com.unciv.logic.map.tile.Tile): Civilization? {
+            val owner = tile.getOwner()
+            return if (!prototype || viewingCiv.isSpectator || owner == viewingCiv || tile.isVisible(viewingCiv)) owner else null
+        }
+        val visibleOwner = if (prototype) ::ownerFor else null
         for (minimapTile in minimapTiles) {
             val tileInfo = minimapTile.tile
-            val ownerChanged = minimapTile.owningCiv != tileInfo.getOwner()
+            val owner = ownerFor(tileInfo)
+            val ownerChanged = minimapTile.owningCiv != owner
             if (ownerChanged) {
-                minimapTile.owningCiv = tileInfo.getOwner()
+                minimapTile.owningCiv = owner
             }
 
             val shouldBeUnrevealed = !viewingCiv.hasExplored(tileInfo) && !viewingCiv.isSpectator
@@ -332,17 +348,55 @@ class Minimap(val mapHolder: WorldMapHolder, minimapSize: Int, private val civIn
             }
 
             // If owner didn't change, neither city circle nor borders can have changed
+            if (showNames && !shouldBeUnrevealed && owner != null && tileInfo.isCityCenter()) {
+                val name = tileInfo.getCity()!!.name
+                val note = nameLabels.getOrPut(minimapTile) {
+                    Note("", translate = false).apply {
+                        label.setAlignment(Align.center)
+                        label.setEllipsis(true)
+                        touchable = Touchable.disabled
+                        placeNames.addActor(this)
+                    }
+                }
+                note.label.setText(name)
+                note.setSize((note.label.prefWidth + HudStyle.points(14f)).coerceAtMost(HudStyle.points(190f)),
+                    HudStyle.points(23f))
+                note.setPosition(minimapTile.image.x + minimapTile.image.width / 2, minimapTile.image.y + minimapTile.image.height * .78f, Align.bottom)
+            } else if (showNames) nameLabels.remove(minimapTile)?.remove()
             if (shouldBeUnrevealed || !ownerChanged) continue
 
-            if (tileInfo.isCityCenter()) {
+            if (prototype || tileInfo.isCityCenter()) {
                 minimapTile.updateCityCircle().updateActorsIn(cityLayer)
             }
 
-            minimapTile.updateBorders().updateActorsIn(borderLayer)
+            minimapTile.updateBorders(visibleOwner = visibleOwner).updateActorsIn(borderLayer)
         }
     }
 
 
     // For debugging purposes
     override fun draw(batch: Batch?, parentAlpha: Float) = super.draw(batch, parentAlpha)
+}
+
+/** A thin pale line and transparent fill, using the same clipping and rotation as the original outline. */
+private class ViewportFrame : BaseDrawable(), TransformDrawable {
+    private val white = ImageGetter.getWhiteDotDrawable().region
+
+    override fun draw(batch: Batch, x: Float, y: Float, width: Float, height: Float) =
+        draw(batch, x, y, 0f, 0f, width, height, 1f, 1f, 0f)
+
+    override fun draw(batch: Batch, x: Float, y: Float, originX: Float, originY: Float, width: Float,
+                      height: Float, scaleX: Float, scaleY: Float, rotation: Float) {
+        val color = batch.packedColor
+        val edge = HudStyle.points(1.6f)
+        batch.setColor(1f, 1f, 1f, .10f * batch.color.a)
+        batch.draw(white, x, y, originX, originY, width, height, scaleX, scaleY, rotation)
+        batch.packedColor = color
+        val top = height - edge
+        val right = width - edge
+        batch.draw(white, x, y, originX, originY, width, edge, scaleX, scaleY, rotation)
+        batch.draw(white, x, y + top, originX, originY - top, width, edge, scaleX, scaleY, rotation)
+        batch.draw(white, x, y, originX, originY, edge, height, scaleX, scaleY, rotation)
+        batch.draw(white, x + right, y, originX - right, originY, edge, height, scaleX, scaleY, rotation)
+    }
 }

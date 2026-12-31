@@ -5,6 +5,7 @@ import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
 import com.unciv.ui.screens.worldscreen.hud3d.Launcher3D
 import com.unciv.ui.screens.worldscreen.hud3d.Goals3D
 import com.unciv.ui.screens.worldscreen.hud3d.PanelShape
+import com.unciv.ui.screens.worldscreen.hud3d.MapShortcuts
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.scenes.scene2d.Actor
@@ -57,13 +58,16 @@ class TechPolicyDiplomacyButtons(val worldScreen: WorldScreen) : Table(BaseScree
     private val launcher3D by lazy { Launcher3D(worldScreen) }
     private val goals3D by lazy { Goals3D(worldScreen) }
     private val tracker3D = Table()
+    private val mapShortcuts by lazy { MapShortcuts(worldScreen) }
 
     private val viewingCiv = worldScreen.selectedGameView.civView
     private val game = worldScreen.game
 
     init {
         defaults().left()
-        if (!Hud3D.isActive) {
+        if (worldScreen.usesPrototypeHud) {
+            add(mapShortcuts)
+        } else if (!Hud3D.isActive) {
             add(fogOfWarButtonHolder).colspan(4).row()
             add(techButtonHolder).colspan(4).row()
             val gap = 10f
@@ -123,6 +127,12 @@ class TechPolicyDiplomacyButtons(val worldScreen: WorldScreen) : Table(BaseScree
     }
 
     fun update(): Boolean {
+        if (worldScreen.usesPrototypeHud) {
+            mapShortcuts.update()
+            pack()
+            setPosition(0f, worldScreen.topBar.y - height)
+            return viewingCiv.getKnownCivs().any { it != viewingCiv && !it.isBarbarian() }
+        }
         updateTechButton()
         val result = if (Hud3D.isActive) {
             launcher3D.update()

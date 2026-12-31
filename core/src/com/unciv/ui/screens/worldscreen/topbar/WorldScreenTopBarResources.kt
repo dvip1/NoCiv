@@ -138,7 +138,7 @@ internal class WorldScreenTopBarResources(topbar: WorldScreenTopBar) : ScalingTa
         scaleToWidth(worldScreen.stage.width)
     }
 
-    private fun formatResourceBreakdown(resource: TileResource): String {
+    internal fun formatResourceBreakdown(resource: TileResource): String {
         val civ = worldScreen.selectedCiv
         val entries = civ.detailedCivResources.filter { it.resource == resource && it.amount != 0 }
         val total = civ.getCivResourcesByName()[resource.name] ?: 0

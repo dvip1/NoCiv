@@ -133,6 +133,7 @@ class WorldScreen(
         refresh()
         if (isActive) HudLayout3D(this@WorldScreen) else null
     }
+    internal val usesPrototypeHud = com.unciv.ui.screens.worldscreen.hud3d.HudStyle.active
 
     /** When set, causes the screen to update in the next [render] event */
     var shouldUpdate = false
@@ -196,6 +197,8 @@ class WorldScreen(
     internal val statusButtons = StatusButtons(nextTurnButton)
     internal val smallUnitButton = SmallUnitButton(this, statusButtons)
     internal val tutorialTaskTable = TutorialTaskTable(this)
+    private val mapSide = if (usesPrototypeHud) com.unciv.ui.screens.worldscreen.hud3d.MapSide(this) else null
+    private var hoveredTile: com.unciv.view.TileView? = null
     internal var activeContextualDrawer: ContextualDrawer? = null
         private set
 
@@ -203,6 +206,7 @@ class WorldScreen(
         closeContextualDrawer()
         activeContextualDrawer = drawer
         notificationsScroll.isVisible = false
+        mapSide?.suppressNews = true
         stage.addActor(drawer)
         drawer.positionOnStage()
         drawer.toFront()
@@ -212,6 +216,7 @@ class WorldScreen(
         activeContextualDrawer?.remove()
         activeContextualDrawer = null
         notificationsScroll.isVisible = uiEnabled
+        mapSide?.suppressNews = false
     }
 
     private var nextTurnUpdateJob: Job? = null
@@ -238,11 +243,13 @@ class WorldScreen(
 
         stage.addActor(mapHolder)
         stage.scrollFocus = mapHolder
-        stage.addActor(notificationsScroll)  // very low in z-order, so we're free to let it extend _below_ tile info and minimap if we want
+        // Legacy notifications extend underneath the tile information and minimap.
+        if (!usesPrototypeHud) stage.addActor(notificationsScroll)
         stage.addActor(tutorialTaskTable)    // behind topBar!
         stage.addActor(topBar)
         stage.addActor(statusButtons)
         stage.addActor(techPolicyAndDiplomacy)
+        mapSide?.let(stage::addActor)
         stage.addActor(chatButton)
 
         stage.addActor(zoomController)
@@ -255,6 +262,23 @@ class WorldScreen(
         battleTable.width = stage.width / 3
         battleTable.x = stage.width / 3
         stage.addActor(battleTable)
+        if (usesPrototypeHud) stage.addListener(object : com.badlogic.gdx.scenes.scene2d.InputListener() {
+            override fun mouseMoved(event: com.badlogic.gdx.scenes.scene2d.InputEvent, x: Float, y: Float): Boolean {
+                if (!uiEnabled) return false
+                val tile = generateSequence(event.target) { it.parent }.firstNotNullOfOrNull { actor ->
+                    when (actor) {
+                        is com.unciv.ui.components.tilegroups.WorldTileGroup -> actor.tileView
+                        is com.unciv.ui.components.tilegroups.citybutton.CityButton -> actor.foreignCityView.getCenterTile()
+                        else -> null
+                    }
+                }
+                if (hoveredTile == tile) return false
+                hoveredTile = tile
+                bottomTileInfoTable.update(getGameViewConsideringForOfWar().civView, tile ?: mapHolder.selectedTile)
+                bottomTileInfoTable.setPosition()
+                return false
+            }
+        })
 
         val tileToCenterOn: HexCoord =
                 when {
@@ -301,6 +325,7 @@ class WorldScreen(
         resizeDeferTimer?.cancel()
         events.stopReceiving()
         statusButtons.dispose()
+        minimapWrapper.dispose()
         super.dispose()
     }
 
@@ -399,6 +424,7 @@ class WorldScreen(
         bottomTileInfoTable.isVisible = uiEnabled
         unitActionsTable.isVisible = uiEnabled
         notificationsScroll.isVisible = uiEnabled
+        mapSide?.isVisible = uiEnabled
         minimapWrapper.isVisible = uiEnabled
         bottomUnitTable.isVisible = uiEnabled
         if (uiEnabled) battleTable.update() else battleTable.isVisible = false
@@ -463,7 +489,7 @@ class WorldScreen(
             bottomUnitTable.update()
 
             minimapWrapper.update(getGameViewConsideringForOfWar().civView.getCiv())
-            bottomTileInfoTable.update(getGameViewConsideringForOfWar().civView, mapHolder.selectedTile)
+            bottomTileInfoTable.update(getGameViewConsideringForOfWar().civView, hoveredTile ?: mapHolder.selectedTile)
             bottomTileInfoTable.setPosition()
 
             battleTable.update()
@@ -512,9 +538,11 @@ class WorldScreen(
         // Late: the task card is fitted into the room left by the widgets around it, so they must have their final size
         if (uiEnabled) tutorialTaskTable.update()
 
-        val coveredNotificationsTop = hudLayout3D?.getCoveredNotificationsTop() ?: (stage.height - statusButtons.y)
-        val coveredNotificationsBottom = hudLayout3D?.getCoveredNotificationsBottom() ?: bottomTileInfoTable.getCoveredNotificationsBottom()
-        notificationsScroll.update(viewingCiv.notifications, coveredNotificationsTop, coveredNotificationsBottom)
+        if (mapSide == null) {
+            val coveredNotificationsTop = hudLayout3D?.getCoveredNotificationsTop() ?: (stage.height - statusButtons.y)
+            val coveredNotificationsBottom = hudLayout3D?.getCoveredNotificationsBottom() ?: bottomTileInfoTable.getCoveredNotificationsBottom()
+            notificationsScroll.update(viewingCiv.notifications, coveredNotificationsTop, coveredNotificationsBottom)
+        } else mapSide.update()
 
         if (hudLayout3D == null) {
             val posZoomFromRight = if (game.settings.showMinimap) minimapWrapper.width
@@ -934,6 +962,7 @@ class WorldScreen(
     }
 
     private fun backButtonAndESCHandler() {
+        if (uiEnabled && (minimapWrapper.closeWorldMap() || mapSide?.dismissMore() == true || minimapWrapper.closeMapOptions())) return
 
         // Close visible contextual drawer first (do not intercept ESC if UI is hidden via ToggleUI)
         if (activeContextualDrawer?.isVisible == true) {

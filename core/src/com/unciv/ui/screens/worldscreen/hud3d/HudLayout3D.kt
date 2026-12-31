@@ -30,7 +30,8 @@ internal class HudLayout3D(private val worldScreen: WorldScreen) {
     fun arrange(): Unit = with(worldScreen) {
         placeMinimapAndTileInfo()
 
-        statusButtons.setPosition(stage.width - GAP, GAP, Align.bottomRight)
+        val margin = if (usesPrototypeHud) 0f else GAP
+        statusButtons.setPosition(stage.width - margin, margin, Align.bottomRight)
         val leftEnd = max(minimapWrapper.rightEnd(), if (isTileInfoBesideMinimap()) bottomTileInfoTable.rightEnd() else 0f)
         val besideStatus = statusButtons.x - GAP
         val isStacked = besideStatus - max(bottomUnitTable.width, unitActionsTable.width) < leftEnd
@@ -47,6 +48,11 @@ internal class HudLayout3D(private val worldScreen: WorldScreen) {
     }
 
     fun placeMinimapAndTileInfo() = with(worldScreen) {
+        if (usesPrototypeHud) {
+            minimapWrapper.setPosition(0f, 0f)
+            bottomTileInfoTable.setPosition(HudStyle.points(6f), if (minimapWrapper.isVisible) minimapWrapper.height + HudStyle.points(2f) else GAP)
+            return@with
+        }
         minimapWrapper.setPosition(GAP, GAP)
         if (isTileInfoBesideMinimap()) bottomTileInfoTable.setPosition(minimapWrapper.rightEnd(), GAP)
         else bottomTileInfoTable.setPosition(GAP, minimapWrapper.topEnd())

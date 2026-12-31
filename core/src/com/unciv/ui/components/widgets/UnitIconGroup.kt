@@ -26,6 +26,9 @@ import com.unciv.ui.components.extensions.setSize
 import com.unciv.ui.components.extensions.surroundWithCircle
 import com.unciv.ui.components.extensions.surroundWithThinCircle
 import com.unciv.ui.images.ImageGetter
+import com.unciv.ui.screens.worldscreen.hud3d.EnemyBadge
+import com.unciv.ui.screens.worldscreen.hud3d.InterfaceArt
+import com.unciv.ui.screens.worldscreen.hud3d.Nation
 
 private class FlagBackground(drawable: TextureRegionDrawable, size: Float) : Image(drawable) {
 
@@ -86,10 +89,14 @@ private class FlagBackground(drawable: TextureRegionDrawable, size: Float) : Ima
 }
 
 /** Displays the unit's icon and action */
-class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float) : NonTransformGroup() {
+class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float, private val prototypeBadge: Boolean = false,
+                    private val enemy: Boolean = false) : NonTransformGroup() {
     var actionGroup: Group? = null
 
-    private val flagIcon = ImageGetter.getUnitIcon(unitView.getBaseUnit(), unitView.civ().getInnerColor())
+    private val flagIcon = if (prototypeBadge)
+        InterfaceArt.icon("symbols/unit-${unitView.getBaseUnit().name.lowercase()}")?.let(::Image)
+            ?: ImageGetter.getUnitIcon(unitView.getBaseUnit(), Color.valueOf("#f0f2f4"))
+    else ImageGetter.getUnitIcon(unitView.getBaseUnit(), unitView.civ().getInnerColor())
     private var flagBg: FlagBackground = FlagBackground(getBackgroundDrawableForUnit(), size)
     private var flagSelection: Image = getBackgroundSelectionForUnit()
     private var flagMask: Image? = getBackgroundMaskForUnit()
@@ -107,8 +114,8 @@ class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float) : NonTran
         flagSelection.align = Align.center
         flagSelection.setSize(sizeSelectionX, sizeSelectionY)
 
-        flagBg.innerColor = unitView.civ().getOuterColor()
-        flagBg.outerColor = unitView.civ().getInnerColor()
+        flagBg.innerColor = if (prototypeBadge) Nation.enamelColor(unitView.civ().getNation()) else unitView.civ().getOuterColor()
+        flagBg.outerColor = if (prototypeBadge) Color.valueOf("#f0f2f4") else unitView.civ().getInnerColor()
         flagBg.outlineColor = flagBg.innerColor
         flagBg.drawableInner = getBackgroundInnerDrawableForUnit()
 
@@ -142,6 +149,7 @@ class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float) : NonTran
     }
 
     private fun getBackgroundDrawableForUnit(): TextureRegionDrawable {
+        if (prototypeBadge) return if (enemy) EnemyBadge() else ImageGetter.getCircleDrawable()
         return when {
             unitView.isEmbarked() -> ImageGetter.getDrawable("UnitFlagIcons/UnitFlagEmbark")
             unitView.isFortified() -> ImageGetter.getDrawable("UnitFlagIcons/UnitFlagFortify")
@@ -152,6 +160,7 @@ class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float) : NonTran
     }
 
     private fun getBackgroundInnerDrawableForUnit(): TextureRegionDrawable? {
+        if (prototypeBadge) return null
         return when {
             unitView.isEmbarked() -> ImageGetter.getDrawableOrNull("UnitFlagIcons/UnitFlagEmbarkInner")
             unitView.isFortified() -> ImageGetter.getDrawableOrNull("UnitFlagIcons/UnitFlagFortifyInner")
@@ -162,6 +171,7 @@ class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float) : NonTran
     }
 
     private fun getBackgroundMaskForUnit(): Image? {
+        if (prototypeBadge) return null
 
         val filename = when {
             unitView.isEmbarked() -> "UnitFlagIcons/UnitFlagMaskEmbark"
@@ -202,6 +212,7 @@ class UnitIconGroup(val unitView: ForeignMapUnitView, val size: Float) : NonTran
     }
 
     fun highlightRed() {
+        if (prototypeBadge) return // The five-sided flag already indicates an enemy.
         flagSelection.color = colorFromRGB(230, 0, 0)
         flagBg.drawOutline = true
     }
