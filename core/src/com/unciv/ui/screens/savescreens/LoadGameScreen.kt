@@ -26,6 +26,8 @@ import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.popups.LoadingPopup
 import com.unciv.ui.popups.Popup
 import com.unciv.ui.popups.ToastPopup
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.SavesDesk
 import com.unciv.utils.Concurrency
 import com.unciv.utils.Log
 import com.unciv.utils.launchOnGLThread
@@ -33,6 +35,7 @@ import kotlinx.coroutines.CoroutineScope
 
 class LoadGameScreen : LoadOrSaveScreen(searchable = true) {
     private val copySavedGameToClipboardButton = getCopyExistingSaveToClipboardButton()
+    private var prototypeDesk: SavesDesk? = null
     
     /** Inheriting here again exposes [getLoadExceptionMessage] and [loadMissingMods] to
      *  other clients (WorldScreen, QuickSave, Multiplayer) without needing to rewrite many imports 
@@ -57,13 +60,88 @@ class LoadGameScreen : LoadOrSaveScreen(searchable = true) {
         pickerPane.bottomTable.background = skinStrings.getUiBackground("LoadGameScreen/BottomTable", tintColor = skinStrings.skinConfig.clearColor)
         pickerPane.topTable.background = skinStrings.getUiBackground("LoadGameScreen/TopTable", tintColor = skinStrings.skinConfig.clearColor)
 
-        if (hasFrame) {
+        if (hasFrame && HudStyle.active) {
+            pickerPane.remove()
+            val desk = SavesDesk(
+                screen = this,
+                savingGame = null,
+                onLoadFile = { onLoadGame(it) },
+                onSaveFile = {},
+                onDeleteFile = { file ->
+                    try {
+                        game.files.deleteSave(file)
+                    } catch (_: Throwable) {
+                        false
+                    }
+                },
+                onLoadClipboard = { triggerLoadFromClipboard() },
+                onLoadCustomLocation = { triggerLoadFromCustomLocation() },
+                onCopyToClipboard = { file ->
+                    if (file != null) Concurrency.run(copyExistingSaveToClipboard) { copySaveToClipboard(file) }
+                },
+                onSaveCustomLocation = {},
+                onSelectionSync = { file ->
+                    if (file == null) rightSideButton.disable(selectSaveFirst) else rightSideButton.enable()
+                },
+            )
+            prototypeDesk = desk
+            stage.addActor(desk)
+        } else if (hasFrame) {
             arrangeInFrame(loadGame, null, listOf(getLoadFromClipboardButton(), copySavedGameToClipboardButton, getLoadFromCustomLocationButton()))
             rightSideButton.isVisible = true
             rightSideButton.setText(loadGame.tr())
             rightSideButton.disable(selectSaveFirst)
             copySavedGameToClipboardButton.disable(selectSaveFirst)
         }
+    }
+
+    private fun triggerLoadFromClipboard() {
+        if (!Gdx.app.clipboard.hasContents()) return
+        Concurrency.run(loadFromClipboard) {
+            try {
+                val clipboardContentsString = Gdx.app.clipboard.contents.trim()
+                val loadedGame = UncivFiles.gameInfoFromString(clipboardContentsString)
+                game.loadGame(loadedGame, callFromLoadScreen = true)
+            } catch (ex: Exception) {
+                launchOnGLThread {
+                    handleLoadGameException(ex, "Could not load game from clipboard!")
+                    prototypeDesk?.showError(errorLabel.text.toString())
+                }
+            }
+        }
+    }
+
+    private fun triggerLoadFromCustomLocation() {
+        Concurrency.run(loadFromCustomLocation) {
+            game.files.loadGameFromCustomLocation(
+                onLoaded = { loadedGame ->
+                    Concurrency.run {
+                        try {
+                            game.loadGame(loadedGame, callFromLoadScreen = true)
+                        } catch (ex: Exception) {
+                            launchOnGLThread {
+                                handleLoadGameException(ex, "Could not load game from custom location!")
+                                prototypeDesk?.showError(errorLabel.text.toString())
+                            }
+                        }
+                    }
+                },
+                onError = { ex ->
+                    if (ex !is PlatformSaverLoader.Cancelled) {
+                        launchOnGLThread {
+                            handleLoadGameException(ex, "Could not load game from custom location!")
+                            prototypeDesk?.showError(errorLabel.text.toString())
+                        }
+                    }
+                }
+            )
+        }
+    }
+
+    override fun dispose() {
+        prototypeDesk?.dispose()
+        prototypeDesk = null
+        super.dispose()
     }
 
     override fun resetWindowState() {

@@ -9,7 +9,7 @@
 - Added shared walnut, brass, leather, enamel and bone pieces, two Jost weights, and standard keys, levers, list rails, framed desks, pictures, badges and rings. Existing small, upright and 2D screens still use their existing material and fonts.
 - Compared the parts gallery at 1600 × 900 and 1280 × 720 and exercised a key, a disabled key, a lever and a slider. The gallery uses live yields and diplomacy; some text spacing and lighting differ from the prototype.
 - After the materials, the 2D screens and 3D menus harnesses reported zero failures. The 2D captures have visible fixture and animation variation; a pixel-identical final comparison is still pending.
-- The late-game baseline used 140, 164 and 219 draw calls at near, middle and far zoom. After the parts it used 146, 169 and 223. The map run used 140, 163 and 218. After step 3 it used 139, 162 and 219. After step 5 it used 141, 164 and 220. After step 7 it used 140, 164 and 218.
+- The late-game baseline used 140, 164 and 219 draw calls at near, middle and far zoom. After the parts it used 146, 169 and 223. The map run used 140, 163 and 218. After step 3 it used 139, 162 and 219. After step 5 it used 141, 164 and 220. After step 7 it used 140, 164 and 218. After step 8 it used 139, 161 and 219.
 - Rebuilt the map’s top strip, shortcuts, tracker, known empires, three-news stack, turn dial, tile readout, map shelf, world map, city labels and unit flags with current game state.
 - Rebuilt the unit panel (single, multi-unit group, city, spy), steel order discs with the More orders walnut board, the walnut combat forecast board (hiding the unit panel while open), and the Build and Promotion walnut drawers.
 - Rebuilt the desktop city screen (`CityHud`) with the right walnut/dark-slate panel, growth emblem ring, 6-yield bar, Build/Buy/Queue/Specialists/Land modes, citizen focus discs, building detail & sell board, live minimap shelf, and prototype map citizen discs and tile purchase badges.
@@ -22,7 +22,10 @@
 - Verified Step 6 (`turn`, `turn-wait`, `event`, `event-wonder`, `event-captured`, `event-choice`) at 1600 × 900, 1280 × 720, `--stress`, `--turn`, and Gradle unit tests with zero failures.
 - Rebuilt Diplomacy, City-State diplomacy, War declaration, active Trade (`DiplomacyDesk` / `DiplomacyParts` in `DiplomacyScreen`), and incoming trade offers (`TradeOfferDesk` in `TradePopup`) on framed brown-leather desks with hanging nation/city-state banners (brass-rimmed heraldic medallion fallback for other city-states and mods; no leader portraits), top-aligned known-empires rail, brass opinion/influence gauges with gold-gift hover previews, red-leather war consequences board, and animated brass scales with clickable trade objects.
 - Verified Step 7 (`diplomacy-nobody`, `diplomacy-egypt`, `diplomacy-greece`, `diplomacy-japan`, `diplomacy-war`, `diplomacy-citystate`, `trade`, `trade-offer`) at 1600 × 900, 1280 × 720, `--stress`, `--turn`, `--late`, `--2d --screens`, and Gradle unit tests with zero failures.
-- Steps 0–7 are complete and pushed; Steps 8–12 (outside menus, religion/great people/spies/victory, empire overview, civilopedia/mods, final check) remain.
+- Rebuilt Step 8 outside-of-game screens: Main menu (`MainMenuDesk` on captain's desk with cast-brass title and live/first-game preview), In-game menu (`GameMenuBoard` walnut modal keeping top strip bright), Saved games (`SavesDesk` two-shelf Load/Save/Empty cabinet with engraved brass nameplate & autosave drawer), New game (`NewGameDesk` + `WorldPainter` 3-page Your empire / The world / Rules desk keeping all rules, mods, and multi-player controls reachable), Options (`OptionsDesk` 5-page Display/Sound/Game/Keys/Language walnut cabinet with brass rotary dials, physical QWERTY rebinding keyboard, live translated preview, and full legacy fallback), and Loading / Hotseat handover (`LoadingDesk` & `PlayerReadyDesk`).
+- Reviewed all 16 Step 8 pairs (plus Steps 6–7 spot checks) with a fresh visual reviewer and fixed findings: centered walnut desk header titles, synced `Size of everything` slider ticks with `ScreenSize`, muted disabled `Reset` keys, muted antique enamel nation medallions with legible contrast across all 30+ civs (including Japan/Aztecs/Mongolia), fixed bottom-bar map-size consistency and active hex selection outline, wrapped Game option labels, upgraded Options Keys keycap spacing/padding/wrapping, sculpted the Language city plaque, zoomed `title-first` terrain, strengthened loading quote scrim, and kept the top strip un-dimmed behind the game menu.
+- Verified Step 8 (all 16 states at 1600 × 900, 9 key states at 1280 × 720, `--late`, `--2d --screens`, and `:tests:test :renderer-3d:test`) with zero failures.
+- Steps 0–8 are complete and pushed; Steps 9–12 (religion/great people/spies/victory, empire overview, civilopedia/mods, final check) remain.
 - The owner played steps 0–7 and found three things, all changed since: what appears on pointing is now a small card (`HoverCard`) in the look of the prototype and only appears if it says something new; the signs of yields, resources and improvements lie on the land (`GroundSign`, `prototype/make/ground.py`); the flat map can't be chosen any more, it only remains where a computer can't show the 3D map (`--2d` when starting, also for tests).
 - `--look=point-map,point-city,point-research,point-policies` rests the mouse on things and checks that the card stays small. Pictures without a mouse never showed the large ones.
 - A code review of steps 0–7 against the old screens found 20 differences in what can be done, 19 of them are fixed. In the city: a click on a tile says what it is and locks its citizen, a tile with a price opens Buy land, several tiles at once, specialists automatic or by hand, all citizen focuses, taking away what is being built, every currency, all keys. City-states: who protects them, all bonuses, asking before a pledge ends, and what they think of paying tribute. Learned technologies tell their effects, captured cities what each choice means, fortified units carry a shield. The one left on purpose: several selected units have no common orders, as in the prototype.
@@ -48,8 +51,8 @@ To click through it: `cd prototype && python3 server.py`, then http://localhost:
 
 *Whoever works on this keeps this part up to date with every commit, so that anybody can go on from here.*
 
-- **Now:** steps 0–7 are implemented, played by the owner and reviewed. [Diplomacy](redesign/diplomacy-egypt.jpg), [war](redesign/diplomacy-war.jpg), [city-state](redesign/diplomacy-citystate.jpg), [nobody](redesign/diplomacy-nobody.jpg), [trade](redesign/trade.jpg), and [offer](redesign/trade-offer.jpg).
-- **Next:** step 8, outside of the game (main menu, game menu, saved games, new game, options, loading).
+- **Now:** steps 0–8 are implemented and verified. [Title](redesign/title.jpg), [menu](redesign/menu.jpg), [saves](redesign/saves.jpg), [new game](redesign/newgame.jpg), [world](redesign/newgame-world.jpg), [rules](redesign/newgame-rules.jpg), [options](redesign/options.jpg), [keys](redesign/options-keys.jpg), [loading](redesign/loading.jpg), and [handover](redesign/loading-ready.jpg).
+- **Next:** step 9, the other large screens (religion, great people, spies, victory and votes).
 
 ## How to work
 
@@ -154,11 +157,11 @@ In the order in which a player sees things. Stopping after any of them must leav
 - [x] Trade and offers: `TradeTable`, `OfferColumnsTable`, `OffersListScroll`, `TradePopup`
 
 ### 8. Outside of the game
-- [ ] Main menu: `MainMenuScreen`. Menu in the game: `WorldScreenMenuPopup`
-- [ ] Saved games: `LoadOrSaveScreen` and its two screens
-- [ ] New game: `NewGameScreen`, `GameOptionsTable`, `MapOptionsTable`, `NationPickerPopup`. Every setting of today stays reachable
-- [ ] Options: `OptionsPopup` and its pages
-- [ ] Loading and the next player: `LoadingScreen`, `PlayerReadyScreen`
+- [x] Main menu: `MainMenuScreen`. Menu in the game: `WorldScreenMenuPopup`
+- [x] Saved games: `LoadOrSaveScreen` and its two screens
+- [x] New game: `NewGameScreen`, `GameOptionsTable`, `MapOptionsTable`, `NationPickerPopup`. Every setting of today stays reachable
+- [x] Options: `OptionsPopup` and its pages
+- [x] Loading and the next player: `LoadingScreen`, `PlayerReadyScreen`
 
 ### 9. The other large screens
 - [ ] Religion: `PantheonPickerScreen`, `ReligiousBeliefsPickerScreen`, `ReligionOverviewTab`

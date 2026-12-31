@@ -1,7 +1,9 @@
 package com.unciv.ui.screens.savescreens
 
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 import com.unciv.ui.screens.worldscreen.hud3d.MenuFrame
+import com.unciv.ui.screens.worldscreen.hud3d.SavesDesk
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.files.FileHandle
 import com.badlogic.gdx.scenes.scene2d.ui.Table
@@ -31,6 +33,7 @@ import com.unciv.utils.launchOnGLThread
 
 class SaveGameScreen(private val gameInfo: GameInfo) : LoadOrSaveScreen("Current saves") {
     private val gameNameTextField = UncivTextField(nameFieldLabelText)
+    private var prototypeDesk: SavesDesk? = null
 
     companion object : Helpers {
         const val nameFieldLabelText = "Saved game name"
@@ -46,7 +49,37 @@ class SaveGameScreen(private val gameInfo: GameInfo) : LoadOrSaveScreen("Current
         setDefaultCloseAction()
 
         initGameNameField()
-        if (hasFrame) {
+        if (hasFrame && HudStyle.active) {
+            pickerPane.remove()
+            val desk = SavesDesk(
+                screen = this,
+                savingGame = gameInfo,
+                onLoadFile = {},
+                onSaveFile = { file -> saveGame(file) },
+                onDeleteFile = { file -> try { game.files.deleteSave(file) } catch (_: Throwable) { false } },
+                onLoadClipboard = {},
+                onLoadCustomLocation = {},
+                onCopyToClipboard = { copyToClipboardHandler() },
+                onSaveCustomLocation = { name ->
+                    Concurrency.runOnNonDaemonThreadPool(saveToCustomText) {
+                        game.files.saveGameToCustomLocation(
+                            gameInfo, name,
+                            { game.popScreen() },
+                            {
+                                if (it !is PlatformSaverLoader.Cancelled) {
+                                    launchOnGLThread {
+                                        handleException(it, "Could not save game to custom location!")
+                                        prototypeDesk?.showError(errorLabel.text.toString())
+                                    }
+                                }
+                            },
+                        )
+                    }
+                },
+            )
+            prototypeDesk = desk
+            stage.addActor(desk)
+        } else if (hasFrame) {
             val nameTable = Table()
             MenuFrame.addHeader(nameTable, nameFieldLabelText)
             nameTable.add(gameNameTextField).colspan(2).growX().height(34f).pad(4f, 6f, 0f, 8f)
@@ -169,6 +202,12 @@ class SaveGameScreen(private val gameInfo: GameInfo) : LoadOrSaveScreen("Current
             "Overwrite existing file?",
             "Overwrite",
         ) { saveGame(saveGameFile) }.open()
+    }
+
+    override fun dispose() {
+        prototypeDesk?.dispose()
+        prototypeDesk = null
+        super.dispose()
     }
 
 }

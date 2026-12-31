@@ -1,6 +1,7 @@
 package com.unciv.ui.screens.worldscreen.mainmenu
 
 import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.Cell
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton
@@ -16,7 +17,9 @@ import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.savescreens.LoadGameScreen
 import com.unciv.ui.screens.victoryscreen.VictoryScreen
 import com.unciv.ui.screens.worldscreen.WorldScreen
+import com.unciv.ui.screens.worldscreen.hud3d.GameMenuBoard
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 import com.unciv.ui.screens.worldscreen.hud3d.MenuFrame
 
 /** The in-game menu called from the "Hamburger" button top-left
@@ -26,17 +29,36 @@ import com.unciv.ui.screens.worldscreen.hud3d.MenuFrame
 class WorldScreenMenuPopup(
     val worldScreen: WorldScreen,
     expertMode: Boolean = false
-) : Popup(worldScreen, scrollable = Scrollability.All) {
+) : Popup(worldScreen, scrollable = if (worldScreen.usesPrototypeHud) Scrollability.None else Scrollability.All) {
     private val gameInfo = worldScreen.gameInfo
 
     private class Entry(val text: String, val binding: KeyboardBinding = KeyboardBinding.None, val onLongPress: (() -> Unit)? = null, val action: () -> Unit)
 
     init {
         worldScreen.autoPlay.stopAutoPlay()
-        defaults().fillX()
 
-        val groups = getEntries(expertMode).filter { it.isNotEmpty() }
-        if (Hud3D.isActive) addInOneColumn(groups) else addInColumns(groups.flatten())
+        if (worldScreen.usesPrototypeHud) {
+            clickBehindToClose = true
+            background = null
+            // Keep the top 33pt resource strip crisp and un-dimmed; darken only the map below it
+            val stripH = HudStyle.points(33f)
+            val scrim = com.badlogic.gdx.scenes.scene2d.ui.Image(ImageGetter.getWhiteDotDrawable()).apply {
+                color = Color(0.015f, 0.02f, 0.028f, 0.72f)
+                setBounds(0f, 0f, stageToShowOn.width, (stageToShowOn.height - stripH).coerceAtLeast(0f))
+                touchable = com.badlogic.gdx.scenes.scene2d.Touchable.disabled
+            }
+            addActor(scrim)
+            scrim.toBack()
+            innerTable.clearChildren()
+            innerTable.background = null
+            innerTable.pad(0f)
+            innerTable.defaults().pad(0f)
+            innerTable.add(GameMenuBoard(worldScreen, expertMode) { close() }).size(HudStyle.points(500f), HudStyle.points(494f)).center()
+        } else {
+            defaults().fillX()
+            val groups = getEntries(expertMode).filter { it.isNotEmpty() }
+            if (Hud3D.isActive) addInOneColumn(groups) else addInColumns(groups.flatten())
+        }
         pack()
 
         open(force = true)

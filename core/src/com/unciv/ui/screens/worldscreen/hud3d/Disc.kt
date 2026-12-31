@@ -86,7 +86,40 @@ internal class Nation(nation: RulesetNation, size: Float = 52f, mood: Mood? = nu
         val enamel = mapOf("America" to "#26367c", "Japan" to "#9c2a26", "Egypt" to "#8a7a1f",
             "Greece" to "#4577ad", "France" to "#33449e").mapValues { Color.valueOf(it.value) }
 
-        fun enamelColor(nation: RulesetNation) = enamel[nation.name] ?: nation.getOuterColor()
+        private val enamelBase = Color.valueOf("#1f2226")
+        private val antiqueIvory = Color.valueOf("#efe8d8")
+        private val antiqueInk = Color.valueOf("#1b1713")
+
+        private fun luminance(c: Color) = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b
+
+        /** Antique muted enamel fill so raw ruleset RGBs sit naturally on walnut and green leather. */
+        fun enamelColor(nation: RulesetNation): Color {
+            enamel[nation.name]?.let { return it }
+            val raw = nation.getOuterColor().cpy()
+            val avg = (raw.r + raw.g + raw.b) / 3f
+            // Desaturate harsh neon fills by ~26% and gently temper peak brightness
+            raw.r = raw.r * 0.74f + avg * 0.26f
+            raw.g = raw.g * 0.74f + avg * 0.26f
+            raw.b = raw.b * 0.74f + avg * 0.26f
+            raw.lerp(enamelBase, 0.22f)
+            return raw
+        }
+
+        /** Readable emblem tint against the muted enamel medallion. */
+        fun emblemColor(nation: RulesetNation, bg: Color): Color {
+            if (nation.name in enamel) return antiqueIvory
+            val raw = nation.getInnerColor().cpy()
+            val avg = (raw.r + raw.g + raw.b) / 3f
+            raw.r = raw.r * 0.80f + avg * 0.20f
+            raw.g = raw.g * 0.80f + avg * 0.20f
+            raw.b = raw.b * 0.80f + avg * 0.20f
+            val bgLum = luminance(bg)
+            val fgLum = luminance(raw)
+            if (kotlin.math.abs(bgLum - fgLum) < 0.34f) {
+                return if (bgLum < 0.45f) antiqueIvory else antiqueInk
+            }
+            return raw
+        }
     }
 
     init {
@@ -104,15 +137,16 @@ internal class Nation(nation: RulesetNation, size: Float = 52f, mood: Mood? = nu
             setBounds(rimInset, rimInset, side - rimInset * 2, side - rimInset * 2)
         })
         val enamelInset = rimInset + HudStyle.points(1.5f)
+        val fillCol = enamelColor(nation)
         val background = Image(circle).apply {
             setBounds(enamelInset, enamelInset, side - enamelInset * 2, side - enamelInset * 2)
-            color = enamelColor(nation)
+            color = fillCol
         }
         val badge = InterfaceArt.icon("nations/${nation.name.lowercase()}")
         val icon = badge ?: ImageGetter.getDrawable("NationIcons/${nation.name}".takeIf { ImageGetter.imageExists(it) } ?: "NationIcons/CityState")
         val insignia = Image(icon, Scaling.fit).apply {
             setBounds(side * .17f, side * .17f, side * .66f, side * .66f)
-            if (badge == null) color = nation.getInnerColor()
+            if (badge == null) color = emblemColor(nation, fillCol)
         }
         addActor(background)
         addActor(insignia)

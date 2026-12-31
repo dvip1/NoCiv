@@ -2,6 +2,8 @@
 
 import com.unciv.AppInfo
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.MainMenuDesk
 import com.unciv.ui.screens.worldscreen.hud3d.MenuFrame
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
@@ -83,6 +85,8 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
 
     private var backgroundMapGenerationJob: Job? = null
     private var backgroundMapExists = false
+    private var prototypeDesk: MainMenuDesk? = null
+    internal val usesPrototypeHud = HudStyle.active && MenuFrame.isFor(this)
 
     companion object {
         const val mapFadeTime = 1.3f
@@ -144,7 +148,7 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
 
         if (game.settings.enableEasterEggs) {
             val holiday = HolidayDates.getHolidayByDate()
-            if (holiday != null)
+            if (holiday != null && !usesPrototypeHud)
                 EasterEggFloatingArt(stage, holiday.name)
             val easterEggMod = EasterEggRulesets.getTodayEasterEggRuleset()
             if (easterEggMod != null)
@@ -152,17 +156,28 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
         }
         backgroundMapRuleset = easterEggRuleset ?: baseRuleset
 
-        // This is an extreme safeguard - should an invalid settings.tileSet ever make it past the
-        // guard in UncivGame.create, simply omit the background so the user can at least get to options
-        // (let him crash when loading a game but avoid locking him out entirely)
-        if (game.settings.tileSet in TileSetCache)
-            startBackgroundMapGeneration()
+        if (usesPrototypeHud) {
+            val desk = MainMenuDesk(
+                screen = this,
+                onContinue = ::resumeGame,
+                onFirstGame = ::quickstartNewGame,
+                onShowAbout = ::showAbout,
+            )
+            prototypeDesk = desk
+            stage.addActor(desk)
+        } else {
+            // This is an extreme safeguard - should an invalid settings.tileSet ever make it past the
+            // guard in UncivGame.create, simply omit the background so the user can at least get to options
+            // (let him crash when loading a game but avoid locking him out entirely)
+            if (game.settings.tileSet in TileSetCache)
+                startBackgroundMapGeneration()
 
-        val entries = getEntries()
-        if (MenuFrame.isFor(this)) addSidePanel(entries)
-        else {
-            addMenuButtons(entries)
-            addCornerButtons()
+            val entries = getEntries()
+            if (MenuFrame.isFor(this)) addSidePanel(entries)
+            else {
+                addMenuButtons(entries)
+                addCornerButtons()
+            }
         }
 
         globalShortcuts.add(KeyboardBinding.QuitMainMenu) {
@@ -484,7 +499,13 @@ class MainMenuScreen: BaseScreen(), RecreateOnResize {
     }
 
     override fun resume() {
-        startBackgroundMapGeneration()
+        if (!usesPrototypeHud) startBackgroundMapGeneration()
+    }
+
+    override fun dispose() {
+        prototypeDesk?.dispose()
+        prototypeDesk = null
+        super.dispose()
     }
 
     // We contain a map...

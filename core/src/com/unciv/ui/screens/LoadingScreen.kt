@@ -10,45 +10,55 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.unciv.ui.popups.popups
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.popups.LoadingPopup
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.LoadingDesk
 
 /** A loading screen that creates a screenshot of the current screen and adds a "Loading..." popup on top of that */
 class LoadingScreen(
     previousScreen: BaseScreen? = null
 ) : BaseScreen() {
-    private val screenshot: Texture
+    private val screenshot: Texture?
     private var loadingPopup: LoadingPopup? = null
+    private var prototypeDesk: LoadingDesk? = null
 
     init {
-        screenshot = takeScreenshot(previousScreen)
-        val image = object : Image(
-            TextureRegion(
-                screenshot,
-                0,
-                screenshot.height,
-                screenshot.width,
-                -screenshot.height
-            )
-        ) {
-            override fun draw(batch: Batch, parentAlpha: Float) {
-                // The screenshot RGB is already composited. Do not blend its alpha again.
-                val wasBlendingEnabled = batch.isBlendingEnabled
-                batch.disableBlending()
-                try {
-                    super.draw(batch, parentAlpha)
-                } finally {
-                    if (wasBlendingEnabled) batch.enableBlending()
+        if (HudStyle.active) {
+            screenshot = null
+            val desk = LoadingDesk(stage.width, stage.height, previousScreen)
+            prototypeDesk = desk
+            stage.addActor(desk)
+        } else {
+            screenshot = takeScreenshot(previousScreen)
+            val image = object : Image(
+                TextureRegion(
+                    screenshot,
+                    0,
+                    screenshot.height,
+                    screenshot.width,
+                    -screenshot.height
+                )
+            ) {
+                override fun draw(batch: Batch, parentAlpha: Float) {
+                    // The screenshot RGB is already composited. Do not blend its alpha again.
+                    val wasBlendingEnabled = batch.isBlendingEnabled
+                    batch.disableBlending()
+                    try {
+                        super.draw(batch, parentAlpha)
+                    } finally {
+                        if (wasBlendingEnabled) batch.enableBlending()
+                    }
                 }
             }
+            image.width = stage.width
+            image.height = stage.height
+            stage.addActor(image)
+            stage.addAction(Actions.sequence(
+                Actions.delay(1000f),
+                Actions.run {
+                    loadingPopup = LoadingPopup(this)
+                }
+            ))
         }
-        image.width = stage.width
-        image.height = stage.height
-        stage.addActor(image)
-        stage.addAction(Actions.sequence(
-            Actions.delay(1000f),
-            Actions.run {
-                loadingPopup = LoadingPopup(this)
-            }
-        ))
     }
 
     private fun takeScreenshot(previousScreen: BaseScreen?): Texture {
@@ -71,7 +81,9 @@ class LoadingScreen(
 
 
     override fun dispose() {
-        screenshot.dispose()
+        prototypeDesk?.dispose()
+        prototypeDesk = null
+        screenshot?.dispose()
         stage.root.clearActions() // super.dispose does that too, but prevent race condition
         loadingPopup?.close() // Prevent leak due to EventReceiver reference
         super.dispose()

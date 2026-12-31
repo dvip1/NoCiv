@@ -3,7 +3,9 @@ package com.unciv.ui.screens.newgamescreen
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 import com.unciv.ui.screens.worldscreen.hud3d.MenuFrame
+import com.unciv.ui.screens.worldscreen.hud3d.NewGameDesk
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup
@@ -69,6 +71,8 @@ class NewGameScreen(
     private var mapOptionsTableInitialized = false
     /** Whether to look like the other menus, with everything in rows */
     private val hasFrame = MenuFrame.isForNewGame(this)
+    internal val usesPrototypeHud = HudStyle.active && hasFrame
+    private var prototypeDesk: NewGameDesk? = null
 
     enum class ValidationSection { GameOptions, MapOptions, Players }
     data class SetupValidationIssue(val section: ValidationSection, val message: String)
@@ -161,7 +165,23 @@ class NewGameScreen(
         horizontalGroup.addActor(startGameButton)
         pickerPane.rightSideButton.remove()
 
-        if (hasFrame) {
+        if (usesPrototypeHud) {
+            pickerPane.remove()
+            val desk = NewGameDesk(
+                screen = this,
+                onStartGame = this::startGameAvoidANRs,
+                onClose = {
+                    mapOptionsTable.cancelBackgroundJobs()
+                    game.popScreen()
+                },
+                onResetDefaults = {
+                    val resetSetup = GameSetupInfo().apply { gameParameters.espionageEnabled = true }
+                    game.replaceCurrentScreen { NewGameScreen(resetSetup) }
+                },
+            )
+            prototypeDesk = desk
+            stage.addActor(desk)
+        } else if (hasFrame) {
             initFrame(horizontalGroup.children.toList().dropLast(1), startGameButton)
         } else {
             bottomTable.row()
@@ -181,6 +201,7 @@ class NewGameScreen(
 
     private fun showInlineValidationIssues(issues: List<SetupValidationIssue>) {
         hasDisplayedValidationErrors = issues.isNotEmpty()
+        prototypeDesk?.showValidationMessage(issues.firstOrNull()?.message?.tr() ?: "")
         val bySection = issues.groupBy { it.section }
         fun updateLabel(label: Label, section: ValidationSection, scroll: ScrollPane?) {
             val msgs = bySection[section]?.map { it.message.tr() }.orEmpty()
@@ -630,6 +651,12 @@ class NewGameScreen(
         playerPickerTable.update()
         newGameOptionsTable.changeGameParameters(gameSetupInfo.gameParameters)
         newGameOptionsTable.update()
+    }
+
+    override fun dispose() {
+        prototypeDesk?.dispose()
+        prototypeDesk = null
+        super.dispose()
     }
 
     override fun recreate(): BaseScreen = NewGameScreen(gameSetupInfo)

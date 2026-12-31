@@ -31,12 +31,12 @@ internal fun deskTitle(title: String, keys: Actor? = null, side: Actor? = null, 
             val label = HudStyle.label(title.tr(hideIcons = true), 25f, HudStyle.woodText, medium = true, translate = false)
             label.setAlignment(Align.center)
             label.setEllipsis(true)
-            add(label).growX().pad(0f, HudStyle.points(180f), 0f, HudStyle.points(180f))
+            add(label).growX().center().pad(HudStyle.points(6f), HudStyle.points(180f), 0f, HudStyle.points(180f))
         })
         add(Table().apply {
-            if (keys != null) add(keys).padLeft(HudStyle.points(26f))
+            if (keys != null) add(keys).padLeft(HudStyle.points(26f)).padTop(HudStyle.points(4f))
             add().growX()
-            if (side != null) add(side).padRight(HudStyle.points(18f))
-            add(closeKey(onClose)).size(HudStyle.points(28f)).padRight(HudStyle.points(20f))
+            if (side != null) add(side).padRight(HudStyle.points(18f)).padTop(HudStyle.points(4f))
+            add(closeKey(onClose)).size(HudStyle.points(28f)).padRight(HudStyle.points(20f)).padTop(HudStyle.points(4f))
         })
     }

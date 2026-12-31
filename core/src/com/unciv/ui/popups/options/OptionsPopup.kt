@@ -25,7 +25,9 @@ import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.mainmenuscreen.MainMenuScreen
 import com.unciv.ui.screens.worldscreen.WorldScreen
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 import com.unciv.ui.screens.worldscreen.hud3d.MenuFrame
+import com.unciv.ui.screens.worldscreen.hud3d.OptionsDesk
 
 /**
  * The Options (Settings) Popup
@@ -37,15 +39,19 @@ import com.unciv.ui.screens.worldscreen.hud3d.MenuFrame
  */
 //region Fields
 class OptionsPopup(
-    screen: BaseScreen,
+    private val hostScreen: BaseScreen,
     private val selectPage: OptionsPopupPages = defaultPage,
     internal val withDebug: Boolean = false,
     private val onClose: () -> Unit = {},
-    private val subSelect: String? = null
-) : Popup(screen.stage, /** [TabbedPager] handles scrolling */ scrollable = Scrollability.None, maxSizePercentage = 0.96f), OptionsPopupHelpers {
+    private val subSelect: String? = null,
+    private val forceLegacy: Boolean = false,
+) : Popup(hostScreen.stage, /** [TabbedPager] handles scrolling */ scrollable = Scrollability.None, maxSizePercentage = if (HudStyle.active && !forceLegacy && !withDebug && selectPage != OptionsPopupPages.ModCheck && selectPage != OptionsPopupPages.Debug && selectPage != OptionsPopupPages.Advanced && selectPage != OptionsPopupPages.Multiplayer) 1f else 0.96f), OptionsPopupHelpers {
 
-    val game = screen.game
-    val settings = screen.game.settings
+    val game = hostScreen.game
+    val settings = hostScreen.game.settings
+    private val usesPrototypeDesk = HudStyle.active && !forceLegacy && !withDebug &&
+        selectPage !in setOf(OptionsPopupPages.ModCheck, OptionsPopupPages.Debug, OptionsPopupPages.Advanced, OptionsPopupPages.Multiplayer)
+    private var prototypeDesk: OptionsDesk? = null
     /** What all options are before anyone changes them */
     internal val defaultSettings by lazy { GameSettings() }
     val tabs: TabbedPager
@@ -85,6 +91,7 @@ class OptionsPopup(
     init {
         clickBehindToClose = true
 
+        val screen = hostScreen
         if (settings.addCompletedTutorialTask("Open the options table"))
             (screen as? WorldScreen)?.shouldUpdate = true
 
@@ -120,7 +127,25 @@ class OptionsPopup(
             pageIndex[page] = content
         }
 
-        if (hasSideList) buildWithSideList(height, hasExplanations)
+        if (usesPrototypeDesk) {
+            clickBehindToClose = false
+            background = null
+            innerTable.background = null
+            innerTable.pad(0f)
+            innerTable.defaults().pad(0f)
+            val desk = OptionsDesk(
+                screen = screen,
+                popup = this,
+                initialPage = selectPage,
+                onClose = { close() },
+                onOpenAllSettings = {
+                    close()
+                    OptionsPopup(screen, selectPage, withDebug, onClose, subSelect, forceLegacy = true).open(force = true)
+                },
+            )
+            prototypeDesk = desk
+            add(desk).size(stageWidth, stageHeight)
+        } else if (hasSideList) buildWithSideList(height, hasExplanations)
         else {
             add(tabs).pad(0f).grow().row()
             tabs.decorateHeader(getCloseButton { close() })
@@ -287,6 +312,8 @@ class OptionsPopup(
     //endregion
 
     override fun close() {
+        prototypeDesk?.dispose()
+        prototypeDesk = null
         game.musicController.onChange(null)
         center(stageToShowOn)
         tabs.selectPage(-1, false)

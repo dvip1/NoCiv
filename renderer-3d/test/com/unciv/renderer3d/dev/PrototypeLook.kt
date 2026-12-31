@@ -913,9 +913,13 @@ internal class PrototypeLook(private val options: Map<String, String>) {
         for ((picture, words) in listOf("newgame-world" to "Map Options", "newgame-rules" to "Game Options")) route(picture) {
             prepare()
             onGL { game.pushScreen { NewGameScreen(GameSetupInfo(world.gameInfo)) } }
-            onGL {
-                val heading = stageActors().filterIsInstance<Label>().first { it.text.toString().equals(words.tr(), ignoreCase = true) }
-                heading.scrollIntoView()
+            if (onGL { (screen as? NewGameScreen)?.usesPrototypeHud == true }) {
+                clickNamed(if (picture == "newgame-world") "newgame-tab-world" else "newgame-tab-rules")
+            } else {
+                onGL {
+                    val heading = stageActors().filterIsInstance<Label>().first { it.text.toString().equals(words.tr(), ignoreCase = true) }
+                    heading.scrollIntoView()
+                }
             }
             shot(picture)
             restoreWorld()

@@ -63,10 +63,14 @@ internal object RailControls {
     private class SliderWithMarks(min: Float, max: Float, step: Float, style: Slider.SliderStyle, private val marks: Int) :
         Slider(min, max, step, false, style) {
         private val mark = ImageGetter.getWhiteDotDrawable().tint(Color.valueOf("#8f8163"))
+        private val activeFill = style.knobBefore
 
         override fun draw(batch: Batch, parentAlpha: Float) {
+            val knobHalf = (style.knob?.minWidth ?: 0f) * 0.5f
+            val travel = (width - knobHalf * 2f).coerceAtLeast(1f)
             if (marks > 1) for (index in 0 until marks)
-                mark.draw(batch, x + width * index / (marks - 1), y, HudStyle.points(1.5f), HudStyle.points(7f))
+                mark.draw(batch, x + knobHalf + travel * index / (marks - 1), y, HudStyle.points(1.5f), HudStyle.points(7f))
+            style.knobBefore = if (visualPercent <= 0.001f) null else activeFill
             super.draw(batch, parentAlpha)
         }
     }

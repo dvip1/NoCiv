@@ -22,13 +22,13 @@ internal enum class KeyTone(val asset: String, val fallback: PanelShape) {
 internal fun keyFace(tone: KeyTone) = (prototypePatch(tone.asset) ?: tone.fallback.create()).apply { setMinSize(0f, 0f) }
 
 internal class Key(words: String, tone: KeyTone = KeyTone.Blue, large: Boolean = false, icon: YieldIcon? = null,
-                   reason: String? = null, tip: String? = null, action: () -> Unit) :
-    TextButton(words.tr(), style(tone)) {
+                   reason: String? = null, tip: String? = null, translate: Boolean = true, action: () -> Unit) :
+    TextButton(if (translate) words.tr() else words, style(tone)) {
 
     init {
         val horizontal = HudStyle.points(if (large) 24f else 12f)
         pad(0f, horizontal, 0f, horizontal)
-        label.setFontScale(HudStyle.textSize(if (large) 20f else 17f) / Fonts.ORIGINAL_FONT_SIZE)
+        label.setFontScale(HudStyle.textSize(if (large) 22f else 17.5f) / Fonts.ORIGINAL_FONT_SIZE)
         if (icon != null) {
             val size = HudStyle.points(if (large) 26f else 22f)
             clearChildren()
@@ -37,8 +37,19 @@ internal class Key(words: String, tone: KeyTone = KeyTone.Blue, large: Boolean =
         }
         defaults().minHeight(HudStyle.points(if (large) 46f else 34f))
         labelCell?.minHeight(HudStyle.points(if (large) 46f else 34f))
-        isDisabled = reason != null
-        onActivation(UncivSound.Paper) { action() }
+        if (reason != null) {
+            isDisabled = true
+            style = TextButtonStyle(style).apply {
+                up = disabled
+                over = disabled
+                down = disabled
+                fontColor = HudStyle.off
+                overFontColor = HudStyle.off
+                disabledFontColor = HudStyle.off
+            }
+            label.color = HudStyle.off
+        }
+        onActivation(UncivSound.Paper) { if (reason == null) action() }
         if (reason != null) setBlockedReason(reason) else hover(this, tip)
     }
 
@@ -65,11 +76,12 @@ internal fun closeKey(action: () -> Unit) = Stack().apply {
     })
 }
 
-internal class Keys(options: List<String>, selected: Int, onChange: (Int) -> Unit) : Table() {
+internal class Keys(options: List<String>, selected: Int, stretch: Boolean = false, onChange: (Int) -> Unit) : Table() {
     private val keys = options.mapIndexed { index, words ->
         val button = Key(words, KeyTone.Dark) { select(index); onChange(index) }
-        button.pad(0f, HudStyle.points(20f), 0f, HudStyle.points(20f))
-        add(button).height(HudStyle.points(36f)).padRight(HudStyle.points(-3f))
+        button.pad(0f, HudStyle.points(if (stretch) 8f else 20f), 0f, HudStyle.points(if (stretch) 8f else 20f))
+        val cell = add(button).height(HudStyle.points(36f)).padRight(HudStyle.points(-3f))
+        if (stretch) cell.growX().uniformX()
         button
     }
 
