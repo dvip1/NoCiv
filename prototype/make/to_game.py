@@ -70,11 +70,23 @@ PARTS = [
     "city/lock.png",
     *(f"city/land-{name}.webp" for name in ("deer", "hill", "ne", "plains", "river", "se")),
     *(f"relief/other/{name}.webp" for name in ("Timer", "Pencil", "Question")),
+    *(f"diplomacy/{name}.webp" for name in (
+        "blade", "coins1", "coins2", "coins3", "copper", "horseshoe", "horseshoe1",
+        "purse", "salt", "silk", "sword", "treaty", "tusks",
+    )),
 ]
 
 SEPARATE = ["maps/city.jpg", "font/Jost-Regular.ttf", "font/Jost-Medium.ttf", "font/OFL.txt", "pieces/minimap.png",
             *(f"clock/{gold}{face}.png" for gold in ("", "gold-") for face in ("build", "alert", "next")),
             *(f"moments/{name}.jpg" for name in ("bronze", "library", "classical", "captured", "ruins", "nile"))]
+
+SEPARATE_WEBP_PNG = [
+    "diplomacy/blade.webp",
+    "diplomacy/pole.webp",
+    "diplomacy/scales-stand.webp",
+    "diplomacy/scales-beam.webp",
+    "diplomacy/scales-pan.webp",
+]
 
 
 def load(path):
@@ -83,6 +95,8 @@ def load(path):
         bitmap = original.convert("RGBA")
     if name.startswith("flat/"):
         bitmap.thumbnail((48, 48), Image.Resampling.LANCZOS)
+    elif name.startswith("diplomacy/"):
+        bitmap.thumbnail((256, 256), Image.Resampling.LANCZOS)
     elif name.startswith(("discs/", "goods/", "pictures/", "painted/unit/", "moments/")):
         bitmap.thumbnail((144, 144), Image.Resampling.LANCZOS)
     elif name.startswith(("relief/building/", "relief/tech/", "relief/policy/")):
@@ -152,11 +166,16 @@ def main():
     for glob in (
         "nations/*.png", "goods/*.png", "discs/show-*.png", "discs/focus-*.png", "symbols/unit-*.png",
         "painted/improvement/*.webp", "painted/unit/*.webp", "painted/building/*.webp", "relief/promotion/*.webp",
-        "painted/tech/*.webp", "culture/policy/*.webp",
+        "painted/tech/*.webp", "culture/policy/*.webp", "painted/resource/*.webp",
         "flat/unit/*.webp", "flat/building/*.webp", "flat/improvement/*.webp", "flat/resource/*.webp",
+        "flat/citystate/*.webp",
     ):
         paths.extend(sorted(ART.glob(glob)))
     paths.append(ART / "flat/other/Timer.webp")
+    painted_resources = {p.stem for p in (ART / "painted/resource").glob("*.webp")}
+    for path in sorted((ART / "relief/resource").glob("*.webp")):
+        if path.stem not in painted_resources:
+            paths.append(path)
     painted_improvements = {p.stem for p in (ART / "painted/improvement").glob("*.webp")}
     for path in sorted((ART / "relief/improvement").glob("*.webp")):
         if path.stem not in painted_improvements:
@@ -194,6 +213,19 @@ def main():
         paper.crop((24, 24, paper.width - 24, paper.height - 24)).convert("RGB").save(
             DESTINATION / "pieces/map-paper.jpg", quality=93, optimize=True,
         )
+    webp_pngs = list(SEPARATE_WEBP_PNG) + [
+        p.relative_to(ART).as_posix() for p in sorted((ART / "diplomacy").glob("banner-*.webp"))
+    ]
+    for name in webp_pngs:
+        target = (DESTINATION / Path(name)).with_suffix(".png")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with Image.open(ART / name) as img:
+            rgba = img.convert("RGBA")
+            if target.name.startswith("banner-") or target.name == "pole.png":
+                rgba.thumbnail((510, 900), Image.Resampling.LANCZOS)
+            elif target.name.startswith("scales-"):
+                rgba.thumbnail((1020, 750), Image.Resampling.LANCZOS)
+            rgba.save(target, optimize=True)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.ui.Stack
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.utils.Align
+import com.unciv.models.translations.tr
 
 /** A walnut frame with a desk surface and a centered title. Pass the in-game strip above it when applicable. */
 internal class Screen(title: String, desk: Material = Material.Leather, keys: Actor? = null,
@@ -27,7 +28,7 @@ internal class Screen(title: String, desk: Material = Material.Leather, keys: Ac
 internal fun deskTitle(title: String, keys: Actor? = null, side: Actor? = null, onClose: () -> Unit): Stack =
     Stack().apply {
         add(Table().apply {
-            val label = HudStyle.label(title, 25f, HudStyle.woodText, medium = true)
+            val label = HudStyle.label(title.tr(hideIcons = true), 25f, HudStyle.woodText, medium = true, translate = false)
             label.setAlignment(Align.center)
             label.setEllipsis(true)
             add(label).growX().pad(0f, HudStyle.points(180f), 0f, HudStyle.points(180f))

@@ -35,6 +35,8 @@ import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.popups.ConfirmPopup
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.basescreen.RecreateOnResize
+import com.unciv.ui.screens.worldscreen.hud3d.DiplomacyDesk
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 import com.unciv.ui.screens.worldscreen.hud3d.MenuFrame
 import com.unciv.view.CivView
 import com.unciv.view.ForeignCivView
@@ -82,6 +84,8 @@ class DiplomacyScreen(
 
     private val splitPane = SplitPaneCenteringLeftSide()
     private val hasFrame = MenuFrame.isFor(this)
+    internal val usesPrototypeHud = HudStyle.active && hasFrame
+    private var prototypeDesk: DiplomacyDesk? = null
 
     private val closeButton = getCloseButton(closeButtonSize) { game.popScreen() }
 
@@ -90,39 +94,46 @@ class DiplomacyScreen(
     internal fun getChangeStateProblem() = GUI.getChangeStateProblem() ?: GUI.notYourTurn
 
     init {
-        // In cramped conditions, start the left side with enough width for nation icon and padding, but allow it to get squeezed until just the icon fits.
-        // (and SplitPane will squeeze even beyond the minWidth our left side supplies - when the right side has a conflicting minWidth, then both get squeezed).
-        splitPane.splitAmount = 0.2f.coerceAtLeast(leftSideScroll.prefWidth / stage.width)
-
-        updateLeftSideTable(selectCiv)
-
-        if (hasFrame) {
-            val panel = MenuFrame.createPanel()
-            panel.setFillParent(true)
-            MenuFrame.addTitle(panel, "Diplomacy") { game.popScreen() }
-            panel.add(splitPane).grow().minSize(0f)
-            stage.addActor(panel)
-            panel.validate()
+        if (usesPrototypeHud) {
+            val desk = DiplomacyDesk(this, selectCiv, selectTrade, showTrade)
+            prototypeDesk = desk
+            stage.addActor(desk)
+            globalShortcuts.add(KeyboardBinding.Civilopedia) { openCivilopedia() }
         } else {
-            splitPane.setFillParent(true)
-            stage.addActor(splitPane)
+            // In cramped conditions, start the left side with enough width for nation icon and padding, but allow it to get squeezed until just the icon fits.
+            // (and SplitPane will squeeze even beyond the minWidth our left side supplies - when the right side has a conflicting minWidth, then both get squeezed).
+            splitPane.splitAmount = 0.2f.coerceAtLeast(leftSideScroll.prefWidth / stage.width)
 
-            positionCloseButton()
-            stage.addActor(closeButton) // This must come after the split pane so it will be above, that the button will be clickable
+            updateLeftSideTable(selectCiv)
+
+            if (hasFrame) {
+                val panel = MenuFrame.createPanel()
+                panel.setFillParent(true)
+                MenuFrame.addTitle(panel, "Diplomacy") { game.popScreen() }
+                panel.add(splitPane).grow().minSize(0f)
+                stage.addActor(panel)
+                panel.validate()
+            } else {
+                splitPane.setFillParent(true)
+                stage.addActor(splitPane)
+
+                positionCloseButton()
+                stage.addActor(closeButton) // This must come after the split pane so it will be above, that the button will be clickable
+            }
+
+            if (selectCiv != null) {
+                if (showTrade) {
+                    val tradeTable = setTrade(selectCiv)
+                    if (selectTrade != null)
+                        tradeTable.tradeView.setStagedTrade(selectTrade)
+                    tradeTable.offerColumnsTable.update()
+                    tradeTable.refreshButtons()
+                } else
+                    updateRightSide(selectCiv)
+            }
+
+            globalShortcuts.add(KeyboardBinding.Civilopedia) { openCivilopedia() }
         }
-
-        if (selectCiv != null) {
-            if (showTrade) {
-                val tradeTable = setTrade(selectCiv)
-                if (selectTrade != null)
-                    tradeTable.tradeView.setStagedTrade(selectTrade)
-                tradeTable.offerColumnsTable.update()
-                tradeTable.refreshButtons()
-            } else
-                updateRightSide(selectCiv)
-        }
-
-        globalShortcuts.add(KeyboardBinding.Civilopedia) { openCivilopedia() }
     }
 
     override fun getCivilopediaRuleset() = viewingCivView.ruleset
@@ -437,7 +448,13 @@ class DiplomacyScreen(
 
     override fun resize(width: Int, height: Int) {
         super.resize(width, height)
-        positionCloseButton()
+        if (!usesPrototypeHud) positionCloseButton()
+    }
+
+    override fun dispose() {
+        prototypeDesk?.dispose()
+        prototypeDesk = null
+        super.dispose()
     }
 
     override fun recreate(): BaseScreen = DiplomacyScreen(viewingCivView, selectCivView, selectTrade, showTrade)

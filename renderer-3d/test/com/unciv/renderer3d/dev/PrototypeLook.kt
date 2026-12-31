@@ -914,7 +914,22 @@ internal class PrototypeLook(private val options: Map<String, String>) {
     }
 
     private fun registerDiplomacy() {
-        for (nation in listOf("Egypt", "Greece", "Japan"))
+        route("diplomacy-egypt") {
+            prepare()
+            val previous = onGL { screen.also { game.pushScreen { DiplomacyScreen(view.civView, view.getForeignCivView("Egypt")) } } }
+            waitFor("diplomacy-egypt", 15) { screen is DiplomacyScreen || screen is CrashScreen }
+            try {
+                shot("diplomacy-egypt")
+                if (onGL { (screen as? DiplomacyScreen)?.usesPrototypeHud == true }) {
+                    clickNamed("diplo-civ-Greece")
+                    clickNamed("diplo-civ-Egypt")
+                }
+            } finally {
+                onGL { game.popScreen() }
+                waitFor("previous screen") { screen === previous }
+            }
+        }
+        for (nation in listOf("Greece", "Japan"))
             screenRoute("diplomacy-${nation.lowercase()}") { DiplomacyScreen(view.civView, view.getForeignCivView(nation)) }
         screenRoute("diplomacy-citystate") { DiplomacyScreen(view.civView, view.civView.getKnownCivs().first { it.isCityState }) }
         route("diplomacy-war") {
@@ -924,10 +939,24 @@ internal class PrototypeLook(private val options: Map<String, String>) {
             shot("diplomacy-war")
             restoreWorld()
         }
-        screenRoute("trade") {
-            val trade = seedTrade()
-            civ.tradeRequests.clear()
-            DiplomacyScreen(view.civView, view.getForeignCivView("Egypt"), selectTrade = trade)
+        route("trade") {
+            prepare()
+            val trade = onGL { seedTrade().also { civ.tradeRequests.clear() } }
+            val previous = onGL {
+                screen.also {
+                    game.pushScreen { DiplomacyScreen(view.civView, view.getForeignCivView("Egypt"), selectTrade = trade) }
+                }
+            }
+            waitFor("trade", 15) { screen is DiplomacyScreen || screen is CrashScreen }
+            try {
+                shot("trade")
+                if (onGL { (screen as? DiplomacyScreen)?.usesPrototypeHud == true }) {
+                    clickNamed("trade-suggest-fair")
+                }
+            } finally {
+                onGL { game.popScreen() }
+                waitFor("previous screen") { screen === previous }
+            }
         }
         route("trade-offer") {
             prepare()

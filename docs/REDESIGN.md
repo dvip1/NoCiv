@@ -9,7 +9,7 @@
 - Added shared walnut, brass, leather, enamel and bone pieces, two Jost weights, and standard keys, levers, list rails, framed desks, pictures, badges and rings. Existing small, upright and 2D screens still use their existing material and fonts.
 - Compared the parts gallery at 1600 × 900 and 1280 × 720 and exercised a key, a disabled key, a lever and a slider. The gallery uses live yields and diplomacy; some text spacing and lighting differ from the prototype.
 - After the materials, the 2D screens and 3D menus harnesses reported zero failures. The 2D captures have visible fixture and animation variation; a pixel-identical final comparison is still pending.
-- The late-game baseline used 140, 164 and 219 draw calls at near, middle and far zoom. After the parts it used 146, 169 and 223. The map run used 140, 163 and 218. After step 3 it used 139, 162 and 219. After step 5 it used 141, 164 and 220.
+- The late-game baseline used 140, 164 and 219 draw calls at near, middle and far zoom. After the parts it used 146, 169 and 223. The map run used 140, 163 and 218. After step 3 it used 139, 162 and 219. After step 5 it used 141, 164 and 220. After step 7 it used 140, 164 and 218.
 - Rebuilt the map’s top strip, shortcuts, tracker, known empires, three-news stack, turn dial, tile readout, map shelf, world map, city labels and unit flags with current game state.
 - Rebuilt the unit panel (single, multi-unit group, city, spy), steel order discs with the More orders walnut board, the walnut combat forecast board (hiding the unit panel while open), and the Build and Promotion walnut drawers.
 - Rebuilt the desktop city screen (`CityHud`) with the right walnut/dark-slate panel, growth emblem ring, 6-yield bar, Build/Buy/Queue/Specialists/Land modes, citizen focus discs, building detail & sell board, live minimap shelf, and prototype map citizen discs and tile purchase badges.
@@ -20,7 +20,9 @@
 - Kept the map's existing visible-territory, movement, attack, and city-border renderer overlays, Golden Age land lighting, and standard Settler founding via the Found City order disc (without touching `renderer-3d`).
 - Rebuilt start-of-turn news (`TurnNews` expandable walnut board), waiting progress (`WaitingGlass` brass-ringed nation emblem on the turn dial), event popups (`EventBoard` in `AlertPopup` covering all `AlertType`s with framed paintings, brass nameplates, unlock rows, tech quick-pick, and two-step choice medals), and small popups (`Popup`, `ConfirmPopup`, `ToastPopup`, `AskTextPopup`).
 - Verified Step 6 (`turn`, `turn-wait`, `event`, `event-wonder`, `event-captured`, `event-choice`) at 1600 × 900, 1280 × 720, `--stress`, `--turn`, and Gradle unit tests with zero failures.
-- The map uses current visibility for foreign territory on the inset and world map. Explored terrain remains visible. Step 7 (diplomacy and trade) is next.
+- Rebuilt Diplomacy, City-State diplomacy, War declaration, active Trade (`DiplomacyDesk` / `DiplomacyParts` in `DiplomacyScreen`), and incoming trade offers (`TradeOfferDesk` in `TradePopup`) on framed brown-leather desks with hanging nation/city-state banners (brass-rimmed heraldic medallion fallback for other city-states and mods; no leader portraits), top-aligned known-empires rail, brass opinion/influence gauges with gold-gift hover previews, red-leather war consequences board, and animated brass scales with clickable trade objects.
+- Verified Step 7 (`diplomacy-nobody`, `diplomacy-egypt`, `diplomacy-greece`, `diplomacy-japan`, `diplomacy-war`, `diplomacy-citystate`, `trade`, `trade-offer`) at 1600 × 900, 1280 × 720, `--stress`, `--turn`, `--late`, `--2d --screens`, and Gradle unit tests with zero failures.
+- Steps 0–7 are complete and pushed; Steps 8–12 (outside menus, religion/great people/spies/victory, empire overview, civilopedia/mods, final check) remain.
 - No questions for the owner at this point.
 
 The owner likes the look of the prototype. This branch (`redesign`) builds it into the game, screen by screen. It is not part of the next release and is only merged when the owner says so.
@@ -42,8 +44,8 @@ To click through it: `cd prototype && python3 server.py`, then http://localhost:
 
 *Whoever works on this keeps this part up to date with every commit, so that anybody can go on from here.*
 
-- **Now:** steps 0–6 are implemented and verified. [Turn](redesign/turn.jpg), [waiting](redesign/turn-wait.jpg), [event](redesign/event.jpg), [wonder](redesign/event-wonder.jpg), [captured](redesign/event-captured.jpg), and [choice](redesign/event-choice.jpg).
-- **Next:** step 7, diplomacy and trade.
+- **Now:** steps 0–7 are implemented and verified. [Diplomacy](redesign/diplomacy-egypt.jpg), [war](redesign/diplomacy-war.jpg), [city-state](redesign/diplomacy-citystate.jpg), [nobody](redesign/diplomacy-nobody.jpg), [trade](redesign/trade.jpg), and [offer](redesign/trade-offer.jpg).
+- **Next:** step 8, outside of the game (main menu, game menu, saved games, new game, options, loading).
 
 ## How to work
 
@@ -144,8 +146,8 @@ In the order in which a player sees things. Stopping after any of them must leav
 - [x] All other small windows: `Popup`, `ConfirmPopup`, `ToastPopup`, `AskTextPopup`
 
 ### 7. Other empires
-- [ ] Diplomacy: `DiplomacyScreen`, `MajorCivDiplomacyTable`, `CityStateDiplomacyTable`. Banners for all, no portraits
-- [ ] Trade and offers: `TradeTable`, `OfferColumnsTable`, `OffersListScroll`, `TradePopup`
+- [x] Diplomacy: `DiplomacyScreen`, `MajorCivDiplomacyTable`, `CityStateDiplomacyTable`. Banners for all, no portraits
+- [x] Trade and offers: `TradeTable`, `OfferColumnsTable`, `OffersListScroll`, `TradePopup`
 
 ### 8. Outside of the game
 - [ ] Main menu: `MainMenuScreen`. Menu in the game: `WorldScreenMenuPopup`

@@ -138,7 +138,7 @@ internal class Nameplate(words: String) : Table() {
         pad(0f)
         val screw = InterfaceArt.icon("pieces/screw")
         if (screw != null) add(Image(screw)).size(HudStyle.points(9f)).padLeft(HudStyle.points(7f))
-        add(HudStyle.label(words, 16f, HudStyle.boneText, medium = true).apply { setAlignment(Align.center) })
+        add(HudStyle.label(words.tr(hideIcons = true), 16f, HudStyle.boneText, medium = true, translate = false).apply { setAlignment(Align.center) })
             .growX().center()
         if (screw != null) add(Image(screw)).size(HudStyle.points(9f)).padRight(HudStyle.points(7f))
     }
