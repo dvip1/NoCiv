@@ -136,6 +136,7 @@ object Hud3D {
             checkboxOnOver = checkBox(PanelShape.ButtonHover, "#f0d48c")
             checkboxOnDisabled = checkBox(PanelShape.ButtonDisabled, "#8c8a80")
             checkboxOffDisabled = checkBox(PanelShape.ButtonDisabled, null)
+            Lever.setArtwork(this, 26f, 40f, responsive = true)
         }
         skin.get(SelectBoxStyle::class.java).apply {
             fun box(shape: PanelShape) = MarkedBox(shape.create(10f, 3f, 1.5f), "OtherIcons/BackArrow", gold, 28f, isDropDown = true)
@@ -154,6 +155,8 @@ object Hud3D {
             style.knobOver = ImageGetter.getCircleDrawable().tint(brightGold).apply { setMinSize(18f, 18f) }
             style.knobDown = style.knobOver
         }
+        val horizontalSlider = skin.get("default-horizontal", SliderStyle::class.java)
+        skin.add("default-horizontal", RailControls.materialSlider(horizontalSlider, responsive = true), SliderStyle::class.java)
         for (style in skin.getAll(SplitPaneStyle::class.java).values()) {
             val before = style.handle
             style.handle = dot("#a88b5570", before.minWidth, before.minHeight)

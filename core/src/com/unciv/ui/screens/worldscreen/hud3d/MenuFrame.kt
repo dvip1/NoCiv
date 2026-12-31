@@ -34,6 +34,10 @@ internal object MenuFrame {
 
     /** @param extra Something between title and close button */
     fun addTitle(table: Table, title: String, extra: Actor? = null, onClose: () -> Unit) {
+        if (HudStyle.active) {
+            table.add(deskTitle(title, side = extra, onClose = onClose)).height(HudStyle.points(56f)).growX().row()
+            return
+        }
         val band = Table()
         band.add(title.toLabel(Hud3D.brightGold, 24)).expandX().left().padLeft(10f)
         if (extra != null) band.add(extra).width(260f).padRight(16f)

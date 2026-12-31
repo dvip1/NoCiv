@@ -1,0 +1,222 @@
+parts-0.png
+size: 2048, 2048
+format: RGBA8888
+filter: MipMapLinearLinear, Linear
+repeat: none
+pieces/screen
+  bounds: 4, 4, 608, 608
+  split: 96, 96, 96, 96
+pieces/scroll
+  bounds: 620, 4, 26, 408
+  split: 12, 12, 12, 12
+pieces/picture
+  bounds: 654, 4, 368, 368
+  split: 28, 28, 28, 28
+pieces/edge
+  bounds: 1030, 4, 328, 328
+  split: 24, 24, 24, 24
+outside/toggle-off
+  bounds: 1366, 4, 184, 264
+outside/toggle-on
+  bounds: 1558, 4, 184, 264
+pieces/inlay
+  bounds: 1750, 4, 248, 248
+  split: 20, 20, 20, 20
+pieces/seam
+  bounds: 4, 620, 232, 232
+  split: 20, 20, 20, 20
+pieces/ring
+  bounds: 244, 620, 216, 216
+flat/building/Barracks
+  bounds: 468, 620, 200, 200
+flat/building/Statue of Zeus
+  bounds: 676, 620, 200, 200
+flat/improvement/Farm
+  bounds: 884, 620, 200, 200
+flat/resource/Iron
+  bounds: 1092, 620, 200, 200
+flat/unit/Spearman
+  bounds: 1300, 620, 200, 200
+discs/alert-blue
+  bounds: 1508, 620, 196, 196
+discs/archer-red
+  bounds: 1712, 620, 196, 196
+discs/bell-blue
+  bounds: 4, 860, 196, 196
+discs/build-steel
+  bounds: 208, 860, 196, 196
+discs/castle-blue
+  bounds: 412, 860, 196, 196
+discs/chart-brown
+  bounds: 616, 860, 196, 196
+discs/faith-slate
+  bounds: 820, 860, 196, 196
+discs/more-blue
+  bounds: 1024, 860, 196, 196
+discs/policies-violet
+  bounds: 1228, 860, 196, 196
+discs/politics-blue
+  bounds: 1432, 860, 196, 196
+discs/science-sky
+  bounds: 1636, 860, 196, 196
+discs/show-impr-off
+  bounds: 1840, 860, 196, 196
+discs/show-impr-on
+  bounds: 4, 1064, 196, 196
+discs/show-moves-off
+  bounds: 208, 1064, 196, 196
+discs/show-moves-on
+  bounds: 412, 1064, 196, 196
+discs/show-res-off
+  bounds: 616, 1064, 196, 196
+discs/show-res-on
+  bounds: 820, 1064, 196, 196
+discs/show-worked-off
+  bounds: 1024, 1064, 196, 196
+discs/show-worked-on
+  bounds: 1228, 1064, 196, 196
+discs/show-yields-off
+  bounds: 1432, 1064, 196, 196
+discs/show-yields-on
+  bounds: 1636, 1064, 196, 196
+discs/units-grey
+  bounds: 1840, 1064, 196, 196
+goods/gold
+  bounds: 4, 1268, 196, 196
+goods/production
+  bounds: 208, 1268, 196, 196
+painted/building/Library
+  bounds: 412, 1268, 196, 196
+painted/improvement/Farm
+  bounds: 616, 1268, 196, 196
+painted/resource/Horses
+  bounds: 820, 1268, 196, 196
+painted/tech/Writing
+  bounds: 1024, 1268, 196, 196
+pictures/archer
+  bounds: 1228, 1268, 196, 196
+pictures/granary
+  bounds: 1432, 1268, 196, 196
+pictures/monument
+  bounds: 1636, 1268, 196, 196
+pictures/scout
+  bounds: 1840, 1268, 196, 196
+pictures/settler
+  bounds: 4, 1472, 196, 196
+pictures/shrine
+  bounds: 208, 1472, 196, 196
+pictures/temple
+  bounds: 412, 1472, 196, 196
+pictures/warrior
+  bounds: 616, 1472, 196, 196
+pictures/worker
+  bounds: 820, 1472, 196, 196
+nations/america
+  bounds: 1024, 1472, 192, 192
+nations/egypt
+  bounds: 1224, 1472, 192, 192
+nations/france
+  bounds: 1424, 1472, 192, 192
+nations/greece
+  bounds: 1624, 1472, 192, 192
+nations/japan
+  bounds: 1824, 1472, 192, 192
+relief/branch/Tradition
+  bounds: 4, 1676, 192, 192
+relief/building/Big Ben
+  bounds: 204, 1676, 192, 192
+relief/citystate/Maritime
+  bounds: 404, 1676, 192, 192
+relief/promotion/Medic
+  bounds: 604, 1676, 192, 192
+relief/religion/Buddhism
+  bounds: 804, 1676, 192, 192
+relief/religion/Shinto
+  bounds: 1004, 1676, 192, 192
+relief/resource/Wine
+  bounds: 1204, 1676, 192, 192
+relief/tech/Radio
+  bounds: 1404, 1676, 192, 192
+relief/unit/Tank
+  bounds: 1604, 1676, 192, 192
+relief/victory/Cultural
+  bounds: 1804, 1676, 192, 192
+
+parts-1.png
+size: 2048, 2048
+format: RGBA8888
+filter: MipMapLinearLinear, Linear
+repeat: none
+goods/food
+  bounds: 4, 4, 190, 190
+pieces/slide
+  bounds: 202, 4, 26, 188
+pieces/rim
+  bounds: 236, 4, 184, 184
+pieces/rim-pale
+  bounds: 428, 4, 168, 168
+goods/happiness
+  bounds: 604, 4, 160, 160
+painted/belief/Pilgrimage
+  bounds: 772, 4, 128, 128
+painted/policy/Legalism
+  bounds: 908, 4, 128, 128
+painted/tech/Bronze Working
+  bounds: 1044, 4, 128, 128
+pieces/key-blue
+  bounds: 1180, 4, 328, 104
+  split: 28, 28, 28, 28
+pieces/key-bone
+  bounds: 1516, 4, 328, 104
+  split: 28, 28, 28, 28
+pieces/key-dark
+  bounds: 4, 202, 328, 104
+  split: 28, 28, 28, 28
+pieces/key-green
+  bounds: 340, 202, 328, 104
+  split: 28, 28, 28, 28
+pieces/key-red
+  bounds: 676, 202, 328, 104
+  split: 28, 28, 28, 28
+pieces/key-violet
+  bounds: 1012, 202, 328, 104
+  split: 28, 28, 28, 28
+pieces/nameplate
+  bounds: 1348, 202, 488, 100
+  split: 52, 52, 24, 24
+symbols/archer
+  bounds: 1844, 202, 100, 100
+symbols/jungle
+  bounds: 4, 314, 100, 100
+symbols/shield
+  bounds: 112, 314, 100, 100
+symbols/steps
+  bounds: 220, 314, 100, 100
+symbols/warrior
+  bounds: 328, 314, 100, 100
+symbols/worker
+  bounds: 436, 314, 100, 100
+goods/culture
+  bounds: 544, 314, 96, 96
+goods/faith
+  bounds: 648, 314, 96, 96
+goods/heart
+  bounds: 752, 314, 96, 96
+goods/horses
+  bounds: 856, 314, 96, 96
+goods/science
+  bounds: 960, 314, 96, 96
+goods/sun
+  bounds: 1064, 314, 96, 96
+pieces/strip
+  bounds: 1168, 314, 484, 60
+  split: 2, 2, 6, 6
+pieces/knob
+  bounds: 1660, 314, 56, 56
+pieces/rail
+  bounds: 4, 422, 408, 28
+  split: 12, 12, 12, 12
+pieces/screw
+  bounds: 420, 422, 24, 24
+pieces/fill
+  bounds: 452, 422, 240, 12

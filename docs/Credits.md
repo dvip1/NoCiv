@@ -49,6 +49,14 @@ Unless otherwise specified, all the following are from [the Noun Project](https:
 
 - George Washington: made for NoCiv with Blender scripts, which are in the git history (commit `08c5a42a6`)
 
+### Desktop redesign materials
+
+- Jost Regular and Medium are by the [Jost Project Authors](https://github.com/indestructible-type/Jost), under the [SIL Open Font License 1.1](../prototype/art/font/OFL.txt).
+- Walnut, brass, leather, enamel, bone, pieces, and controls come from the NoCiv prototype. The walnut photograph is from [ambientCG](https://ambientcg.com/) (CC0).
+- Discs, insignia, reliefs and flat signs are NoCiv prototype treatments of the icons credited here. The gold coin photograph is from the Cleveland Museum of Art (CC0).
+- Painted icons and the model renders come from [0 A.D. by Wildfire Games](https://play0ad.com/) (CC BY-SA 3.0). NoCiv adapted the artwork for the prototype. The city view in the gallery is a NoCiv map capture.
+- The exact asset set is listed in the [desktop packing script](../prototype/make/to_game.py). Attribution by art folder is in the [prototype credits](../prototype/art/SOURCES.md).
+
 ### Stat icons
 
 -   [Gear](https://thenounproject.com/term/gear/29368) by Alex Bickov for Production

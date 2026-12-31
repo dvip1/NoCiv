@@ -66,9 +66,23 @@ internal enum class PanelShape(
 
     /** @param textShift Moves text down, since most of it has no descenders and thus looks too high when centered
      *  @return A new instance, as some widgets modify the padding of their background */
-    fun create(padX: Float = edgeWidth + 5f, padY: Float = edgeWidth + 3f, textShift: Float = 0f): NinePatchDrawable = PanelDrawable(patch, shadow).apply {
-        setPadding(padY + textShift, padX, padY - textShift, padX)
-        setMinSize(radius * 2, radius * 2)
+    fun create(padX: Float = edgeWidth + 5f, padY: Float = edgeWidth + 3f, textShift: Float = 0f): NinePatchDrawable {
+        val background = if (HudStyle.active) material() else null
+        return (background ?: PanelDrawable(patch, shadow)).apply {
+            setPadding(padY + textShift, padX, padY - textShift, padX)
+            setMinSize(radius * 2, radius * 2)
+        }
+    }
+
+    private fun material(): NinePatchDrawable? = when (this) {
+        Panel, Popup -> materialPatch(Material.Walnut, "edge")
+        Inset, CheckBox -> materialPatch(Material.Leather, "inlay")
+        Note, Button, ButtonPressed, ButtonDisabled, ProminentDisabled -> prototypePatch("key-dark")
+        ButtonHover, Prominent, ProminentHover -> prototypePatch("key-blue")
+        ButtonPositive -> prototypePatch("key-green")
+        ButtonNegative, ButtonNegativeHover -> prototypePatch("key-red")
+        Header -> prototypePatch("strip", 0f)
+        else -> null
     }
 
     private class PanelDrawable(patch: NinePatch, private val margin: Float) : NinePatchDrawable(patch) {

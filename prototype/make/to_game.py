@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Pack the prototype art used by the desktop interface."""
+
+from pathlib import Path
+from shutil import copyfile
+
+from PIL import Image
+
+
+PROTOTYPE = Path(__file__).resolve().parents[1]
+ART = PROTOTYPE / "art"
+DESTINATION = PROTOTYPE.parent / "renderer-3d/resources/interface"
+PAGE = 2048
+GUTTER = 4
+
+# Slices in original pixels, as in ui/pieces.css.
+# The scroll rail is separate because its source has a shorter cap on the sides.
+PATCHES = {
+    "edge": (24, 24, 24, 24),
+    "inlay": (20, 20, 20, 20),
+    "picture": (28, 28, 28, 28),
+    "screen": (96, 96, 96, 96),
+    "seam": (20, 20, 20, 20),
+    "key-dark": (28, 28, 28, 28),
+    "key-blue": (28, 28, 28, 28),
+    "key-bone": (28, 28, 28, 28),
+    "key-red": (28, 28, 28, 28),
+    "key-green": (28, 28, 28, 28),
+    "key-violet": (28, 28, 28, 28),
+    "nameplate": (52, 52, 24, 24),
+    "strip": (2, 2, 6, 6),
+    "rail": (12, 12, 12, 12),
+    "scroll": (12, 12, 12, 12),
+}
+
+PARTS = [
+    *(f"pieces/{key}.png" for key in PATCHES),
+    "pieces/screw.png", "pieces/rim.png", "pieces/rim-pale.png", "pieces/ring.png",
+    "pieces/knob.png", "pieces/fill.png", "pieces/slide.png",
+    "outside/toggle-on.webp", "outside/toggle-off.webp",
+    "painted/tech/Bronze Working.webp", "painted/tech/Writing.webp",
+    "painted/policy/Legalism.webp",
+    "relief/tech/Radio.webp", "relief/building/Big Ben.webp", "painted/building/Library.webp",
+    "relief/unit/Tank.webp", "relief/branch/Tradition.webp", "relief/promotion/Medic.webp",
+    "painted/resource/Horses.webp", "relief/resource/Wine.webp", "painted/improvement/Farm.webp",
+    "relief/religion/Buddhism.webp", "relief/religion/Shinto.webp",
+    "relief/citystate/Maritime.webp", "relief/victory/Cultural.webp",
+    "painted/belief/Pilgrimage.webp",
+    "flat/unit/Spearman.webp", "flat/building/Barracks.webp", "flat/building/Statue of Zeus.webp",
+    "flat/improvement/Farm.webp", "flat/resource/Iron.webp",
+    "symbols/steps.png", "symbols/warrior.png", "symbols/archer.png", "symbols/shield.png",
+    "symbols/jungle.png", "symbols/worker.png",
+    *(f"pictures/{name}.png" for name in (
+        "archer", "granary", "monument", "scout", "settler", "shrine", "temple", "warrior", "worker",
+    )),
+    *(f"discs/{name}.png" for name in (
+        "science-sky", "policies-violet", "faith-slate", "castle-blue", "units-grey", "chart-brown",
+        "bell-blue", "politics-blue", "archer-red", "build-steel", "alert-blue", "more-blue",
+    )),
+]
+
+SEPARATE = ["maps/city.jpg", "font/Jost-Regular.ttf", "font/Jost-Medium.ttf", "font/OFL.txt"]
+
+
+def load(path):
+    name = path.relative_to(ART).with_suffix("").as_posix()
+    with Image.open(path) as original:
+        bitmap = original.convert("RGBA")
+    if name.startswith(("discs/", "goods/", "pictures/", "painted/")):
+        bitmap.thumbnail((196, 196), Image.Resampling.LANCZOS)
+    if name.startswith(("symbols/", "flat/")):
+        alpha = bitmap.getchannel("A")
+        bitmap = Image.new("RGBA", bitmap.size, "white")
+        bitmap.putalpha(alpha)
+    return name, bitmap
+
+
+def paste_with_gutter(page, bitmap, x, y):
+    width, height = bitmap.size
+    page.paste(bitmap, (x, y))
+    for start, end, left in ((0, 1, x - GUTTER), (width - 1, width, x + width)):
+        sample = bitmap.crop((start, 0, end, height))
+        page.paste(sample.resize((GUTTER, height)), (left, y))
+    for start, end, top in ((y, y + 1, y - GUTTER), (y + height - 1, y + height, y + height)):
+        sample = page.crop((x - GUTTER, start, x + width + GUTTER, end))
+        page.paste(sample.resize((width + GUTTER * 2, GUTTER)), (x - GUTTER, top))
+
+
+def make_atlas(images):
+    pages, entries = [], []
+    page = Image.new("RGBA", (PAGE, PAGE))
+    x = y = GUTTER
+    row_height = 0
+    for name, image in sorted(images, key=lambda item: (-item[1].height, item[0])):
+        if max(image.size) + GUTTER * 2 > PAGE:
+            raise ValueError(f"Asset does not fit an atlas page: {name}")
+        if x + image.width + GUTTER > PAGE:
+            x = GUTTER
+            y += row_height + GUTTER * 2
+            row_height = 0
+        if y + image.height + GUTTER > PAGE:
+            pages.append((page, entries))
+            page, entries = Image.new("RGBA", (PAGE, PAGE)), []
+            x = y = GUTTER
+        paste_with_gutter(page, image, x, y)
+        entries.append((name, x, y, image.width, image.height))
+        x += image.width + GUTTER * 2
+        row_height = max(row_height, image.height)
+    pages.append((page, entries))
+
+    lines = []
+    for index, (page, entries) in enumerate(pages):
+        filename = f"parts-{index}.png"
+        page.save(DESTINATION / filename, optimize=True)
+        lines.extend((filename, f"size: {PAGE}, {PAGE}", "format: RGBA8888",
+                      "filter: MipMapLinearLinear, Linear", "repeat: none"))
+        for name, x, y, width, height in entries:
+            lines.extend((name, f"  bounds: {x}, {y}, {width}, {height}"))
+            if name.startswith("pieces/") and name[7:] in PATCHES:
+                lines.append("  split: " + ", ".join(map(str, PATCHES[name[7:]])))
+        lines.append("")
+    (DESTINATION / "parts.atlas").write_text("\n".join(lines), encoding="utf-8")
+    for old_page in DESTINATION.glob("parts-*.png"):
+        if old_page.name not in {f"parts-{index}.png" for index in range(len(pages))}:
+            old_page.unlink()
+
+
+def main():
+    DESTINATION.mkdir(parents=True, exist_ok=True)
+    paths = [ART / name for name in PARTS]
+    for glob in ("nations/*.png", "goods/*.png", "discs/show-*.png"):
+        paths.extend(sorted(ART.glob(glob)))
+    make_atlas(load(path) for path in paths)
+    separate = SEPARATE + [file.relative_to(ART) for file in ART.glob("pieces/sheet-*.jpg")]
+    for name in separate:
+        target = DESTINATION / Path(name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(ART / name, target)
+
+
+if __name__ == "__main__":
+    main()

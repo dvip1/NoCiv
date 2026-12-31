@@ -1,0 +1,50 @@
+package com.unciv.ui.screens.worldscreen.hud3d
+
+import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.scenes.scene2d.Actor
+import com.badlogic.gdx.scenes.scene2d.Touchable
+import com.badlogic.gdx.scenes.scene2d.ui.Image
+import com.badlogic.gdx.utils.Scaling
+import com.unciv.ui.images.ImageGetter
+
+/** Paintings first, then the prototype's relief, then the installed ruleset's own icon. */
+internal object Thing {
+    enum class Kind(val directory: String, private val icons: String) {
+        Tech("tech", "TechIcons"), Unit("unit", "UnitIcons"),
+        Building("building", "BuildingIcons"), Policy("policy", "PolicyIcons"), Branch("branch", "PolicyBranchIcons"),
+        Promotion("promotion", "UnitPromotionIcons"), Resource("resource", "ResourceIcons"),
+        Improvement("improvement", "ImprovementIcons"), Religion("religion", "ReligionIcons"),
+        CityState("citystate", "CityStateIcons"), Belief("belief", "BeliefIcons"), Victory("victory", "VictoryIcons");
+
+        fun icon(name: String) = "$icons/$name"
+    }
+
+    private val own = mapOf(
+        Kind.Building to mapOf("Monument" to "monument", "Granary" to "granary", "Shrine" to "shrine", "Temple of Artemis" to "temple"),
+        Kind.Unit to mapOf("Settler" to "settler", "Worker" to "worker", "Scout" to "scout", "Warrior" to "warrior", "Archer" to "archer")
+    )
+
+    fun painting(kind: Kind, name: String): String? {
+        val custom = own[kind]?.get(name)?.let { "pictures/$it" }
+        if (custom != null && InterfaceArt.region(custom) != null) return custom
+        return "painted/${kind.directory}/$name".takeIf { InterfaceArt.region(it) != null }
+    }
+
+    fun create(kind: Kind, name: String, size: Float = 50f, off: Boolean = false, tip: String? = null): Actor {
+        val picture = painting(kind, name)
+        val relief = InterfaceArt.icon("relief/${kind.directory}/$name")
+        val actor = if (picture == null && relief != null) Image(relief).apply {
+            setSize(HudStyle.points(size), HudStyle.points(size))
+            if (off) color = HudStyle.off
+        } else Round(picture, ImageGetter.getDrawable(kind.icon(name)), size, off)
+        if (tip != null) actor.touchable = Touchable.enabled
+        hover(actor, tip)
+        return actor
+    }
+
+    fun flat(kind: Kind, name: String, size: Float = 22f, color: Color = Color.valueOf("#c8d4dc")) =
+        Image(InterfaceArt.icon("flat/${kind.directory}/$name") ?: ImageGetter.getDrawable(kind.icon(name)), Scaling.fit).apply {
+            this.color = color
+            setSize(HudStyle.points(size), HudStyle.points(size))
+        }
+}

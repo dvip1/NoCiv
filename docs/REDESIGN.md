@@ -3,11 +3,14 @@
 ## Work report
 
 - Branch `redesign`, started at `origin/redesign` commit `81fad40e1` in a separate worktree.
-- Established the desktop baseline and built `--look`. The full run produced 82 named game captures and reported four reference states with no capture.
+- Established the desktop baseline and built `--look`. The first full run produced 82 named game captures. The parts gallery now has its own capture.
 - The fixture uses an inland stretch of a seeded game with America on turn 29, Washington and New York, known rivals, and real ruleset data. The generated land and game values differ from the prototype.
 - Baseline Gradle tests passed. The 3D screens, layout, city, turn, menus, and 2D screen harnesses reported zero failures.
-- The existing interface is still visible in the baseline pairs. No screen redesign has been verified yet.
-- Left out of the first capture run: the new shared-parts gallery, More, a new-era popup, and a ruins popup. See [Left out](#left-out).
+- Added shared walnut, brass, leather, enamel and bone pieces, two Jost weights, and standard keys, levers, list rails, framed desks, pictures, badges and rings. Existing small, upright and 2D screens still use their existing material and fonts.
+- Compared the parts gallery at 1600 × 900 and 1280 × 720 and exercised a key, a disabled key, a lever and a slider. The gallery uses live yields and diplomacy; some text spacing and lighting differ from the prototype.
+- After the materials, the 2D screens and 3D menus harnesses reported zero failures. The 2D captures have visible fixture and animation variation; a pixel-identical final comparison is still pending.
+- The late-game baseline used 140, 164 and 219 draw calls at near, middle and far zoom. After the parts it used 146, 169 and 223 on the same hardware.
+- The map and remaining screens still need the prototype layouts. Dedicated new-era and ruins popups are absent. See [Left out](#left-out).
 - No questions for the owner at this point.
 
 The owner likes the look of the prototype. This branch (`redesign`) builds it into the game, screen by screen. It is not part of the next release and is only merged when the owner says so.
@@ -29,8 +32,8 @@ To click through it: `cd prototype && python3 server.py`, then http://localhost:
 
 *Whoever works on this keeps this part up to date with every commit, so that anybody can go on from here.*
 
-- **Now:** step 0 supplied the baseline, named game screenshots and comparison script.
-- **Next:** step 1, the parts gallery and shared materials.
+- **Now:** steps 0 and 1 supplied the baseline, named game screenshots, shared actors, and the parts gallery.
+- **Next:** step 2, the map.
 
 ## How to work
 
@@ -89,15 +92,15 @@ In the order in which a player sees things. Stopping after any of them must leav
 - [x] A new harness option `--look[=map,city,…]` creates game PNGs with the reference names. The first full run captured 82 of the 86 states. The missing states are reported explicitly. A script puts the two pictures side by side.
 
 ### 1. The parts
-- [ ] `to_game.py`, loading, fallback
-- [ ] Letters and colours (`ui/tokens.css`)
-- [ ] Board, Well, Note, Nameplate, Heading, Picture (`ui/board.js`)
-- [ ] Button with its reason when it can't be pressed, Close, Keys (`ui/button.js`)
-- [ ] Disc, Symbol, Good, Amount, Nation (`ui/disc.js`), Round and Ring that fills (`ui/ring.js`), Thing with everything it can show (`ui/thing.js`)
-- [ ] Lever, Slider, Bar, Scroll, Across (`ui/control.js`), rows (`ui/row.js`), medals (`ui/medal.js`)
-- [ ] Screen: the framed desk with title and X (`ui/screen.js`), ChoiceBar (`ui/choice.js`), what appears on pointing (`ui/hover.js`)
-- [ ] A page with all of them in the harness, next to `pictures/parts.jpg`
-- [ ] The old `PanelShape`s, check boxes, sliders and lists in the new material, so that screens nobody has rebuilt yet already belong to it
+- [x] `to_game.py`, loading, fallback
+- [x] Letters and colours (`ui/tokens.css`)
+- [x] Board, Well, Note, Nameplate, Heading, Picture (`ui/board.js`)
+- [x] Button with its reason when it can't be pressed, Close, Keys (`ui/button.js`)
+- [x] Disc, Symbol, Good, Amount, Nation (`ui/disc.js`), Round and Ring that fills (`ui/ring.js`), Thing with an installed game icon for missing artwork (`ui/thing.js`)
+- [x] Lever, Slider, Bar, Scroll, Across (`ui/control.js`), rows (`ui/row.js`), medals (`ui/medal.js`)
+- [x] Screen: the framed desk with title and X (`ui/screen.js`), ChoiceBar (`ui/choice.js`), and hover text through the game's tooltip system (`ui/hover.js`)
+- [x] The shared-parts gallery and the [comparison](redesign/parts.jpg). Map labels, unit badges and banners belong to their screen steps.
+- [x] Existing panels, check boxes and sliders use the shared materials in supported windows. Legacy lists retain their arrangement until rebuilt.
 
 ### 2. The map (`screens/map.js`, `hud/`)
 - [ ] Black strip at the top: `WorldScreenTopBar*`
@@ -174,7 +177,7 @@ In the order in which a player sees things. Stopping after any of them must leav
 
 *What was left as it was, and why.*
 
-- Step 0 had no capture for the prototype's dedicated More menu and shared-parts gallery. Their implementations are later steps.
+- The prototype's dedicated More menu is part of step 2.
 - New-era and ruins event pictures have no dedicated popups in the original game. The harness records them as unavailable.
 
 ## Questions for the owner

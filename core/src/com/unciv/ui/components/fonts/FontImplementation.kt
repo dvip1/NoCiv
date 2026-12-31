@@ -15,6 +15,9 @@ interface FontImplementation {
     }
 
     fun setFontFamily(fontFamilyData: FontFamilyData, size: Int)
+    /** A font shipped with the desktop interface, with the normal platform glyph fallback. */
+    fun createInterfaceFont(file: FileHandle, size: Int): FontImplementation? = null
+
     fun getFontSize(): Int
 
     /** Why are we having two [getCharPixmap] overloads:

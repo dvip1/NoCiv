@@ -47,6 +47,7 @@ import com.unciv.renderer3d.dev.GameHarness.world
 import com.unciv.ui.components.widgets.ExpanderTab
 import com.unciv.ui.popups.options.OptionsPopup
 import com.unciv.ui.popups.options.OptionsPopupPages
+import com.unciv.ui.crashhandling.CrashScreen
 import com.unciv.ui.screens.LoadingScreen
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.cityscreen.CityScreen
@@ -72,6 +73,7 @@ import com.unciv.ui.screens.worldscreen.AlertPopup
 import com.unciv.ui.screens.worldscreen.PlayerReadyScreen
 import com.unciv.ui.screens.worldscreen.TradePopup
 import com.unciv.ui.screens.worldscreen.WorldScreen
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle.points
 import com.unciv.ui.screens.worldscreen.mainmenu.WorldScreenMenuPopup
 import com.unciv.ui.screens.worldscreen.status.NextTurnAction
 import com.unciv.ui.screens.worldscreen.unit.actions.UiOnlyUnitActions
@@ -91,7 +93,6 @@ internal class PrototypeLook(private val options: Map<String, String>) {
         "map-more" to "The dedicated More menu has no equivalent yet",
         "event-era" to "The game has no separate new-era popup",
         "event-ruins" to "The game reports ruins through notifications",
-        "parts" to "The shared parts gallery is added in step 1",
     )
     private var loaded = false
 
@@ -115,6 +116,7 @@ internal class PrototypeLook(private val options: Map<String, String>) {
                 missing.add(failure)
                 GameHarness.check("look: $failure", false)
                 ex.printStackTrace()
+                if (onGL { screen is CrashScreen }) break
                 if (loaded) restoreWorld()
             }
         }
@@ -147,6 +149,25 @@ internal class PrototypeLook(private val options: Map<String, String>) {
         registerEmpire()
         registerDiplomacy()
         registerEvents()
+        route("parts") {
+            prepare()
+            onGL { game.pushScreen { PartsGallery(civ) } }
+            waitFor("parts gallery") { screen is PartsGallery || screen is CrashScreen }
+            val gallery = onGL { screen as PartsGallery }
+            shot("parts")
+            clickText("Trade")
+            check(onGL { gallery.activated == 1 }) { "The Trade key did not activate" }
+            val blocked = onGL {
+                stageActors().filterIsInstance<TextButton>().first { it.text.toString() == "Buy".tr() && it.isDisabled }
+            }
+            clickActor(blocked)
+            check(onGL { gallery.activated == 1 }) { "The disabled Buy key activated" }
+            clickAt(gallery.canvas, 52f, 523f)
+            check(onGL { gallery.toggled }) { "The lever did not change" }
+            clickAt(gallery.canvas, 330f, 522f)
+            check(onGL { gallery.sliderPosition > 60f }) { "The slider did not change" }
+            restoreWorld()
+        }
         route("turn-wait") {
             prepare()
             onGL { world.nextTurn() }
@@ -292,12 +313,18 @@ internal class PrototypeLook(private val options: Map<String, String>) {
     }
 
     private fun show(name: String, newScreen: () -> BaseScreen) {
-        onGL { game.pushScreen(getScreen = newScreen) }
+        val previous = onGL {
+            val previous = screen
+            game.pushScreen(getScreen = newScreen)
+            previous
+        }
+        waitFor("screen for $name", 15) { screen !== previous }
+        check(onGL { screen !is CrashScreen }) { "The screen for $name failed to open" }
         try {
             shot(name)
         } finally {
             onGL { game.popScreen() }
-            waitFor("world screen") { screen is WorldScreen }
+            waitFor("previous screen") { screen === previous }
         }
     }
 
@@ -316,12 +343,18 @@ internal class PrototypeLook(private val options: Map<String, String>) {
     }
 
     private fun clickText(text: String) {
+        clickActor(onGL { stageActors().first { it is TextButton && it.text.toString() == text.tr() } })
+    }
+
+    private fun clickActor(actor: Actor, x: Float = actor.width / 2, y: Float = actor.height / 2) {
         val target = onGL {
-            val actor = stageActors().first { it is TextButton && it.text.toString() == text.tr() }
-            actor.stage.stageToScreenCoordinates(actor.localToStageCoordinates(Vector2(actor.width / 2, actor.height / 2)))
+            actor.stage.stageToScreenCoordinates(actor.localToStageCoordinates(Vector2(x, y)))
         }
         GameHarness.click(target.x, target.y)
     }
+
+    private fun clickAt(actor: Actor, fromLeft: Float, fromTop: Float) =
+        clickActor(actor, points(fromLeft), actor.height - points(fromTop))
 
     private fun addNews() {
         if ("stress" in options) return

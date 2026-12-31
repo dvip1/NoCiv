@@ -1,6 +1,7 @@
 package com.unciv.app.desktop
 
 import com.badlogic.gdx.graphics.Pixmap
+import com.badlogic.gdx.files.FileHandle
 import com.unciv.UncivGame
 import com.unciv.ui.components.fonts.FontFamilyData
 import com.unciv.ui.components.fonts.FontImplementation
@@ -42,6 +43,14 @@ class DesktopFont : FontImplementation {
         }
         metric = font.getFontMetrics()
     }
+
+    override fun createInterfaceFont(file: FileHandle, size: Int): FontImplementation? = runCatching {
+        val loaded = file.read().use { Font.createFont(Font.TRUETYPE_FONT, it) }.deriveFont(size.toFloat())
+        DesktopFont().apply {
+            font = loaded
+            metric = loaded.getFontMetrics()
+        }
+    }.getOrNull()
 
     private fun createFontFromFile(path: String, size: Int): Font {
         var font: Font
