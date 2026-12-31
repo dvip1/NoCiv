@@ -1,5 +1,15 @@
 # The redesign: from the prototype into the game
 
+## Work report
+
+- Branch `redesign`, started at `origin/redesign` commit `81fad40e1` in a separate worktree.
+- Established the desktop baseline and built `--look`. The full run produced 82 named game captures and reported four reference states with no capture.
+- The fixture uses an inland stretch of a seeded game with America on turn 29, Washington and New York, known rivals, and real ruleset data. The generated land and game values differ from the prototype.
+- Baseline Gradle tests passed. The 3D screens, layout, city, turn, menus, and 2D screen harnesses reported zero failures.
+- The existing interface is still visible in the baseline pairs. No screen redesign has been verified yet.
+- Left out of the first capture run: the new shared-parts gallery, More, a new-era popup, and a ruins popup. See [Left out](#left-out).
+- No questions for the owner at this point.
+
 The owner likes the look of the prototype. This branch (`redesign`) builds it into the game, screen by screen. It is not part of the next release and is only merged when the owner says so.
 
 **The prototype is the design.** Where it differs from [Design](DESIGN.md) or [the open points](DESIGN_ISSUES.md), the prototype is right.
@@ -19,8 +29,8 @@ To click through it: `cd prototype && python3 server.py`, then http://localhost:
 
 *Whoever works on this keeps this part up to date with every commit, so that anybody can go on from here.*
 
-- **Now:** nothing built yet.
-- **Next:** step 0.
+- **Now:** step 0 supplied the baseline, named game screenshots and comparison script.
+- **Next:** step 1, the parts gallery and shared materials.
 
 ## How to work
 
@@ -44,6 +54,16 @@ Tried on a clean Ubuntu 24.04 with 8 processors and no graphics card: 71 seconds
 - Each run needs a `--data-dir` of its own when two run at once. Not more than two.
 - If Maven Central refuses because of too many requests, wait or use Google's mirror in an init script of the user, not in the repository.
 
+### Comparing the game with the prototype
+
+Use an empty data directory and an empty output directory for each run. The commands below worked on the Fedora workstation using the isolated Mutter session. On a rented machine, use `software.sh` instead of `headless.sh`.
+
+    run_dir=$(mktemp -d)
+    SIZE=1920x1080 ALSOFT_DRIVERS=null XDG_DATA_HOME="$run_dir/xdg" renderer-3d/dev/headless.sh ./gradlew :renderer-3d:gameHarness "-Pharness.args=--data-dir=$run_dir/data --out=$run_dir/shots --quality=Low --look=map,city"
+    python3 prototype/make/compare_game.py "$run_dir/shots" "$run_dir/pairs" map city
+
+Plain `--look` tries all the picture names and writes `look-missing.txt` alongside the PNGs. Add `--window=1280x720` for a smaller window and `--stress` for 15 cities, 40 notifications and a long city name. The comparison script uses the matching checked-in pictures and keeps each JPG under 300 KB.
+
 ## Technical ground rules
 
 - **Only while `Hud3D.isActive`.** The 2D map, other skins, and small or upright windows (`MenuFrame.isFor`) keep what they have. Phones and tablets come later.
@@ -64,9 +84,9 @@ Tried on a clean Ubuntu 24.04 with 8 processors and no graphics card: 71 seconds
 In the order in which a player sees things. Stopping after any of them must leave a game that works.
 
 ### 0. Prepare
-- [ ] On a rented computer: `renderer-3d/dev/cloud_setup.sh`, then build. All tests pass before anything is changed.
-- [ ] Pictures of today: `--screens`, `--layout`, `--city`, `--turn`, `--menus`, and `--2d` with `--screens`. Those of 2D are compared at the end: **they must not have changed.**
-- [ ] A new harness option `--look[=map,city,…]`: the example of the prototype as well as the game allows (America, about turn 29, two cities, the same units, known empires and technologies), one picture for each state in `screens/index.js`, with the same names as in `prototype/pictures`. Only the named ones if there are names, in about a minute. A script puts the two pictures side by side. Everything below is checked with it.
+- [x] Build and run all tests before changing the game. This run used Fedora and `headless.sh`; `cloud_setup.sh` is for Debian or Ubuntu.
+- [x] Pictures of today: `--screens`, `--layout`, `--city`, `--turn`, `--menus`, and `--2d` with `--screens`. The local baseline is in `/tmp/nociv-baseline.xANlTO`. The 2D pictures are compared at the end: **they must not have changed.**
+- [x] A new harness option `--look[=map,city,…]` creates game PNGs with the reference names. The first full run captured 82 of the 86 states. The missing states are reported explicitly. A script puts the two pictures side by side.
 
 ### 1. The parts
 - [ ] `to_game.py`, loading, fallback
@@ -153,6 +173,9 @@ In the order in which a player sees things. Stopping after any of them must leav
 ## Left out
 
 *What was left as it was, and why.*
+
+- Step 0 had no capture for the prototype's dedicated More menu and shared-parts gallery. Their implementations are later steps.
+- New-era and ruins event pictures have no dedicated popups in the original game. The harness records them as unavailable.
 
 ## Questions for the owner
 

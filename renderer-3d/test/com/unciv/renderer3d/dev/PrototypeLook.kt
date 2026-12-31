@@ -1,0 +1,693 @@
+@file:Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
+
+package com.unciv.renderer3d.dev
+
+import com.badlogic.gdx.Gdx
+import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.scenes.scene2d.Actor
+import com.badlogic.gdx.scenes.scene2d.Group
+import com.badlogic.gdx.scenes.scene2d.ui.Label
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton
+import com.badlogic.gdx.scenes.scene2d.ui.TextField
+import com.unciv.UncivGame
+import com.unciv.logic.GameInfo
+import com.unciv.logic.GameStarter
+import com.unciv.logic.VictoryData
+import com.unciv.logic.civilization.AlertType
+import com.unciv.logic.civilization.Civilization
+import com.unciv.logic.civilization.LocationAction
+import com.unciv.logic.civilization.NotificationCategory
+import com.unciv.logic.civilization.NotificationIcon
+import com.unciv.logic.civilization.PlayerType
+import com.unciv.logic.civilization.PopupAlert
+import com.unciv.logic.map.MapShape
+import com.unciv.logic.map.MapSize
+import com.unciv.logic.map.mapunit.MapUnit
+import com.unciv.logic.map.tile.Tile
+import com.unciv.logic.trade.Trade
+import com.unciv.logic.trade.TradeOffer
+import com.unciv.logic.trade.TradeOfferType
+import com.unciv.logic.trade.TradeRequest
+import com.unciv.models.Counter
+import com.unciv.models.metadata.GameParameters
+import com.unciv.models.metadata.GameSetupInfo
+import com.unciv.models.metadata.Player
+import com.unciv.models.ruleset.BeliefType
+import com.unciv.models.translations.tr
+import com.unciv.renderer3d.map.HexGeometry
+import com.unciv.renderer3d.dev.GameHarness.capture
+import com.unciv.renderer3d.dev.GameHarness.closePopups
+import com.unciv.renderer3d.dev.GameHarness.load
+import com.unciv.renderer3d.dev.GameHarness.map
+import com.unciv.renderer3d.dev.GameHarness.onGL
+import com.unciv.renderer3d.dev.GameHarness.settle
+import com.unciv.renderer3d.dev.GameHarness.waitFor
+import com.unciv.renderer3d.dev.GameHarness.world
+import com.unciv.ui.components.widgets.ExpanderTab
+import com.unciv.ui.popups.options.OptionsPopup
+import com.unciv.ui.popups.options.OptionsPopupPages
+import com.unciv.ui.screens.LoadingScreen
+import com.unciv.ui.screens.basescreen.BaseScreen
+import com.unciv.ui.screens.cityscreen.CityScreen
+import com.unciv.ui.screens.civilopediascreen.CivilopediaScreen
+import com.unciv.ui.screens.civilopediascreen.CivilopediaSearchPopup
+import com.unciv.ui.screens.diplomacyscreen.DiplomacyScreen
+import com.unciv.ui.screens.espionage.EspionageScreen
+import com.unciv.ui.screens.mainmenuscreen.MainMenuScreen
+import com.unciv.ui.screens.modmanager.ModManagementScreen
+import com.unciv.ui.screens.newgamescreen.NewGameScreen
+import com.unciv.ui.screens.overviewscreen.EmpireOverviewCategories
+import com.unciv.ui.screens.overviewscreen.EmpireOverviewScreen
+import com.unciv.ui.screens.pickerscreens.DiplomaticVotePickerScreen
+import com.unciv.ui.screens.pickerscreens.GreatPersonPickerScreen
+import com.unciv.ui.screens.pickerscreens.PantheonPickerScreen
+import com.unciv.ui.screens.pickerscreens.PolicyPickerScreen
+import com.unciv.ui.screens.pickerscreens.ReligiousBeliefsPickerScreen
+import com.unciv.ui.screens.pickerscreens.TechPickerScreen
+import com.unciv.ui.screens.savescreens.LoadGameScreen
+import com.unciv.ui.screens.savescreens.SaveGameScreen
+import com.unciv.ui.screens.victoryscreen.VictoryScreen
+import com.unciv.ui.screens.worldscreen.AlertPopup
+import com.unciv.ui.screens.worldscreen.PlayerReadyScreen
+import com.unciv.ui.screens.worldscreen.TradePopup
+import com.unciv.ui.screens.worldscreen.WorldScreen
+import com.unciv.ui.screens.worldscreen.mainmenu.WorldScreenMenuPopup
+import com.unciv.ui.screens.worldscreen.status.NextTurnAction
+import com.unciv.ui.screens.worldscreen.unit.actions.UiOnlyUnitActions
+import com.unciv.view.PopupAlertView
+import java.io.File
+
+/** Prototype picture names backed by the actual game and a disposable fixture. */
+internal class PrototypeLook(private val options: Map<String, String>) {
+    private val game get() = UncivGame.Current
+    private val civ get() = world.viewingCiv
+    private val view get() = world.selectedGameView
+    private val screen get() = game.screen!!
+    private val capital get() = civ.getCapital()!!
+    private val cityTile get() = capital.getCenterTile()
+    private val routes = linkedMapOf<String, () -> Unit>()
+    private val unavailable = linkedMapOf(
+        "map-more" to "The dedicated More menu has no equivalent yet",
+        "event-era" to "The game has no separate new-era popup",
+        "event-ruins" to "The game reports ruins through notifications",
+        "parts" to "The shared parts gallery is added in step 1",
+    )
+    private var loaded = false
+
+    companion object {
+        fun play(names: String, options: Map<String, String>) = PrototypeLook(options).run(names)
+    }
+
+    private fun run(names: String) {
+        registerRoutes()
+        val requested = if (names == "true") routes.keys + unavailable.keys else names.split(',').map(String::trim).toSet()
+        val unknown = requested - routes.keys - unavailable.keys
+        require(unknown.isEmpty()) { "Unknown --look picture names: ${unknown.joinToString()}" }
+        val missing = unavailable.filterKeys { it in requested }.map { (name, reason) -> "$name: $reason" }.toMutableList()
+        for (note in missing) println("HARNESS look unavailable: $note")
+        for ((name, takePicture) in routes) {
+            if (name !in requested) continue
+            try {
+                takePicture()
+            } catch (ex: Exception) {
+                val failure = "$name: ${(ex.cause?.message ?: ex.message)?.lineSequence()?.first()}"
+                missing.add(failure)
+                GameHarness.check("look: $failure", false)
+                ex.printStackTrace()
+                if (loaded) restoreWorld()
+            }
+        }
+        File(GameHarness.out, "look-missing.txt").writeText(missing.joinToString("\n", postfix = if (missing.isEmpty()) "" else "\n"))
+    }
+
+    private fun route(name: String, action: () -> Unit) {
+        check(routes.put(name, action) == null) { "Duplicate picture name: $name" }
+    }
+
+    private fun registerRoutes() {
+        route("title-first") { shot("title-first") }
+        route("units") {
+            load(makeGame())
+            waitFor("first turn") { screen is WorldScreen }
+            closePopups()
+            settle("first turn")
+            select(unit("Settler"))
+            shot("units")
+        }
+        route("diplomacy-nobody") {
+            if (game.screen !is WorldScreen) load(makeGame())
+            closePopups()
+            show("diplomacy-nobody") { DiplomacyScreen(view.civView) }
+        }
+        registerMap()
+        registerCity()
+        registerBooks()
+        registerMenus()
+        registerEmpire()
+        registerDiplomacy()
+        registerEvents()
+        route("turn-wait") {
+            prepare()
+            onGL { world.nextTurn() }
+            capture("turn-wait", numbered = false)
+            waitFor("turn finished") { game.worldScreen?.isPlayersTurn == true }
+        }
+    }
+
+    private fun makeGame(): GameInfo {
+        val parameters = GameParameters().apply {
+            players = arrayListOf(Player("America", PlayerType.Human))
+            players.addAll(listOf("Japan", "Egypt", "Greece", "France").map { Player(it) })
+            espionageEnabled = true
+            numberOfCityStates = 4
+        }
+        return GameStarter.startNewGame(GameSetupInfo(parameters).apply {
+            mapParameters.mapSize = MapSize(options["radius"]?.toInt() ?: if ("stress" in options) 22 else 15)
+            mapParameters.shape = MapShape.hexagonal
+            mapParameters.seed = options["seed"]?.toLong() ?: 7
+        })
+    }
+
+    private fun prepare() {
+        if (loaded) return
+        val gameInfo = makeGame()
+        val america = gameInfo.getCivilization("America")
+        val settler = america.units.getCivUnits().first { it.name == "Settler" }
+        val originalStart = settler.getTile()
+        val start = originalStart.getTilesInDistance(5).filter { it.isLand && !it.isImpassible() }
+            .maxBy { tile -> tile.getTilesInDistance(3).count { it.isLand && !it.isImpassible() } }
+        gameInfo.turns = 29
+        settler.destroy()
+        val washington = america.addCity(start.position)
+        washington.population.setPopulation(6)
+        washington.cityConstructions.addToQueue("Monument")
+        val newYorkTile = start.getTilesAtDistance(5)
+            .filter { it.isLand && !it.isImpassible() && it.getOwner() == null }
+            .maxBy { HexGeometry.centerY(it.position) }
+        america.addCity(newYorkTile.position).population.setPopulation(3)
+        for (tech in listOf("Pottery", "Animal Husbandry", "Archery", "Mining")) america.tech.addTechnology(tech, false)
+        america.tech.techsToResearch.clear()
+        america.tech.techsToResearch.add("Bronze Working")
+        america.tech.addScience(america.tech.costOfTech("Bronze Working") / 2)
+        america.addGold(300)
+        washington.cityConstructions.addBuilding("Shrine")
+        america.policies.addCulture(america.policies.getCultureNeededForNextPolicy())
+        america.policies.adopt(gameInfo.ruleset.policies.getValue("Tradition"))
+        america.policies.addCulture(america.policies.getCultureNeededForNextPolicy() / 2)
+
+        val others = gameInfo.civilizations.filter { it !== america && !it.isBarbarian && !it.isSpectator }
+        for (other in others) {
+            val settler = other.units.getCivUnits().firstOrNull { it.name == "Settler" } ?: continue
+            val tile = settler.getTile()
+            settler.destroy()
+            other.addCity(tile.position)
+            if (other.isMajorCiv || other == others.firstOrNull { it.isCityState })
+                america.diplomacyFunctions.makeCivilizationsMeet(other)
+        }
+        val egypt = gameInfo.getCivilization("Egypt")
+        egypt.addGold(100)
+        america.getDiplomacyManager(egypt)!!.signDeclarationOfFriendship()
+        val greece = gameInfo.getCivilization("Greece")
+        america.getDiplomacyManager(greece)!!.declareWar()
+        val workerTile = start.getTilesAtDistance(3)
+            .filter { it.isLand && !it.isImpassible() && it.civilianUnit == null }
+            .minBy { HexGeometry.centerY(it.position) + kotlin.math.abs(HexGeometry.centerX(it.position) - HexGeometry.centerX(start.position)) }
+        america.units.placeUnitNearTile(workerTile.position, "Worker")
+        america.units.placeUnitNearTile(start.position, "Archer")!!.promotions.XP = 40
+        val warrior = america.units.getCivUnits().first { it.name == "Warrior" }
+        val warriorTile = start.neighbors.first { it.isLand && !it.isImpassible() && it.militaryUnit == null }
+        warrior.removeFromTile()
+        warrior.putInTile(warriorTile)
+        val enemyTile = warrior.getTile().neighbors.first { it.isLand && !it.isImpassible() && it.militaryUnit == null }
+        greece.units.placeUnitNearTile(enemyTile.position, "Archer")
+        greece.units.placeUnitNearTile(newYorkTile.position, "Archer")
+        for (tile in start.getTilesInDistance(5)) tile.setExplored(america, true)
+        america.cache.updateViewableTiles()
+        america.popupAlerts.clear()
+        america.notifications.clear()
+        washington.cityStats.update()
+        if ("stress" in options) addStress(america)
+        load(gameInfo)
+        waitFor("prototype world") { screen is WorldScreen }
+        loaded = true
+        closePopups()
+        frameMap()
+        settle("prototype world")
+    }
+
+    private fun frameMap() = onGL {
+        val workerTile = unit("Worker").getTile()
+        map.setCenterPosition(workerTile.position, immediately = true, selectUnit = false)
+        map.projection3D?.let { projection ->
+            val x = HexGeometry.centerX(workerTile.position) * .55f + HexGeometry.centerX(cityTile.position) * .45f
+            val y = HexGeometry.centerY(workerTile.position) * .55f + HexGeometry.centerY(cityTile.position) * .45f
+            val scroll = projection.getScrollPosition(Vector2(x, y))
+            map.scrollTo(scroll.x, scroll.y, immediately = true)
+        }
+        world.bottomUnitTable.selectUnit()
+        val inspected = workerTile.neighbors.firstOrNull { it.isLand && it.isExplored(civ) } ?: workerTile
+        map.selectedTile = view.getTile(inspected)
+        world.shouldUpdate = true
+    }
+
+    private fun addStress(america: Civilization) {
+        val tiles = america.gameInfo.tileMap.values.filter { it.isLand && !it.isImpassible() }
+        while (america.cities.size < 15) {
+            val tile = tiles.first { candidate ->
+                candidate.getOwner() == null && america.gameInfo.getCities().none { it.getCenterTile().aerialDistanceTo(candidate) < 4 }
+            }
+            america.addCity(tile.position)
+        }
+        america.cities.last().name = "The Long-Named Settlement Beyond the Northern Mountains"
+        repeat(40) { index ->
+            val city = america.cities[index % america.cities.size]
+            america.addNotification("[${city.name}] has grown to [${city.population.population}]",
+                LocationAction(city.location), NotificationCategory.Cities, NotificationIcon.City)
+        }
+    }
+
+    private fun unit(name: String): MapUnit = civ.units.getCivUnits().first { it.name == name }
+    private fun enemyNearWarrior(): Tile = unit("Warrior").getTile().neighbors.first { it.militaryUnit?.civ?.civName == "Greece" }
+
+    private fun select(unit: MapUnit, append: Boolean = false) = onGL {
+        if (!append) map.setCenterPosition(unit.getTile().position, immediately = true, selectUnit = false)
+        world.bottomUnitTable.selectUnit(view.getMapUnitView(unit), append)
+        world.shouldUpdate = true
+    }
+
+    private fun shot(name: String) {
+        Thread.sleep(120)
+        capture(name, numbered = false)
+        println("HARNESS look $name")
+    }
+
+    private fun restoreWorld() {
+        onGL {
+            if (screen !== world) game.popScreen()
+            world.closeContextualDrawer()
+        }
+        waitFor("prototype world") { screen === world }
+        closePopups()
+    }
+
+    private fun show(name: String, newScreen: () -> BaseScreen) {
+        onGL { game.pushScreen(getScreen = newScreen) }
+        try {
+            shot(name)
+        } finally {
+            onGL { game.popScreen() }
+            waitFor("world screen") { screen is WorldScreen }
+        }
+    }
+
+    private fun screenRoute(name: String, newScreen: () -> BaseScreen) = route(name) {
+        prepare()
+        show(name, newScreen)
+    }
+
+    private fun stageActors(): Sequence<Actor> {
+        fun children(actor: Actor): Sequence<Actor> = sequence {
+            if (!actor.isVisible) return@sequence
+            yield(actor)
+            if (actor is Group) for (child in actor.children) yieldAll(children(child))
+        }
+        return children(screen.stage.root)
+    }
+
+    private fun clickText(text: String) {
+        val target = onGL {
+            val actor = stageActors().first { it is TextButton && it.text.toString() == text.tr() }
+            actor.stage.stageToScreenCoordinates(actor.localToStageCoordinates(Vector2(actor.width / 2, actor.height / 2)))
+        }
+        GameHarness.click(target.x, target.y)
+    }
+
+    private fun addNews() {
+        if ("stress" in options) return
+        onGL {
+            civ.notifications.clear()
+            civ.addNotification("[${capital.name}] has grown to [${capital.population.population}]",
+                LocationAction(cityTile.position), NotificationCategory.Cities, NotificationIcon.City)
+            val enemy = enemyNearWarrior()
+            check(enemy.isVisible(civ))
+            civ.addNotification("An enemy [Archer] was spotted near [${capital.name}]",
+                LocationAction(enemy.position), NotificationCategory.War, "UnitIcons/Archer")
+            civ.addNotification("We have signed a Declaration of Friendship with [Egypt]!",
+                NotificationCategory.Diplomacy, NotificationIcon.Diplomacy, "Egypt")
+            world.shouldUpdate = true
+        }
+    }
+
+    private fun registerMap() {
+        route("map") {
+            prepare()
+            frameMap()
+            addNews()
+            shot("map")
+        }
+        route("map-unit") {
+            prepare()
+            select(unit("Worker"))
+            shot("map-unit")
+        }
+        route("map-next") {
+            prepare()
+            frameMap()
+            withEndTurn { shot("map-next") }
+        }
+        route("map-golden") {
+            prepare()
+            frameMap()
+            onGL { civ.goldenAges.enterGoldenAge(); world.shouldUpdate = true }
+            closePopups()
+            try {
+                withEndTurn { shot("map-golden") }
+            } finally {
+                onGL { civ.goldenAges.turnsLeftForCurrentGoldenAge = 0; world.shouldUpdate = true }
+            }
+        }
+        route("map-options") {
+            prepare()
+            frameMap()
+            val settings = game.settings
+            onGL { settings.showTileYields = true; settings.showWorkedTiles = true; world.shouldUpdate = true }
+            shot("map-options")
+            onGL { settings.showTileYields = false; settings.showWorkedTiles = false; world.shouldUpdate = true }
+        }
+        route("map-world") {
+            prepare()
+            val minimap = world.minimapWrapper
+            val corner = onGL { world.stage.stageToScreenCoordinates(Vector2(minimap.x + minimap.width - 17, minimap.y + 17)) }
+            GameHarness.click(corner.x, corner.y)
+            shot("map-world")
+            val expanded = onGL { world.stage.stageToScreenCoordinates(Vector2(minimap.x + minimap.width - 17, minimap.y + 17)) }
+            GameHarness.click(expanded.x, expanded.y)
+        }
+        route("units-move") {
+            prepare()
+            val worker = unit("Worker")
+            select(worker)
+            val destination = onGL { worker.getTile().neighbors.first { worker.movement.canMoveTo(it) } }
+            GameHarness.click(destination)
+            shot("units-move")
+            onGL { map.removeUnitActionOverlay() }
+        }
+        route("units-attack") {
+            prepare()
+            select(unit("Warrior"))
+            GameHarness.click(onGL { enemyNearWarrior() })
+            check(onGL { world.battleTable.isVisible }) { "No battle forecast after selecting the enemy" }
+            shot("units-attack")
+        }
+        for ((name, unit, action) in listOf(
+            Triple("units-build", "Worker", "Construct improvement"),
+            Triple("units-promote", "Archer", "Promote")
+        )) route(name) {
+            prepare()
+            select(unit(unit))
+            onGL { UiOnlyUnitActions.getUnitActions(world.bottomUnitTable.selectedUnit!!).first { it.title.startsWith(action) }.action!!.invoke() }
+            shot(name)
+            restoreWorld()
+        }
+        route("units-group") {
+            prepare()
+            select(unit("Warrior"))
+            select(unit("Archer"), append = true)
+            shot("units-group")
+            onGL { world.bottomUnitTable.selectUnit(); world.shouldUpdate = true }
+        }
+        route("turn") {
+            prepare()
+            addNews()
+            shot("turn")
+        }
+    }
+
+    private fun withEndTurn(action: () -> Unit) {
+        val city = civ.cities[1]
+        val settings = game.settings
+        val checkUnits = settings.checkForDueUnits
+        onGL {
+            city.cityConstructions.addToQueue("Worker")
+            settings.checkForDueUnits = false
+            world.bottomUnitTable.selectUnit()
+            world.shouldUpdate = true
+        }
+        try {
+            check(onGL { NextTurnAction.getPrimaryAction(world) == NextTurnAction.NextTurn }) { "A decision is still pending" }
+            action()
+        } finally {
+            onGL { city.cityConstructions.removeAll(); settings.checkForDueUnits = checkUnits; world.shouldUpdate = true }
+        }
+    }
+
+    private fun registerCity() {
+        screenRoute("city") { CityScreen(view.getCityView(capital)) }
+        screenRoute("city-newyork") { CityScreen(view.getCityView(civ.cities[1])) }
+        screenRoute("city-buy") { CityScreen(view.getCityView(capital), civ.gameInfo.ruleset.buildings.getValue("Monument")) }
+        screenRoute("city-land") {
+            val city = view.getCityView(capital)
+            val tile = cityTile.getTilesAtDistance(2).map { view.getTile(it) }.first { city.canBuyTile(it) }
+            CityScreen(city, initSelectedTile = tile)
+        }
+        route("city-queue") {
+            prepare()
+            onGL { for (item in listOf("Archer", "Granary", "Worker")) capital.cityConstructions.addToQueue(item) }
+            show("city-queue") { CityScreen(view.getCityView(capital)) }
+            onGL { capital.cityConstructions.removeAll(); capital.cityConstructions.addToQueue("Monument") }
+        }
+        route("city-specialists") {
+            prepare()
+            show("city-specialists") {
+                capital.cityConstructions.addBuilding("University")
+                CityScreen(view.getCityView(capital)).also {
+                    it.stage.actors.filterIsInstance<Group>().forEach { group -> openSpecialists(group) }
+                }
+            }
+        }
+    }
+
+    private fun openSpecialists(actor: Actor) {
+        if (actor is ExpanderTab && actor.title == "{Specialists}:") actor.isOpen = true
+        if (actor is Group) for (child in actor.children) openSpecialists(child)
+    }
+
+    private fun registerBooks() {
+        screenRoute("research") { TechPickerScreen(civ) }
+        screenRoute("research-path") { TechPickerScreen(civ, civ.gameInfo.ruleset.technologies.getValue("Engineering")) }
+        screenRoute("policies") { PolicyPickerScreen(civ, true) }
+        route("policies-ready") {
+            prepare()
+            val before = civ.policies.storedCulture
+            onGL { civ.policies.addCulture(civ.policies.getCultureNeededForNextPolicy()) }
+            show("policies-ready") { PolicyPickerScreen(civ, true) }
+            onGL { civ.policies.storedCulture = before }
+        }
+        screenRoute("policies-later") {
+            researchTo("Renaissance era")
+            PolicyPickerScreen(civ, true, "Rationalism")
+        }
+        for ((name, link) in listOf("civilopedia" to "Unit/Swordsman", "civilopedia-tech" to "Technology/Iron Working", "civilopedia-search" to "Unit/Horseman")) route(name) {
+            prepare()
+            onGL { world.openCivilopedia(link) }
+            if (name == "civilopedia-search") {
+                onGL { CivilopediaSearchPopup(screen as CivilopediaScreen) {}.open(force = true) }
+                onGL { stageActors().filterIsInstance<TextField>().first().text = "horse" }
+                clickText("Search!")
+                waitFor("Civilopedia results") { stageActors().any { it is Label && "Horseman" in it.text.toString() } }
+            }
+            shot(name)
+            restoreWorld()
+        }
+        screenRoute("mods") { ModManagementScreen() }
+    }
+
+    private fun researchTo(era: String) {
+        for (tech in civ.gameInfo.ruleset.technologies.values) {
+            if (tech.era() == era) {
+                if (!civ.tech.isResearched(tech.name)) civ.tech.addTechnology(tech.name, false)
+                break
+            }
+            if (!civ.tech.isResearched(tech.name)) civ.tech.addTechnology(tech.name, false)
+        }
+        civ.popupAlerts.clear()
+    }
+
+    private fun registerMenus() {
+        route("menu") {
+            prepare()
+            onGL { WorldScreenMenuPopup(world).open(force = true) }
+            shot("menu")
+            closePopups()
+        }
+        for ((name, page) in mapOf(
+            "options" to OptionsPopupPages.Display, "options-sound" to OptionsPopupPages.Sound,
+            "options-game" to OptionsPopupPages.Gameplay, "options-keys" to OptionsPopupPages.Keys,
+            "options-language" to OptionsPopupPages.Language
+        )) route(name) {
+            prepare()
+            onGL { OptionsPopup(world, page).open(force = true) }
+            shot(name)
+            closePopups()
+        }
+        screenRoute("saves-empty") { LoadGameScreen() }
+        route("saves") {
+            prepare()
+            val name = "New York founded"
+            onGL { game.files.saveGame(world.gameInfo, name) }
+            onGL { game.pushScreen { LoadGameScreen() } }
+            waitFor("save list") { stageActors().any { it is TextButton && it.text.toString() == name } }
+            clickText(name)
+            shot("saves")
+            restoreWorld()
+        }
+        screenRoute("saves-save") { SaveGameScreen(world.gameInfo) }
+        screenRoute("title") { MainMenuScreen() }
+        screenRoute("newgame") { NewGameScreen(GameSetupInfo(world.gameInfo)) }
+        for ((picture, words) in listOf("newgame-world" to "Map Options", "newgame-rules" to "Game Options")) route(picture) {
+            prepare()
+            onGL { game.pushScreen { NewGameScreen(GameSetupInfo(world.gameInfo)) } }
+            onGL {
+                val heading = stageActors().filterIsInstance<Label>().first { it.text.toString().equals(words.tr(), ignoreCase = true) }
+                heading.scrollIntoView()
+            }
+            shot(picture)
+            restoreWorld()
+        }
+        route("loading") {
+            prepare()
+            onGL { game.pushScreen { LoadingScreen(world) } }
+            Thread.sleep(1200)
+            shot("loading")
+            restoreWorld()
+        }
+        screenRoute("loading-ready") { PlayerReadyScreen(world) }
+    }
+
+    private fun Actor.scrollIntoView() {
+        val pane = generateSequence(parent) { it.parent }.filterIsInstance<ScrollPane>().firstOrNull() ?: return
+        val position = localToAscendantCoordinates(pane.actor, Vector2())
+        pane.scrollTo(position.x, position.y, width, height)
+        pane.updateVisualScroll()
+    }
+
+    private fun registerEmpire() {
+        for ((name, category) in mapOf(
+            "cities" to EmpireOverviewCategories.Cities, "units" to EmpireOverviewCategories.Units,
+            "statistics" to EmpireOverviewCategories.Stats, "politics" to EmpireOverviewCategories.Politics,
+            "trades" to EmpireOverviewCategories.Trades, "wonders" to EmpireOverviewCategories.Wonders,
+            "resources" to EmpireOverviewCategories.Resources, "news" to EmpireOverviewCategories.Notifications
+        )) {
+            route("empire-$name") {
+                prepare()
+                if (name == "news") addNews()
+                if (name == "trades") onGL { seedTrade() }
+                show("empire-$name") { EmpireOverviewScreen(view.civView, category) }
+                if (name == "trades") onGL { civ.tradeRequests.clear() }
+            }
+            if (name in setOf("units", "trades", "wonders", "resources")) screenRoute("empire-$name-late") {
+                researchTo("Industrial era")
+                when (name) {
+                    "units" -> for (unit in listOf("Rifleman", "Cavalry", "Cannon", "Musketman", "Knight"))
+                        civ.units.placeUnitNearTile(cityTile.position, unit)
+                    "wonders" -> for (wonder in listOf("The Great Library", "Stonehenge", "The Pyramids"))
+                        capital.cityConstructions.addBuilding(wonder)
+                    "trades" -> seedTrade()
+                }
+                EmpireOverviewScreen(view.civView, category)
+            }
+        }
+        screenRoute("religion") { PantheonPickerScreen(civ) }
+        screenRoute("religion-found") {
+            val beliefs = Counter<BeliefType>()
+            beliefs.add(BeliefType.Founder, 1)
+            beliefs.add(BeliefType.Follower, 1)
+            ReligiousBeliefsPickerScreen(civ, beliefs, pickIconAndName = true)
+        }
+        screenRoute("religion-world") {
+            val belief = civ.gameInfo.ruleset.beliefs.values.first { it.type == BeliefType.Pantheon }
+            civ.religionManager.storedFaith = 100
+            civ.religionManager.chooseBeliefs(listOf(belief))
+            EmpireOverviewScreen(view.civView, EmpireOverviewCategories.Religion)
+        }
+        route("people") {
+            prepare()
+            show("people") { GreatPersonPickerScreen(world, civ) }
+        }
+        screenRoute("people-late") { researchTo("Industrial era"); GreatPersonPickerScreen(world, civ) }
+        screenRoute("people-choose") { GreatPersonPickerScreen(world, civ) }
+        screenRoute("spies") { EspionageScreen(civ, world) }
+        screenRoute("spies-late") {
+            researchTo("Renaissance era")
+            repeat(4) { civ.espionageManager.addSpy() }
+            EspionageScreen(civ, world)
+        }
+        screenRoute("victory") { VictoryScreen(world) }
+        screenRoute("victory-late") { VictoryScreen(world, 1) }
+        screenRoute("victory-vote") { DiplomaticVotePickerScreen(civ) }
+        for ((name, winner) in listOf("victory-won" to "America", "victory-lost" to "Greece")) route(name) {
+            prepare()
+            onGL { world.gameInfo.victoryData = VictoryData(world.gameInfo.getCivilization(winner), "Scientific", world.gameInfo.turns) }
+            try {
+                show(name) { VictoryScreen(world, 2) }
+            } finally {
+                onGL { world.gameInfo.victoryData = null }
+            }
+        }
+    }
+
+    private fun seedTrade(): Trade {
+        val egypt = civ.gameInfo.getCivilization("Egypt")
+        val trade = Trade().apply {
+            theirOffers.add(TradeOffer("Gold", TradeOfferType.Gold, 40, 0))
+            ourOffers.add(TradeOffer("Gold per turn", TradeOfferType.Gold_Per_Turn, 2, civ.gameInfo.speed.dealDuration))
+        }
+        civ.tradeRequests.clear()
+        civ.tradeRequests.add(TradeRequest(egypt.civID, trade))
+        return trade
+    }
+
+    private fun registerDiplomacy() {
+        for (nation in listOf("Egypt", "Greece", "Japan"))
+            screenRoute("diplomacy-${nation.lowercase()}") { DiplomacyScreen(view.civView, view.getForeignCivView(nation)) }
+        screenRoute("diplomacy-citystate") { DiplomacyScreen(view.civView, view.civView.getKnownCivs().first { it.isCityState }) }
+        route("diplomacy-war") {
+            prepare()
+            onGL { game.pushScreen { DiplomacyScreen(view.civView, view.getForeignCivView("Japan")) } }
+            clickText("Declare war")
+            shot("diplomacy-war")
+            restoreWorld()
+        }
+        screenRoute("trade") {
+            val trade = seedTrade()
+            civ.tradeRequests.clear()
+            DiplomacyScreen(view.civView, view.getForeignCivView("Egypt"), selectTrade = trade)
+        }
+        route("trade-offer") {
+            prepare()
+            onGL { seedTrade(); TradePopup(world).open(force = true) }
+            shot("trade-offer")
+            onGL { civ.tradeRequests.clear() }
+            closePopups()
+        }
+    }
+
+    private fun registerEvents() {
+        route("event") { captureAlert("event", AlertType.TechResearched) { "Bronze Working" } }
+        route("event-wonder") { captureAlert("event-wonder", AlertType.WonderBuilt) { "The Great Library" } }
+        route("event-captured") { captureAlert("event-captured", AlertType.CityConquered) { civ.cities[1].id } }
+        route("event-choice") { captureAlert("event-choice", AlertType.DeclarationOfFriendship) { "France" } }
+    }
+
+    private fun captureAlert(name: String, type: AlertType, value: () -> String) {
+        prepare()
+        onGL {
+            val alert = PopupAlert(type, value())
+            civ.popupAlerts.add(alert)
+            AlertPopup(world, PopupAlertView(alert, civ))
+        }
+        shot(name)
+        closePopups()
+    }
+}

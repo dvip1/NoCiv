@@ -66,6 +66,7 @@ import kotlin.system.exitProcess
  * `--clip=old,modern` for films of scripted scenes, see [Clip],
  * `--city` for everything the city screen can do,
  * `--screens` for pictures of the other screens,
+ * `--look[=map,city-buy,…]` for screenshots named like the prototype references,
  * `--turn` for everything that wants attention during an ordinary turn,
  * `--layout[ --sizes=1600x900,700x900]` for the arrangement of the game screen, and whether its buttons open what they should,
  * `--whole-game[=300]` for a game played by the computer up to that turn, but shown like to a player,
@@ -88,6 +89,13 @@ object GameHarness {
         dataDir.mkdirs()
         out.mkdirs()
         System.setProperty("user.home", dataDir.path) // Saves may be looked up there, too
+        if ("look" in options) {
+            // The normal Mods screen refreshes its catalog; comparisons use local game data.
+            for (protocol in listOf("http", "https")) {
+                System.setProperty("$protocol.proxyHost", "127.0.0.1")
+                System.setProperty("$protocol.proxyPort", "9")
+            }
+        }
         val isNewPlayer = "new-player" in options
         if (isNewPlayer) NewPlayerCheck.prepare(dataDir) else writeSettings(dataDir, options)
         thread(isDaemon = true, name = "Harness") {
@@ -170,14 +178,18 @@ object GameHarness {
     }
 
     /** Draws a frame and reads it before it is swapped */
-    internal fun capture(name: String) = onGL {
+    internal fun capture(name: String, numbered: Boolean = true) = onGL {
         UncivGame.Current.render()
         val width = Gdx.graphics.backBufferWidth
         val height = Gdx.graphics.backBufferHeight
         val pixmap = Pixmap.createFromFrameBuffer(0, 0, width, height)
         for (i in 3 until pixmap.pixels.capacity() step 4) pixmap.pixels.put(i, -1) // The window isn't transparent
-        PixmapIO.writePNG(FileHandle(File(out, "%02d-%s.png".format(shot++, name))), pixmap, 1, true)
-        pixmap.dispose()
+        val filename = if (numbered) "%02d-%s.png".format(shot++, name) else "$name.png"
+        try {
+            PixmapIO.writePNG(FileHandle(File(out, filename)), pixmap, 1, true)
+        } finally {
+            pixmap.dispose()
+        }
         if (UncivGame.Current.screen is WorldScreen) checkBorders(name)
         val error = Gdx.gl.glGetError() // Of anything since the last time
         if (error != GL20.GL_NO_ERROR) check("GL error $error at $name", false)
@@ -247,6 +259,7 @@ object GameHarness {
         waitFor("main menu") { UncivGame.Current.screen is MainMenuScreen }
         println("HARNESS GL ${onGL { Gdx.gl.glGetString(GL20.GL_VERSION) }}, gl30 ${Gdx.gl30 != null}")
         println("HARNESS GL error before the first map: ${onGL { Gdx.gl.glGetError() }}")
+        options["look"]?.let { return PrototypeLook.play(it, options) }
         val hotseat = "hotseat" in options
         if ("benchmark" in options) return Benchmark.play(options)
         if ("late" in options) return LateGame.play(options)
