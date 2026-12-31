@@ -354,7 +354,7 @@ internal class CityHud(
             onClickSuppressive {
                 if (cityScreen.canChangeState) CityRenamePopup(cityScreen, cityView) { cityScreen.updateSync() }
             }
-            hover(this, cityName)
+            hoverIfCut(this)
         }
         place(title, 92f, 8f, 170f, 32f)
 
@@ -444,7 +444,6 @@ internal class CityHud(
                 append("\n").append("We Love The King Day: [${cityView.getFlag(CityFlags.WeLoveTheKing)}] turns".tr())
             else if (cityView.demandedResource.isNotEmpty())
                 append("\n").append("Demanding [${cityView.demandedResource}]".tr(hideIcons = true))
-            append("\n").append("Click for detailed stats".tr())
         }
         hover(popWell, popTip)
         place(popWell, 10f, 46f, 334f, 84f)
@@ -458,22 +457,23 @@ internal class CityHud(
             onActivation { DetailedStatsPopup(cityScreen).open() }
         }
         val statEntries = buildList {
-            add(Triple(YieldIcon.Food, foodNet.toStringSigned(), "Food left over each turn"))
-            add(Triple(YieldIcon.Production, stats.production.roundToInt().tr(), "Production each turn"))
-            add(Triple(YieldIcon.Science, stats.science.roundToInt().tr(), "Science each turn"))
-            add(Triple(YieldIcon.Gold, stats.gold.roundToInt().tr(), "Gold each turn"))
-            add(Triple(YieldIcon.Culture, stats.culture.roundToInt().tr(), "Culture each turn"))
+            add(YieldIcon.Food to foodNet.toStringSigned())
+            add(YieldIcon.Production to stats.production.roundToInt().tr())
+            add(YieldIcon.Science to stats.science.roundToInt().tr())
+            add(YieldIcon.Gold to stats.gold.roundToInt().tr())
+            add(YieldIcon.Culture to stats.culture.roundToInt().tr())
             if (cityView.viewingCiv().isReligionEnabled())
-                add(Triple(YieldIcon.Faith, stats.faith.roundToInt().tr(), "Faith each turn"))
+                add(YieldIcon.Faith to stats.faith.roundToInt().tr())
         }
         for ((index, entry) in statEntries.withIndex()) {
-            val (icon, text, tip) = entry
+            val (icon, text) = entry
             if (index > 0) yieldsWell.add(ImageGetter.getDot(Color.valueOf("#6a5c4177"))).width(p(1f)).height(p(20f))
             val plain = icon == YieldIcon.Food || icon == YieldIcon.Production
             val amount = Amount(icon, text, 17f, plain = plain).apply {
                 if (icon == YieldIcon.Food && foodNet < 0) label.style.fontColor = Color.valueOf("#ff9688")
                 touchable = Touchable.enabled
-                hover(this, tip)
+                name = "city-yield-${icon.name}"
+                hoverCard(this) { cityStatCard(cityView, Stat.valueOf(icon.name), text) }
             }
             yieldsWell.add(amount).expandX().center().height(p(32f))
         }
@@ -734,33 +734,17 @@ internal class CityHud(
                 }
             }
         }
-        hover(row, buildConstructionTooltip(c, dto, buying, buyStat, buyCost, canAffordBuy))
+        hoverCard(row, HoverSide.Left) { constructionCard(cityView, c, getProblems(dto, buying, buyStat, buyCost, canAffordBuy)) }
         return row
     }
 
-    private fun buildConstructionTooltip(
-        c: IConstruction,
-        dto: ConstructionButtonDTO,
-        buying: Boolean,
-        buyStat: Stat?,
-        buyCost: Int?,
-        canAffordBuy: Boolean,
-    ): String = buildString {
-        append(c.name.tr(hideIcons = true))
-        if (c is INonPerpetualConstruction) {
-            append("\n").append("Cost".tr()).append(": ").append(cityView.getConstructionProductionCost(c).tr())
-        }
-        val desc = ConstructionInfoCard.getDescription(cityView, c).trim()
-        if (desc.isNotEmpty()) append("\n").append(desc.lineSequence().take(5).joinToString("\n"))
-        if (buying) {
-            if (buyStat == null) append("\n").append("Wonders can only be built, not bought.".tr())
-            else if (!canAffordBuy && buyCost != null) {
-                val have = cityView.getStatReserve(buyStat)
-                append("\n").append("Needs [$buyCost] [${buyStat.name}], you have [$have]".tr())
-            }
-        } else if (dto.rejectionReason != null) {
-            append("\n").append(dto.rejectionReason.errorMessage.tr(hideIcons = true))
-        }
+    /** Translated */
+    private fun getProblems(dto: ConstructionButtonDTO, buying: Boolean, buyStat: Stat?, buyCost: Int?, canAffordBuy: Boolean): List<String> = when {
+        buying && buyStat == null -> listOf("Wonders can only be built, not bought.".tr())
+        buying && !canAffordBuy && buyCost != null && cityView.getStatReserve(buyStat!!) < buyCost ->
+            listOf("Needs [$buyCost] [${buyStat.name}], you have [${cityView.getStatReserve(buyStat)}]".tr(hideIcons = true))
+        !buying && dto.rejectionReason != null -> listOf(dto.rejectionReason.errorMessage.tr(hideIcons = true))
+        else -> emptyList()
     }
 
     private fun buildSpecialistsList(): Table {
@@ -1150,9 +1134,9 @@ internal class CityHud(
             name = "city-queue-toggle"
             touchable = Touchable.enabled
             onActivation(UncivSound.Paper) { setMode(Mode.Queue) }
-            val tip = if (queueTail.isEmpty()) "Nothing follows yet. Click something above, and it is built after this"
-            else "Then: " + queueTail.joinToString(", ") { it.tr(hideIcons = true) }
-            hover(this, tip)
+            if (queueTail.isNotEmpty()) hoverCard(this) {
+                HoverCard("Then".tr()).apply { for (name in queueTail) fact(null, name.tr(hideIcons = true)) }
+            }
         }
         bar.add(HudStyle.label("Then".tr().uppercase(), 14.5f, HudStyle.woodQuiet, medium = true, translate = false)).left()
         bar.add().growX()
@@ -1235,11 +1219,10 @@ internal class CityHud(
                             cityScreen.updateSync()
                         }
                     }
-                    hover(this, "Move up")
                 }
                 row.add(upBtn).size(p(24f)).padRight(p(4f))
 
-                val removeBtn = Disc("out-steel", 25f, "OtherIcons/Close", "Take it out") {
+                val removeBtn = Disc("out-steel", 25f, "OtherIcons/Close") {
                     SoundPlayer.play(UncivSound.Click)
                     if (cityView.tryRemoveFromQueue(index, false)) cityView.tryReassignPopulation()
                     cityScreen.updateSync()
@@ -1379,7 +1362,6 @@ internal class CityHud(
                     cityScreen.updateSync()
                 }
             }
-            hover(this, "A citizen without work makes 1 production. Click a dark head to send one there")
         }
         badge.setBounds(panelLeft - p(208f), p(60f), p(188f), p(40f))
         freeBadgeHolder.addActor(badge)

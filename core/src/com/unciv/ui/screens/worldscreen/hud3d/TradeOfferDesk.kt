@@ -144,7 +144,6 @@ internal class TradeOfferDesk(
         val btnY = yTop(containerH, 690f, 46f)
         val decideBtn = Key("Decide later", KeyTone.Dark, large = true) { decideLater() }.apply {
             setBounds(p(cx - 476f), btnY, p(220f), p(46f))
-            hover(this, "It asks again before you end the turn")
         }
         val refuseBtn = Key("Refuse", KeyTone.Dark, large = true) { refuseOffer() }.apply {
             setBounds(p(cx - 242f), btnY, p(220f), p(46f))

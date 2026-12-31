@@ -40,13 +40,7 @@ object TechnologyDescriptions {
             lineList += pediaText.text
         }
 
-        uniquesToDescription(lineList)
-
-        lineList.addAll(
-            getAffectedImprovements(name, ruleset)
-            .filter { it.improvement.uniqueTo == null || viewingCiv.matchesFilter(it.improvement.uniqueTo!!) }
-            .map { it.getText() }
-        )
+        lineList += getEffects(technology, viewingCiv)
 
         val enabledUnits = getEnabledUnits(name, ruleset, viewingCiv)
         if (enabledUnits.any()) {
@@ -88,6 +82,13 @@ object TechnologyDescriptions {
 
         return lineList.joinToString("\n") { it.tr() }
     }
+
+    /** What [technology] changes by itself, without what can be built with it. Translated. */
+    fun getEffects(technology: Technology, viewingCiv: Civilization): List<String> =
+        technology.uniquesToDescription() +
+            getAffectedImprovements(technology.name, viewingCiv.gameInfo.ruleset)
+                .filter { it.improvement.uniqueTo == null || viewingCiv.matchesFilter(it.improvement.uniqueTo!!) }
+                .map { it.getText().tr() }
 
     /**
      *  Gets icons to display on a [TechButton] - all should be also described in [getDescription]

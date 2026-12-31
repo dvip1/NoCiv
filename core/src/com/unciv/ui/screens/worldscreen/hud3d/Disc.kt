@@ -10,14 +10,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.utils.Scaling
 import com.unciv.models.UncivSound
 import com.unciv.models.ruleset.nation.Nation as RulesetNation
-import com.unciv.ui.components.UncivTooltip.Companion.addTooltip
 import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.images.ImageGetter
-
-internal fun hover(actor: Actor, words: String?) {
-    if (words != null) actor.addTooltip(words, HudStyle.points(31f), always = true, hideIcons = true)
-}
 
 internal class Disc(name: String, size: Float = 44f, fallback: String, tip: String? = null,
                     binding: KeyboardBinding? = null, action: (() -> Unit)? = null) : Button(ButtonStyle()) {
@@ -61,7 +56,6 @@ internal enum class YieldIcon(val path: String, val fallback: String, val text: 
     Culture("culture", "StatIcons/Culture", HudStyle.culture),
     Faith("faith", "StatIcons/Faith", HudStyle.faith),
     Happiness("happiness", "StatIcons/Happiness", HudStyle.happiness),
-    Horses("horses", "ResourceIcons/Horses", HudStyle.text),
     Heart("heart", "StatIcons/Health", HudStyle.bad),
     Sun("sun", "StatIcons/Happiness", HudStyle.gold),
 }
@@ -74,11 +68,11 @@ internal class Good(yield: YieldIcon, size: Float = 20f) :
     }
 }
 
-internal class Amount(yield: YieldIcon, words: String = "", size: Float = 20f, plain: Boolean = false) : Table() {
-    val label = HudStyle.label(words, 16f, if (plain) HudStyle.text else yield.text, medium = true, translate = false)
+internal class Amount(val kind: YieldIcon, words: String = "", size: Float = 20f, plain: Boolean = false) : Table() {
+    val label = HudStyle.label(words, 16f, if (plain) HudStyle.text else kind.text, medium = true, translate = false)
 
     init {
-        add(Good(yield, size)).size(HudStyle.points(size))
+        add(Good(kind, size)).size(HudStyle.points(size))
         add(label).left().padLeft(HudStyle.points(6f))
     }
 }

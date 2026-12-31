@@ -88,7 +88,6 @@ internal class CityTable(
             bgBorderColor = Color.valueOf("#b09a6c")
             borderOnTop = true
             borderSize = HudStyle.points(3.5f)
-            hover(this, city.name)
         }
 
         val detailedCityView = city.tryGetCityView()

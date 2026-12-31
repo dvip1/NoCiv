@@ -405,7 +405,7 @@ internal class PoliciesDesk(
             setBounds(0f, p(hPts - beamPts), p(wPts), p(beamPts))
             onClick { selectPolicy(branch) }
         }
-        hover(headerBand, if (chosenPolicyName == branch.name) null else buildPolicyTooltip(branch, showFinisher = !wide))
+        if (chosenPolicyName != branch.name) hoverCard(headerBand, HoverSide.Right) { policyCard(branch, showFinisher = !wide) }
         group.addActor(headerBand)
 
         val headerWords = Table().apply {
@@ -728,26 +728,16 @@ internal class PoliciesDesk(
         return holder
     }
 
-    private fun buildPolicyTooltip(policy: Policy, showFinisher: Boolean): String {
-        val out = StringBuilder()
-        out.append(displayName(policy.name))
-        whyCannotAdopt(policy, checkCulture = true)?.let {
-            out.append('\n').append(it)
-        }
-        val lines = policyEffectLines(policy)
-        if (lines.isNotEmpty()) {
-            out.append('\n')
-            for (line in lines) out.append("\n• ").append(line)
-        }
+    private fun policyCard(policy: Policy, showFinisher: Boolean): HoverCard {
+        val card = HoverCard(displayName(policy.name))
+        whyCannotAdopt(policy, checkCulture = true)?.let { card.note(it) }
+        for (line in policyEffectLines(policy)) card.words(line)
         if (showFinisher && policy is PolicyBranch) {
-            val finisher = finisherOf(policy)
-            val finLines = finisher?.let { policyEffectLines(it, omitLeaderTitle = true) }.orEmpty()
-            if (finLines.isNotEmpty()) {
-                out.append("\n\n").append("With all five".tr().uppercase())
-                for (line in finLines) out.append("\n• ").append(line)
-            }
+            val finisher = finisherOf(policy)?.let { policyEffectLines(it, omitLeaderTitle = true) }.orEmpty()
+            if (finisher.isNotEmpty()) card.caption("With all five".tr())
+            for (line in finisher) card.words(line)
         }
-        return out.toString()
+        return card
     }
 
     /** Named PolicyButton for clarity and harness compatibility. */
@@ -768,7 +758,7 @@ internal class PoliciesDesk(
             addActor(portrait)
 
             if (chosenPolicyName != policy.name) {
-                hover(this, buildPolicyTooltip(policy, showFinisher))
+                hoverCard(this, HoverSide.Right) { policyCard(policy, showFinisher) }
             }
 
             addListener(object : InputListener() {

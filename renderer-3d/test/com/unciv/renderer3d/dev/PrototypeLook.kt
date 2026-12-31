@@ -73,6 +73,7 @@ import com.unciv.ui.screens.worldscreen.AlertPopup
 import com.unciv.ui.screens.worldscreen.PlayerReadyScreen
 import com.unciv.ui.screens.worldscreen.TradePopup
 import com.unciv.ui.screens.worldscreen.WorldScreen
+import com.unciv.ui.screens.worldscreen.hud3d.HoverCard
 import com.unciv.ui.screens.worldscreen.hud3d.HudStyle.points
 import com.unciv.ui.screens.worldscreen.mainmenu.WorldScreenMenuPopup
 import com.unciv.ui.screens.worldscreen.status.NextTurnAction
@@ -148,6 +149,7 @@ internal class PrototypeLook(private val options: Map<String, String>) {
         registerEmpire()
         registerDiplomacy()
         registerEvents()
+        registerPointing()
         route("parts") {
             prepare()
             onGL { game.pushScreen { PartsGallery(civ) } }
@@ -361,6 +363,34 @@ internal class PrototypeLook(private val options: Map<String, String>) {
             actor.stage.stageToScreenCoordinates(actor.localToStageCoordinates(Vector2(x, y)))
         }
         GameHarness.click(target.x, target.y)
+    }
+
+    /** Rests the mouse on something. The card beside it has to stay small, whatever it says. */
+    private fun pointAt(picture: String, name: String) {
+        val at = onGL {
+            val actor = stageActors().firstOrNull { it.name == name } ?: error("There is no $name to point at")
+            actor.scrollIntoView()
+            actor
+        }.let { actor ->
+            Thread.sleep(150)
+            onGL { actor.stage.stageToScreenCoordinates(actor.localToStageCoordinates(Vector2(actor.width / 2, actor.height / 2))) }
+        }
+        onGL { Gdx.input.inputProcessor.mouseMoved(1, 1) }
+        Thread.sleep(100)
+        onGL { Gdx.input.inputProcessor.mouseMoved(at.x.toInt(), at.y.toInt()) }
+        Thread.sleep(400)
+        shot(picture)
+        onGL {
+            val cards = stageActors().filterIsInstance<HoverCard>().toList()
+            GameHarness.check("$picture shows one card", cards.size == 1)
+            val card: Actor = cards.firstOrNull() ?: return@onGL
+            val corner = card.localToStageCoordinates(Vector2())
+            val stage = card.stage
+            GameHarness.check("$picture stays small and on the screen: ${card.width.toInt()} x ${card.height.toInt()} of ${stage.width.toInt()} x ${stage.height.toInt()}",
+                card.width < stage.width / 3 && card.height < stage.height * .6f && corner.x >= 0f && corner.y >= 0f
+                    && corner.x + card.width <= stage.width && corner.y + card.height <= stage.height)
+        }
+        onGL { Gdx.input.inputProcessor.mouseMoved(1, 1) }
     }
 
     private fun clickAt(actor: Actor, fromLeft: Float, fromTop: Float) =
@@ -676,6 +706,39 @@ internal class PrototypeLook(private val options: Map<String, String>) {
                 onGL { game.popScreen() }
                 waitFor("previous screen") { screen === previous }
             }
+        }
+    }
+
+    /** What appears beside the mouse */
+    private fun registerPointing() {
+        fun onScreen(name: String, newScreen: () -> BaseScreen, action: () -> Unit) = route(name) {
+            prepare()
+            val previous = onGL { screen.also { game.pushScreen(getScreen = newScreen) } }
+            waitFor(name, 15) { screen !== previous }
+            Thread.sleep(200)
+            try {
+                action()
+            } finally {
+                onGL { game.popScreen() }
+                waitFor("previous screen") { screen === previous }
+            }
+        }
+        route("point-map") {
+            prepare()
+            for (name in listOf("strip-Gold", "strip-Happiness", "golden-age")) pointAt("point-$name", name)
+            select(unit("Warrior"))
+            Thread.sleep(200)
+            pointAt("point-unit", "unit-portrait")
+        }
+        onScreen("point-city", { CityScreen(view.getCityView(capital)) }) {
+            for (name in listOf("Scout", "Settler", "Archer", "Granary", "Temple of Artemis")) pointAt("point-city-$name", "city-choice-$name")
+            pointAt("point-city-food", "city-yield-Food")
+        }
+        onScreen("point-research", { TechPickerScreen(civ) }) {
+            for (name in listOf("Horseback Riding", "Philosophy", "Pottery", "Railroads", "Future Tech")) pointAt("point-research-$name", "tech-$name")
+        }
+        onScreen("point-policies", { PolicyPickerScreen(civ, true) }) {
+            for (name in listOf("Legalism", "Aristocracy")) pointAt("point-policies-$name", "policy-$name")
         }
     }
 

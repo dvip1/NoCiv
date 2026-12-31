@@ -6,6 +6,8 @@ import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Group
+import com.badlogic.gdx.scenes.scene2d.Event
+import com.badlogic.gdx.scenes.scene2d.EventListener
 import com.badlogic.gdx.scenes.scene2d.InputEvent
 import com.badlogic.gdx.scenes.scene2d.InputListener
 import com.badlogic.gdx.scenes.scene2d.Stage
@@ -25,6 +27,10 @@ import com.unciv.ui.components.input.KeyboardBindings
 import com.unciv.ui.components.widgets.ColorMarkupLabel
 import com.unciv.ui.popups.AnimatedMenuPopup
 import com.unciv.ui.screens.basescreen.BaseScreen
+import com.unciv.ui.screens.worldscreen.hud3d.HoverCard
+import com.unciv.ui.screens.worldscreen.hud3d.HoverSide
+import com.unciv.ui.screens.worldscreen.hud3d.HoverTip
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 
 /**
  * A **Replacement** for Gdx [Tooltip], placement does not follow the mouse.
@@ -58,7 +64,7 @@ open class UncivTooltip <T: Actor>(
     enum class TipState { Hidden, Showing, Shown, Hiding }
     /** current visibility state of the Tooltip */
     var state: TipState = TipState.Hidden
-        private set
+        protected set
 
     // Needed for Android with physical keyboard detected, to avoid tips staying on-screen after
     // touching buttons (exit fires, sometimes very late, with "to" actor being the label of the button)
@@ -78,7 +84,7 @@ open class UncivTooltip <T: Actor>(
     //region show, hide and positioning
 
     /** Show the Tooltip ([immediate]ly or begin the animation). _Can_ be called programmatically. */
-    fun show(immediate: Boolean = false) {
+    open fun show(immediate: Boolean = false) {
         if (target.stage == null) return
 
         val useAnimation = animate && !immediate
@@ -125,7 +131,7 @@ open class UncivTooltip <T: Actor>(
     }
 
     /** Hide the Tooltip ([immediate]ly or begin the animation). _Can_ be called programmatically. */
-    fun hide(immediate: Boolean = false) {
+    open fun hide(immediate: Boolean = false) {
         val useAnimation = animate && !immediate
         if (state == TipState.Hidden || state == TipState.Hiding && useAnimation) return
         if (state == TipState.Showing || state == TipState.Hiding) {
@@ -258,6 +264,8 @@ open class UncivTooltip <T: Actor>(
             removeTooltips()
 
             if (!(always || GUI.keyboardAvailable) || text.isEmpty()) return
+            if (HudStyle.active)
+                return addTooltipListener(HoverTip(this, HoverSide.Below) { HoverCard.of(dynamicTextProvider?.invoke() ?: text) })
 
             val labelColor = getTextColor()
             val label = if (hideIcons) text.toLabel(labelColor, fontSize = 38, hideIcons = true)
@@ -314,29 +322,46 @@ open class UncivTooltip <T: Actor>(
         }
 
         /** Shown instead of other tooltips, which come back once it is gone */
-        private class ReasonTooltip(target: Actor, label: Container<Label>, val replaced: MutableList<UncivTooltip<*>>) :
+        private class ReasonTooltip(target: Actor, label: Container<Label>) :
             UncivTooltip<Container<Label>>(target, label, Align.top, Align.bottom, Vector2(0f, 4f), animate = false)
 
-        private fun Actor.getReasonTooltip() = listeners.filterIsInstance<ReasonTooltip>().firstOrNull()
+        /** Which of our listeners says why something is disabled, and what it replaces */
+        private class Reason(val tooltip: UncivTooltip<*>, val replaced: MutableList<UncivTooltip<*>>) : EventListener {
+            override fun handle(event: Event?) = false
+        }
+
+        private fun Actor.getReasonTooltip() = listeners.filterIsInstance<Reason>().firstOrNull()
 
         private fun Actor.addTooltipListener(tooltip: UncivTooltip<*>) {
             val reason = getReasonTooltip()
             if (reason == null) addListener(tooltip) else reason.replaced += tooltip
         }
 
+        internal fun Actor.replaceTooltip(tooltip: UncivTooltip<*>) {
+            removeTooltips()
+            addTooltipListener(tooltip)
+        }
+
         /** Use [setBlockedReason][com.unciv.ui.components.extensions.setBlockedReason], which also keeps clicks from having an effect */
         internal fun Actor.showReasonTooltip(reason: String?) {
             val previous = getReasonTooltip()
             val others = previous?.replaced ?: listeners.filterIsInstance<UncivTooltip<*>>().toMutableList()
-            val wasShown = previous != null && previous.state != TipState.Hidden
+            val wasShown = previous != null && previous.tooltip.state != TipState.Hidden
             for (tip in listeners.filterIsInstance<UncivTooltip<*>>()) {
                 tip.hide(true)
                 removeListener(tip)
             }
+            if (previous != null) removeListener(previous)
             if (reason == null) {
                 for (tip in others) addListener(tip)
                 return
             }
+            fun add(tooltip: UncivTooltip<*>) {
+                addListener(tooltip)
+                addListener(Reason(tooltip, others))
+                if (wasShown) tooltip.show()
+            }
+            if (HudStyle.active) return add(HoverTip(this, HoverSide.Below) { HoverCard.of(reason) })
             val label = reason.toLabel(getTextColor())
             label.setAlignment(Align.center)
             if (label.prefWidth > MAX_REASON_WIDTH) label.wrap = true
@@ -344,18 +369,17 @@ open class UncivTooltip <T: Actor>(
             if (label.wrap) container.width(MAX_REASON_WIDTH)
             container.background = BaseScreen.skinStrings.getUiBackground("General/Tooltip", BaseScreen.skinStrings.roundedEdgeRectangleShape, Color.LIGHT_GRAY)
             container.pad(6f, 12f, 8f, 12f)
-            val tooltip = ReasonTooltip(this, container, others)
-            addListener(tooltip)
-            if (wasShown) tooltip.show()
+            add(ReasonTooltip(this, container))
         }
 
         private const val MAX_REASON_WIDTH = 360f
 
         /** Hide and remove all tooltips, except the one saying why something is disabled */
         fun Actor.removeTooltips() {
-            getReasonTooltip()?.replaced?.clear()
+            val reason = getReasonTooltip()
+            reason?.replaced?.clear()
             for (tip in listeners.filterIsInstance<UncivTooltip<*>>()) {
-                if (tip is ReasonTooltip) continue
+                if (tip === reason?.tooltip) continue
                 tip.hide(true)
                 removeListener(tip)
             }

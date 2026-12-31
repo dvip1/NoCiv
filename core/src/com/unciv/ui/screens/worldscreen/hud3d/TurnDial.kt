@@ -37,15 +37,20 @@ internal class TurnDial(private val world: WorldScreen) : Table(), Disposable {
     private var waitingFraction = 0f
 
     val age = Table().apply {
+        name = "golden-age"
         val note = prototypePatch("key-dark") ?: PanelShape.Note.create()
         background = note
         setSize(p(132f), p(30f))
         touchable = Touchable.enabled
         onActivation { world.openEmpireOverview(EmpireOverviewCategories.Stats) }
-        hover(this, "Happiness saved for the next golden age")
+        hoverCard(this, HoverSide.Left) {
+            // The golden one says it all
+            if (world.selectedCiv.goldenAges.isGoldenAge()) null
+            else HoverCard.of("Happiness saved for the next golden age")
+        }
     }
     private val ageText = HudStyle.label("", 15f, translate = false)
-    val pending = Disc("alert-blue", 38f, "OtherIcons/ExclamationMark", "Pending decisions") {
+    val pending = Disc("alert-blue", 38f, "OtherIcons/ExclamationMark") {
         NextTurnMenu(world.stage, world.nextTurnButton, world)
     }.apply { name = "pending-decisions" }
 
@@ -99,7 +104,6 @@ internal class TurnDial(private val world: WorldScreen) : Table(), Disposable {
                 else -> action.getText(world)
             }
             heading.label.setText(display.tr().uppercase())
-            hover(heading, display)
         }
 
         val ageLabel = if (golden) "Golden age, [${ages.turnsLeftForCurrentGoldenAge}] turns".tr()
@@ -125,7 +129,6 @@ internal class TurnDial(private val world: WorldScreen) : Table(), Disposable {
             "The others move".tr(hideIcons = true)
         }
         heading.label.setText(say.uppercase())
-        hover(heading, say)
         waitingOverlay.update(slots, slotIndex, waitingFraction)
     }
 
@@ -190,16 +193,6 @@ internal class TurnDial(private val world: WorldScreen) : Table(), Disposable {
                     Disc("more-blue", 78f, "OtherIcons/Turn")
                 }
                 emblemHolder.add(emblem).size(HudStyle.points(78f)).center()
-                val tip = slots.mapIndexed { i, n ->
-                    val label = n?.name?.tr(hideIcons = true) ?: "Everybody else".tr()
-                    val status = when {
-                        i < currentIndex -> " — ${"done".tr()}"
-                        i == currentIndex -> " — ${"moves".tr()}"
-                        else -> ""
-                    }
-                    label + status
-                }.joinToString("\n")
-                hover(this, tip)
             }
         }
     }

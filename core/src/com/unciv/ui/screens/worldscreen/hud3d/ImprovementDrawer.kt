@@ -304,7 +304,7 @@ class ImprovementDrawer(
             }
         }
 
-        hover(button, buildPrototypeTooltip(improvement, report, diffStats, removalTurns, resource?.takeIf { it.isImprovedBy(improvement.name) }?.name))
+        hoverCard(button, HoverSide.Left) { improvementCard(improvement, report, diffStats, removalTurns, resource?.takeIf { it.isImprovedBy(improvement.name) }?.name) }
         return button
     }
 
@@ -336,37 +336,25 @@ class ImprovementDrawer(
         return row
     }
 
-    private fun buildPrototypeTooltip(
+    private fun improvementCard(
         improvement: TileImprovement,
         report: DrawerProblemReport,
         diffStats: Stats,
         removalTurns: Int,
         providesResource: String?,
-    ): String = buildString {
-        append(improvement.name.tr(hideIcons = true))
+    ): HoverCard {
         val shortcut = if (report.isEmpty()) ImprovementPickerScreen.getShortcutKey(improvement, tile, unit) else null
-        if (shortcut != null) append(" (${shortcut.uppercaseChar()})")
-        val statNotes = diffStats.mapNotNull { (stat, value) ->
-            val rounded = (value * 10).roundToInt() / 10f
-            if (rounded == 0f) null
-            else "${if (rounded < 0f) "−" else "+"}${formatAmount(abs(rounded))} ${stat.name.tr()}"
-        }
-        if (statNotes.isNotEmpty()) append("\n").append(statNotes.joinToString(", "))
-        if (providesResource != null) append("\n").append("Provides [$providesResource]".tr())
-        if (report.isQueueable()) {
-            append("\n").append("Clears [$lastTerrainName] first ([$removalTurns] turns)".tr())
-        }
-        val currentImprovement = tile.improvement
-        if (currentImprovement != null && !improvement.isRoad() && !improvement.name.startsWith(Constants.remove)
-            && improvement.name != Constants.cancelImprovementOrder) {
-            append("\n").append("Replaces [$currentImprovement]".tr())
-        }
-        if (ImprovementPickerScreen.isOutOfWorkRange(improvement, tile, diffStats)) {
-            append("\n").append("Not in city work range".tr())
-        }
-        if (!report.isEmpty() && !report.isQueueable()) {
-            for (reason in report.reasons) append("\n").append(reason.tr())
-        }
+        val card = HoverCard(improvement.name.tr(hideIcons = true), shortcut?.uppercase().orEmpty())
+        for ((stat, amount) in diffStats) if (abs(amount) >= 0.05f) card.fact(stat, signed(amount))
+        if (providesResource != null) card.thing(Thing.flat(Thing.Kind.Resource, providesResource, 20f), "Provides [$providesResource]".tr(hideIcons = true))
+        if (report.isQueueable()) card.words("Clears [$lastTerrainName] first ([$removalTurns] turns)".tr(hideIcons = true))
+        val current = tile.improvement
+        if (current != null && !improvement.isRoad() && !improvement.name.startsWith(Constants.remove)
+            && improvement.name != Constants.cancelImprovementOrder) card.words("Replaces [$current]".tr(hideIcons = true))
+        if (ImprovementPickerScreen.isOutOfWorkRange(improvement, tile, diffStats)) card.words("Not in city work range".tr(), isBad = true)
+        if (!report.isEmpty() && !report.isQueueable())
+            for (reason in report.reasons) card.words(reason.tr(hideIcons = true), isBad = true)
+        return card
     }
 
     private fun formatAmount(value: Float): String {

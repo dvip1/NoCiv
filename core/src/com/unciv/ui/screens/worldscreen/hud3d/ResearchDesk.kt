@@ -468,7 +468,7 @@ internal class ResearchDesk(
         }
 
         // Tooltip with unlocks & effects
-        hover(tile, buildTechTooltip(tech, state))
+        hoverCard(tile, HoverSide.Right) { techCard(tech, state) }
 
         // Interactions
         tile.onClick { onTechClicked(tech, state, queue = Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) || Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT)) }
@@ -598,34 +598,24 @@ internal class ResearchDesk(
             list.add(UnlockItem(Thing.Kind.Improvement, imp.name))
         }
         for (res in iconsIndex.resourcesByRevealedTech[tech.name].orEmpty()) {
-            list.add(UnlockItem(Thing.Kind.Resource, res.name, "becomes visible"))
+            list.add(UnlockItem(Thing.Kind.Resource, res.name, "Becomes visible"))
         }
         return list
     }
 
-    private fun buildTechTooltip(tech: Technology, state: TechState): String {
-        val out = StringBuilder()
-        out.append(tech.name.tr(hideIcons = true))
+    private fun techCard(tech: Technology, state: TechState): HoverCard {
         val path = if (state == TechState.Later) civTech.getRequiredTechsToDestination(tech) else emptyList()
-        val status = when {
+        val turns = turnsByTech[tech.name] ?: "1"
+        val card = HoverCard(tech.name.tr(hideIcons = true)).note(when {
             state == TechState.Known -> "You know this".tr()
-            state == TechState.Now -> {
-                val t = turnsByTech[tech.name] ?: "1"
-                if (t == "1") "1 turn left".tr() else "[turns] turns left".fillPlaceholders(t).tr()
-            }
-            path.size > 1 -> {
-                val totalTurns = civTech.turnsToTechs(path.map { it.name })
-                "[count] technologies, [turns] turns".fillPlaceholders(path.size.toString(), totalTurns).tr()
-            }
-            else -> {
-                val t = turnsByTech[tech.name] ?: "1"
-                if (t == "1") "1 turn".tr() else "[turns] turns".fillPlaceholders(t).tr()
-            }
-        }
-        out.append('\n').append(status)
-        val desc = tech.getDescription(civ).tr(hideIcons = true).trim()
-        if (desc.isNotEmpty()) out.append("\n\n").append(desc)
-        return out.toString()
+            state == TechState.Now -> if (turns == "1") "1 turn left".tr() else "[turns] turns left".fillPlaceholders(turns).tr()
+            path.size > 1 -> "[count] technologies, [turns] turns"
+                .fillPlaceholders(path.size.toString(), civTech.turnsToTechs(path.map { it.name })).tr()
+            else -> if (turns == "1") "1 turn".tr() else "[turns] turns".fillPlaceholders(turns).tr()
+        })
+        for (item in unlocksByTech[tech.name].orEmpty())
+            card.thing(Thing.flat(item.kind, item.name, 20f), item.name.tr(hideIcons = true), item.tag?.tr().orEmpty())
+        return card.someWords(TechnologyDescriptions.getEffects(tech, civ), 3)
     }
 
     /** A 2pt vertical brass divider fading smoothly toward the bottom of the desk. */

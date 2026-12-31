@@ -241,12 +241,11 @@ class PromotionDrawer(
             .filter { promotion.name in it.promotion.prerequisites && !it.unreachable }
             .map { it.promotion.name.tr(hideIcons = true) }
             .toList()
-        val tip = buildString {
-            append(promotion.name.tr(hideIcons = true))
-            if (fullDesc.isNotBlank()) append("\n").append(fullDesc)
-            if (leadsTo.isNotEmpty()) append("\n").append("Leads to [${leadsTo.joinToString(", ")}]".tr(hideIcons = true))
+        hoverCard(button, HoverSide.Left) {
+            val card = HoverCard(promotion.name.tr(hideIcons = true)).someWords(fullDesc.lines())
+            if (leadsTo.isNotEmpty()) card.words("Leads to [${leadsTo.joinToString(", ")}]".tr(hideIcons = true))
+            card
         }
-        hover(button, tip)
         return button
     }
 

@@ -73,7 +73,7 @@ internal class UnitPanel(
                 val cityView = city.tryGetCityView() ?: return@onClickSuppressive
                 CityRenamePopup(world, cityView) { world.shouldUpdate = true }
             }
-            hover(this, cityName)
+            hoverIfCut(this)
         }
         place(name, x + 6f, 5f, 174f, 29f)
 
@@ -90,7 +90,6 @@ internal class UnitPanel(
                 if (cityView != null) world.game.pushScreen { CityScreen(cityView) }
                 else world.mapHolder.setCenterPosition(city.location, immediately = false, selectUnit = false)
             }
-            hover(this, if (city.tryGetCityView() != null) "Open city" else cityName)
         }
         place(ring, 5f, 25f, 102f, 102f)
 
@@ -117,7 +116,6 @@ internal class UnitPanel(
                 if (cityView != null) world.game.pushScreen { CityScreen(cityView) }
                 else world.mapHolder.setCenterPosition(city.location, immediately = false, selectUnit = false)
             }
-            hover(this, if (city.tryGetCityView() != null) "Open city" else subtitle)
         }
         place(land, x, 76f, 182f, 62f)
     }
@@ -181,7 +179,7 @@ internal class UnitPanel(
                     world.shouldUpdate = true
                 }
             }
-            hover(this, unitName)
+            hoverIfCut(this)
         }
         place(name, x + 26f, 5f, 130f, 29f)
         if (idleUnitsAvailable) {
@@ -198,13 +196,14 @@ internal class UnitPanel(
             touchable = Touchable.enabled
             onClickSuppressive { world.openCivilopedia(unit.getBaseUnit().makeLink()) }
             onRightClick { focus(unit) }
-            hover(this, unitSummaryTooltip(unit))
+            setName("unit-portrait")
+            hoverCard(this, HoverSide.Left) { unitCard(unit) }
         }
         place(ring, 5f, 25f, 102f, 102f)
 
         val moves = unit.getMovementString().replace("/", " / ")
         place(statWell(Symbol("steps", 20f, "StatIcons/Movement"), moves,
-            "Movement left this turn") { openUnitDetails(unit) }, x, 35f, 88f, 34f)
+            "Movement") { openUnitDetails(unit) }, x, 35f, 88f, 34f)
         place(statWell(Good(YieldIcon.Heart), unit.unitHealth.tr(),
             "Health") { openUnitDetails(unit) }, x + 94f, 35f, 88f, 34f)
 
@@ -218,7 +217,7 @@ internal class UnitPanel(
             add(Across(yields)).growX().height(p(24f)).left().padTop(p(2f))
             touchable = Touchable.enabled
             onClickSuppressive { openUnitDetails(unit) }
-            hover(this, terrain)
+            hoverIfCut(title)
         }
         place(land, x, 76f, 182f, 62f)
     }
@@ -240,7 +239,7 @@ internal class UnitPanel(
                     }
                 }
                 onRightClick { focus(unit) }
-                hover(this, "Only the [${unit.displayName().tr(hideIcons = true)}]".tr(hideIcons = true))
+                hover(this, unit.displayName().tr(hideIcons = true))
             }
             val moveParts = unit.getMovementString().split('/')
             val moveLabel = if (moveParts.size == 2)
@@ -281,21 +280,6 @@ internal class UnitPanel(
             if (whole == 0) continue
             val icon = YieldIcon.entries.firstOrNull { it.name == stat.name } ?: continue
             add(Amount(icon, whole.tr(), 18f, plain = true)).padRight(p(11f))
-        }
-    }
-
-    private fun unitSummaryTooltip(unit: MapUnitView): String = buildString {
-        append(unit.displayName().tr(hideIcons = true))
-        val base = unit.getBaseUnit()
-        if (!unit.isCivilian()) {
-            append("\n").append("Strength".tr()).append(": ").append(base.strength.tr())
-            if (base.rangedStrength > 0) append("   ").append("Ranged strength".tr()).append(": ").append(base.rangedStrength.tr())
-            if (base.isRanged()) append("   ").append("Range".tr()).append(": ").append(unit.getRange().tr())
-            append("\n").append("XP".tr()).append(": ").append(unit.xp.tr()).append(" / ").append(unit.xpForNextPromotion().tr())
-        }
-        val promos = unit.getPromotions().filterNot { it.hasUnique(UniqueType.NotShownOnWorldScreen) }.toList()
-        if (promos.isNotEmpty()) {
-            append("\n").append(promos.joinToString(", ") { it.name.tr(hideIcons = true) })
         }
     }
 

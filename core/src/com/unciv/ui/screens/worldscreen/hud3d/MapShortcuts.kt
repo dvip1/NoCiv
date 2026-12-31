@@ -55,7 +55,7 @@ internal class MapShortcuts(private val world: WorldScreen) : Table() {
         addDisc("castle-blue", "Cities", "OtherIcons/Cities") { world.openEmpireOverview(EmpireOverviewCategories.Cities) }
         addDisc("units-grey", "Units", "OtherIcons/Shield") { world.openEmpireOverview(EmpireOverviewCategories.Units) }
         addDisc("chart-brown", "Statistics", "OtherIcons/Politics") { world.openEmpireOverview(EmpireOverviewCategories.Stats) }
-        addDisc("bell-blue", "News from earlier turns", "OtherIcons/Notifications") {
+        addDisc("bell-blue", "News", "OtherIcons/Notifications") {
             world.openEmpireOverview(EmpireOverviewCategories.Notifications)
         }
     }
@@ -112,7 +112,7 @@ internal class MapSide(private val world: WorldScreen) : Group() {
             button.name = icon
             shelf.add(button).size(p(44f)).padRight(p(8f))
         }
-        moreButton = Disc("more-blue", 44f, "OtherIcons/MenuIcon", "More") {
+        moreButton = Disc("more-blue", 44f, "OtherIcons/MenuIcon") {
             showingMore = !showingMore
             if (showingMore) {
                 newsExpanded = false
@@ -397,7 +397,6 @@ internal class MapSide(private val world: WorldScreen) : Group() {
                 fillTurnNews()
                 world.shouldUpdate = true
             }
-            hover(rowBtn, notification.text.tr(hideIcons = true))
             rowsTable.add(rowBtn).width(p(270f)).height(p(60f)).row()
         }
 
@@ -417,7 +416,6 @@ internal class MapSide(private val world: WorldScreen) : Group() {
                         .size(p(16f), p(2f)).padBottom(if (it == 2) 0f else p(4f)).row()
                 }
                 onActivation { setNewsExpanded(false) }
-                hover(this, "Show only the pictures")
             }
             add(foldBtn).size(p(24f), p(24f)).padLeft(p(8f))
             val allLabel = HudStyle.label("All news".tr().uppercase(), 14.5f, com.badlogic.gdx.graphics.Color.valueOf("#e6d3ad"), medium = true, translate = false).apply {
@@ -426,7 +424,7 @@ internal class MapSide(private val world: WorldScreen) : Group() {
                 onActivation { world.openEmpireOverview(EmpireOverviewCategories.Notifications) }
             }
             add(allLabel).growX().center()
-            val allDisc = Disc("more-blue", 38f, "OtherIcons/Notifications", "All news") {
+            val allDisc = Disc("more-blue", 38f, "OtherIcons/Notifications") {
                 world.openEmpireOverview(EmpireOverviewCategories.Notifications)
             }.apply { name = "news-all" }
             add(allDisc).size(p(38f)).padRight(p(4f))
@@ -446,20 +444,20 @@ internal class MapSide(private val world: WorldScreen) : Group() {
                     notification.execute(world)
                     world.shouldUpdate = true
                 }
-                hover(this, label)
+                if (index != notifications.lastIndex) hover(this, label, HoverSide.Left)
             }
             if (index == notifications.lastIndex) {
                 val note = Note(label, translate = false)
                 note.label.setEllipsis(true)
                 val labelWidth = (note.label.prefWidth + p(14f)).coerceAtMost(p(266f))
-                hover(note, label)
+                hoverIfCut(note.label)
                 news.add(note).width(labelWidth).height(p(31f)).right().padRight(p(6f))
             } else news.add()
             news.add(icon).size(p(50f)).padBottom(p(10f)).row()
         }
         news.add()
         val hasNotices = allTurnNotices.isNotEmpty()
-        news.add(Disc("more-blue", 50f, "OtherIcons/Notifications", if (hasNotices) "Read the news" else "All news") {
+        news.add(Disc("more-blue", 50f, "OtherIcons/Notifications") {
             if (hasNotices) setNewsExpanded(true)
             else world.openEmpireOverview(EmpireOverviewCategories.Notifications)
         }.apply { name = "map-all-news" }).size(p(50f))

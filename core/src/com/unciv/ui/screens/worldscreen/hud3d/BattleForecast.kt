@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.utils.Align
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.translations.tr
+import com.unciv.ui.components.extensions.toStringSigned
 import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.images.ImageGetter
 import com.unciv.view.CityCombatantView
@@ -180,8 +181,7 @@ internal class BattleForecast : Table() {
             setAlignment(align)
         }
         place(powerLabel, textX, 46f, 152f, 46f)
-        val modifierTip = buildModifierTooltip(fighter)
-        hover(powerLabel, modifierTip)
+        hoverCard(powerLabel) { strengthCard(fighter) }
 
         if (fighter.modifiers.isNotEmpty()) {
             val formatted = fighter.modifiers.map { (key, value) -> formatModifier(key, value) }
@@ -191,7 +191,7 @@ internal class BattleForecast : Table() {
                 setEllipsis(true)
             }
             place(modLabel, textX, 96f, 152f, 40f)
-            hover(modLabel, modifierTip)
+            hoverCard(modLabel) { strengthCard(fighter) }
         }
 
         val lifeBar = LifeBar(fighter.maxHealth, fighter.currentHealth, fighter.minRemaining, fighter.maxRemaining, flip)
@@ -206,18 +206,19 @@ internal class BattleForecast : Table() {
         }
     }
 
-    private fun buildModifierTooltip(fighter: FighterSummary): String = buildString {
-        append(if (fighter.rangedStrength) "Ranged strength".tr() else "Strength".tr())
-        append(": ").append(fighter.strength.tr())
-        for ((key, value) in fighter.modifiers) {
-            append("\n").append(formatModifier(key, value))
-        }
+    private fun strengthCard(fighter: FighterSummary): HoverCard? {
+        if (fighter.modifiers.isEmpty()) return null
+        val card = HoverCard((if (fighter.rangedStrength) "Ranged strength" else "Strength").tr(), fighter.strength.tr())
+        for ((source, percent) in fighter.modifiers)
+            card.fact(null, describeModifier(source), "${percent.toStringSigned()}%", if (percent < 0) HudStyle.bad else HudStyle.good)
+        return card
     }
 
+    private fun describeModifier(key: String) =
+        if (key.startsWith("vs ")) "vs [${key.drop(3)}]".tr(hideIcons = true) else key.tr(hideIcons = true)
+
     private fun formatModifier(key: String, value: Int): String {
-        val description = if (key.startsWith("vs ")) ("vs [" + key.drop(3) + "]").tr() else key.tr()
-        val sign = if (value > 0) "+" else ""
-        return "$sign$value% $description"
+        return "${value.toStringSigned()}% ${describeModifier(key)}"
     }
 
     private fun combatantRing(combatant: CombatantView, size: Float, tone: Ring.Tone): Ring {

@@ -62,7 +62,6 @@ internal fun closeKey(action: () -> Unit) = Stack().apply {
         val button = getCloseButton(HudStyle.points(26f), HudStyle.points(14f),
             Color.valueOf("#7c2620"), HudStyle.woodText, action)
         add(button).grow().pad(HudStyle.points(1.25f))
-        hover(button, "Close")
     })
 }
 

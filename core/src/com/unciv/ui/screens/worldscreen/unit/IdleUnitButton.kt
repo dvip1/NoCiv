@@ -47,7 +47,6 @@ class IdleUnitButton (
         if (compact) {
             val size = HudStyle.points(12f)
             add(face).size(size).center()
-            hover(this, if (previous) "The unit before" else "The next unit")
         } else add(image).size(imageSize).pad(10f,20f)
         enable()
         keyShortcuts.add(keyShortcutBind)

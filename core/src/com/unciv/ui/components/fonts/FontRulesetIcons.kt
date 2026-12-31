@@ -32,6 +32,7 @@ object FontRulesetIcons {
     private const val UNUSED_CHARACTER_CODES_END = 63743
 
     val rulesetObjectNameToChar = HashMap<String, Char>()
+    fun isRulesetIcon(char: Char) = char.code in UNUSED_CHARACTER_CODES_START until nextUnusedCharacterNumber
     val charToRulesetImageActor = HashMap<Char, Actor>()
     private var nextUnusedCharacterNumber = UNUSED_CHARACTER_CODES_START
 

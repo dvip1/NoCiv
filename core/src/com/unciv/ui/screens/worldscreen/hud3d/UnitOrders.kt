@@ -283,7 +283,6 @@ internal class UnitOrders(private val world: WorldScreen) {
                 updateMoreIcon()
             }
         }
-        hover(button, "More orders")
         return button
     }
 

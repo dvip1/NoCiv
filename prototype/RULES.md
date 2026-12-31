@@ -24,6 +24,8 @@ It is a game, not a website. Everything on the screen is a thing that could lie 
 
 Short, plain, what a player says. Numbers explain themselves: "3 turns", not "3". A button that can't be pressed says why when you point at it. The rest of an explanation goes into the card that appears when you point.
 
+That card is small and only appears if it says something new: the full name of a sign, what a number is made of, what a unit costs. Never what a button is for ("What the map shows", "Take it off"), never a name which is already written there.
+
 ## Arrangement
 
 - The screen is 1600 x 900 points and is scaled. No letters under 14.5 points, normal is 16 to 18.

@@ -2279,7 +2279,6 @@ internal class DiplomacyDesk(
     private fun removeXButton(onRemove: () -> Unit): Button = Button(Button.ButtonStyle()).apply {
         add(HudStyle.label("✕", 18f, HudStyle.quiet, translate = false))
         onActivation(UncivSound.Paper) { onRemove() }
-        hover(this, "Take it off")
     }
 
     private fun buildStagedSubtitle(offer: TradeOffer, isOurs: Boolean, ourResources: Map<String, Int>): String {

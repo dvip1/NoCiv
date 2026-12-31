@@ -44,7 +44,7 @@ internal object ReasonsCheck {
         Thread.sleep(700)
         val policy = onGL { find { it.javaClass.simpleName == "PolicyButton" }.first() }
         click(policy)
-        checkReason("policy", onGL { find { it is Button && textOf(it).startsWith("Adopt policy") }.single() })
+        checkReason("policy", onGL { find { it.name == "policy-adopt" || it is Button && textOf(it).startsWith("Adopt policy") }.first() })
         onGL { UncivGame.Current.popScreen() }
     }
 
@@ -154,7 +154,7 @@ internal object ReasonsCheck {
         Thread.sleep(200)
         onGL { Gdx.input.inputProcessor.mouseMoved(position.x.toInt(), position.y.toInt()) }
         Thread.sleep(500)
-        val isShown = onGL { button.listeners.any { it.javaClass.simpleName == "ReasonTooltip" && (it as com.unciv.ui.components.UncivTooltip<*>).state.name == "Shown" } }
+        val isShown = onGL { button.listeners.any { it is com.unciv.ui.components.UncivTooltip<*> && it.state.name == "Shown" } }
         check("$name tells it", isShown)
         capture(name)
     }

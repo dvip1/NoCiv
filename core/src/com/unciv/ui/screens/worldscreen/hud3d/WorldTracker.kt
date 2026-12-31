@@ -38,7 +38,6 @@ internal class WorldTracker(private val world: WorldScreen) : Table() {
             }
             lines.touchable = Touchable.enabled
             lines.onActivation { expanded = !expanded; world.shouldUpdate = true }
-            hover(lines, "World tracker")
             add(lines).size(p(22f), p(27f)).padLeft(p(10f))
             add(HudStyle.label("World tracker".tr().uppercase(), 14.5f, HudStyle.woodText, medium = true, translate = false)
                 .apply { setAlignment(Align.center) }).growX()
