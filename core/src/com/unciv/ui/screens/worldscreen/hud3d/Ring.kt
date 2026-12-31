@@ -68,14 +68,14 @@ internal open class Round(picture: String?, fallback: Drawable?, size: Float = 5
             val pictureInset = if (pictured) inset else inset + side * .12f
             addActor(Image(if (region != null) CircularImage(region, zoom.coerceAtLeast(1f)) else fallback, Scaling.stretch).apply {
                 setBounds(pictureInset, pictureInset, side - pictureInset * 2, side - pictureInset * 2)
-                if (off) color = Color.valueOf("#777777")
+                if (off) color = Color.valueOf("#565b61")
             })
         }
         InterfaceArt.icon(if (withRing) "pieces/ring" else "pieces/rim")?.let { rim ->
             val margin = side * .022f
             addActor(Image(rim).apply {
                 setBounds(-margin, -margin, side + margin * 2, side + margin * 2)
-                if (off) color = Color.valueOf("#8c8c8c")
+                if (off) color = Color.valueOf("#7d7a72")
             })
         }
     }

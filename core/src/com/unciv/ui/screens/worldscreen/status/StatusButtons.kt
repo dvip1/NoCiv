@@ -56,7 +56,7 @@ class StatusButtons(
             addActor(dial.age)
             dial.age.setPosition(width - (nextTurnButton.width + dial.age.width) / 2f, HudStyle.points(2f))
             addActor(dial.pending)
-            dial.pending.setPosition(width - nextTurnButton.width - HudStyle.points(8f), HudStyle.points(126f))
+            dial.pending.setPosition(width - nextTurnButton.width - HudStyle.points(18f), HudStyle.points(142f))
         }
     }
 

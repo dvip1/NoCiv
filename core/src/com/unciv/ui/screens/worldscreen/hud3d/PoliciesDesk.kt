@@ -68,8 +68,9 @@ internal class PoliciesDesk(
         val CAPS_COLOR = Color.valueOf("#e6d3ad")
         val KNOWN_RIM_OUTER = Color.valueOf("#b8ab8e")
         val KNOWN_RIM_INNER = Color.valueOf("#f7eedb")
-        val NOW_RIM_OUTER = Color.valueOf("#7d44c2")
-        val NOW_RIM_INNER = Color.valueOf("#cf9eff")
+        val NOW_RIM_OUTER = Color.valueOf("#6937a8")
+        val NOW_RIM_INNER = Color.valueOf("#b684ed")
+        val QUIET_MEDALLION_RIM = Color.valueOf("#8c7d5e")
     }
 
     private enum class PolicyState { Known, Now, Open, Later }
@@ -481,14 +482,16 @@ internal class PoliciesDesk(
             val formattedName = if (!wide) rawName.replaceFirst(' ', '\n') else rawName
             val nameColor = if (!isChosen && state == PolicyState.Later) LATER_NAME else HudStyle.text
             val singleWord = !formattedName.contains(' ') && !formattedName.contains('\n')
-            val effectiveLabelWidth = if (!wide && singleWord) max(labelWidthPts, 118f) else labelWidthPts
-            val labelFontSize = if (!wide && singleWord && rawName.length >= 12) 15.2f else 16.5f
+            val maxSafeHalf = min(cxPts - 4f, wPts - cxPts - 4f)
+            val effectiveLabelWidth = min(labelWidthPts, maxSafeHalf * 2f).coerceAtLeast(64f)
+            val baseFontSize = if (wide) 16.5f else 14.5f
             val labelHolder = Table().apply {
                 touchable = Touchable.enabled
                 top()
                 val actor = namedActor(
-                    formattedName, labelFontSize, nameColor, isChosen,
+                    formattedName, baseFontSize, nameColor, isChosen,
                     center = true, maxWidthPts = if (singleWord) 0f else effectiveLabelWidth,
+                    fitWidthPts = if (singleWord) effectiveLabelWidth else 0f,
                 )
                 val cell = add(actor).top().center()
                 if (!isChosen && !singleWord) cell.width(p(effectiveLabelWidth))
@@ -503,20 +506,20 @@ internal class PoliciesDesk(
             group.addActor(labelHolder)
         }
 
-        // Bottom finisher summary on wide branches
+        // Bottom finisher summary on wide branches — anchored to identical baseline across columns
         val finisher = finisherOf(branch)
         if (wide && finisher != null) {
             val finisherEffects = policyEffectLines(finisher, omitLeaderTitle = true)
             if (finisherEffects.isNotEmpty()) {
                 val allBox = Table().apply {
                     touchable = Touchable.disabled
-                    bottom()
-                    add(HudStyle.label("With all five".tr().uppercase(), 14.5f, CAPS_COLOR, medium = true, translate = false))
-                        .center().padBottom(p(2f)).row()
+                    top()
+                    add(HudStyle.label("With all five".tr().uppercase(), 14f, CAPS_COLOR, medium = true, translate = false))
+                        .center().padBottom(p(4f)).row()
                     val summary = finisherEffects.joinToString(" · ")
-                    add(wordsLine(summary, 15.5f, FINISHER_TEXT, Align.center, iconSize = 16f))
+                    add(wordsLine(summary, 14.5f, FINISHER_TEXT, Align.center, iconSize = 15f))
                         .growX().minWidth(0f).center()
-                    setBounds(p(18f), p(12f), p(wPts - 36f), p(68f))
+                    setBounds(p(22f), p(8f), p(wPts - 44f), p(64f))
                 }
                 group.addActor(allBox)
             }
@@ -534,18 +537,18 @@ internal class PoliciesDesk(
             left()
             setSize(p(widthPts), p(QUIET_H))
 
-            val circle = policyPortrait(branch, state, 62f)
-            add(circle).size(p(62f)).padLeft(p(4f)).padRight(p(13f))
+            val circle = policyPortrait(branch, state, 62f, medallion = true)
+            add(circle).size(p(62f)).padLeft(p(4f)).padRight(p(11f))
 
             val textCol = Table().apply {
                 left()
                 val titleColor = if (shut) SHUT_NAME else HudStyle.text
-                add(namedActor(displayName(branch.name), 18f, titleColor, isOpen, medium = true)).left().row()
-                add(HudStyle.label(quietStateText(branch), 15.5f, QUIET_STATE, translate = false).apply {
+                add(namedActor(displayName(branch.name), 17.5f, titleColor, isOpen, medium = true)).left().row()
+                add(HudStyle.label(quietStateText(branch), 14.5f, QUIET_STATE, translate = false).apply {
                     setEllipsis(true)
-                }).left().minWidth(0f).padTop(p(3f))
+                }).left().growX().minWidth(0f).padTop(p(3f))
             }
-            add(textCol).growX().minWidth(0f).left()
+            add(textCol).growX().minWidth(0f).left().padRight(p(10f))
 
             onClick { onClickAction() }
         }
@@ -644,10 +647,15 @@ internal class PoliciesDesk(
         medium: Boolean = false,
         center: Boolean = false,
         maxWidthPts: Float = 0f,
+        fitWidthPts: Float = 0f,
     ): Actor {
         val labelColor = if (chosen) HudStyle.boneText else color
         val label = HudStyle.label(text, size, labelColor, medium = medium || chosen, translate = false).apply {
             setAlignment(if (center) Align.center else Align.left)
+        }
+        if (fitWidthPts > 0f && label.prefWidth > p(fitWidthPts)) {
+            val ratio = (p(fitWidthPts) / label.prefWidth).coerceAtLeast(0.76f)
+            label.setFontScale(label.fontScaleX * ratio, label.fontScaleY * ratio)
         }
         val maxW = if (maxWidthPts > 0f) p(maxWidthPts) else 0f
         if (!chosen) {
@@ -668,7 +676,7 @@ internal class PoliciesDesk(
         }
     }
 
-    private fun policyPortrait(policy: Policy, state: PolicyState, sizePts: Float): Group {
+    private fun policyPortrait(policy: Policy, state: PolicyState, sizePts: Float, medallion: Boolean = false): Group {
         val side = p(sizePts)
         val holder = Group().apply {
             isTransform = false
@@ -676,7 +684,7 @@ internal class PoliciesDesk(
             setSize(side, side)
         }
         if (state == PolicyState.Known || state == PolicyState.Now) {
-            val haloExpand = p(4.5f)
+            val haloExpand = p(if (state == PolicyState.Known) 4f else 3.5f)
             val haloSize = side + haloExpand * 2f
             val circle = ImageGetter.getCircleDrawable()
             // Dark grounding shadow behind luminous rim
@@ -684,7 +692,7 @@ internal class PoliciesDesk(
                 color = Color(0f, 0f, 0f, 0.55f)
                 setBounds(-haloExpand - p(1f), -haloExpand - p(2f), haloSize + p(2f), haloSize + p(2f))
             })
-            // Metallic pale ivory or luminous violet rim
+            // Metallic pale ivory or restrained violet enamel rim
             holder.addActor(Image(circle).apply {
                 color = if (state == PolicyState.Known) KNOWN_RIM_OUTER else NOW_RIM_OUTER
                 setBounds(-haloExpand, -haloExpand, haloSize, haloSize)
@@ -693,6 +701,19 @@ internal class PoliciesDesk(
                 color = if (state == PolicyState.Known) KNOWN_RIM_INNER else NOW_RIM_INNER
                 val inset = p(1.5f)
                 setBounds(-haloExpand + inset, -haloExpand + inset, haloSize - inset * 2f, haloSize - inset * 2f)
+            })
+        } else if (medallion) {
+            // Crisp dark brass medallion frame for bottom quiet-row icons so dark reliefs stay distinct
+            val rimExpand = p(2.5f)
+            val rimSize = side + rimExpand * 2f
+            val circle = ImageGetter.getCircleDrawable()
+            holder.addActor(Image(circle).apply {
+                color = Color(0f, 0f, 0f, 0.65f)
+                setBounds(-rimExpand - p(1f), -rimExpand - p(2f), rimSize + p(2f), rimSize + p(2f))
+            })
+            holder.addActor(Image(circle).apply {
+                color = QUIET_MEDALLION_RIM
+                setBounds(-rimExpand, -rimExpand, rimSize, rimSize)
             })
         }
 

@@ -56,10 +56,10 @@ internal object Thing {
         val actor = when {
             picture == null && reliefIcon != null -> Image(reliefIcon).apply {
                 setSize(HudStyle.points(size), HudStyle.points(size))
-                if (off) color = HudStyle.off
+                if (off) color = Color.valueOf("#565b61")
             }
             picture == null && kind == Kind.Promotion -> ImageGetter.getPromotionPortrait(name, HudStyle.points(size)).apply {
-                if (off) color = HudStyle.off
+                if (off) color = Color.valueOf("#565b61")
             }
             else -> Round(picture, fallback, size, off)
         }

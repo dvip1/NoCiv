@@ -89,7 +89,7 @@ internal class HudLayout3D(private val worldScreen: WorldScreen) {
     fun placeMinimapAndTileInfo() = with(worldScreen) {
         if (usesPrototypeHud) {
             minimapWrapper.setPosition(0f, 0f)
-            bottomTileInfoTable.setPosition(HudStyle.points(6f), if (minimapWrapper.isVisible) minimapWrapper.height + HudStyle.points(2f) else GAP)
+            bottomTileInfoTable.setPosition(HudStyle.points(6f), if (minimapWrapper.isVisible) minimapWrapper.height + HudStyle.points(8f) else GAP)
             return@with
         }
         minimapWrapper.setPosition(GAP, GAP)

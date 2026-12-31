@@ -26,8 +26,15 @@ class IdleUnitButton (
     val image = ImageGetter.getImage("OtherIcons/BackArrow")
 
     private val compactButton = compact
-    private val face = if (compact) HudStyle.label(if (previous) "◀" else "▶", 11f, HudStyle.woodQuiet,
-        translate = false) else image
+    private val face = if (compact) ImageGetter.getImage("OtherIcons/BackArrow").apply {
+        val size = HudStyle.points(12f)
+        setSize(size, size)
+        if (!previous) {
+            setOrigin(Align.center)
+            rotateBy(180f)
+        }
+        color = HudStyle.woodQuiet
+    } else image
 
     init {
         val imageSize = 25f
@@ -38,7 +45,8 @@ class IdleUnitButton (
         }
         touchable = Touchable.enabled
         if (compact) {
-            add(face).center()
+            val size = HudStyle.points(12f)
+            add(face).size(size).center()
             hover(this, if (previous) "The unit before" else "The next unit")
         } else add(image).size(imageSize).pad(10f,20f)
         enable()

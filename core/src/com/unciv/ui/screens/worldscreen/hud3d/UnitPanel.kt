@@ -247,16 +247,16 @@ internal class UnitPanel(
                 "[${moveParts[0]}] of [${moveParts[1]}] moves".tr(hideIcons = true)
             else unit.getMovementString()
             val entry = Table().apply {
-                add(ring).size(p(72f)).row()
-                add(HudStyle.label(moveLabel, 14.5f, translate = false).apply {
+                add(ring).size(p(70f)).row()
+                add(HudStyle.label(moveLabel, 13.5f, translate = false).apply {
                     setAlignment(Align.center)
                     setEllipsis(true)
-                }).width(p(88f)).minWidth(0f).height(p(20f)).padTop(p(1f)).padBottom(p(3f))
+                }).width(p(86f)).minWidth(0f).height(p(20f)).padTop(p(2f)).padBottom(p(2f))
             }
-            roster.add(entry).width(p(90f)).height(p(98f))
+            roster.add(entry).width(p(92f)).height(p(98f)).pad(0f, p(2f), 0f, p(2f))
         }
         val well = Well().apply {
-            pad(p(2f), p(8f), p(2f), p(8f))
+            pad(p(2f), p(4f), p(2f), p(4f))
             if (units.size > 3) add(Across(roster)).grow() else add(roster).grow()
         }
         place(well, 8f, 36f, 288f, 104f)

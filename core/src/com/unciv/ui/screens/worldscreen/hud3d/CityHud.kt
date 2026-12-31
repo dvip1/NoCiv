@@ -316,7 +316,8 @@ internal class CityHud(
                     return false
                 }
             })
-            add(scroll).grow().pad(p(4f), 0f, p(8f), p(6f))
+            add(scroll).grow().pad(p(4f), 0f, p(14f), p(6f))
+            clip = true
         }
         listStrip.setBounds(p(44f), listTop - listH, p(312f), listH)
         panelGroup.addActor(listStrip)
@@ -364,13 +365,23 @@ internal class CityHud(
             val nextCity = cities[(idx + 1) % cities.size]
             val prevBtn = Button(Button.ButtonStyle()).apply {
                 name = "city-prev"
-                add(HudStyle.label("◀", 15f, HudStyle.woodText, medium = true, translate = false))
+                val arrow = ImageGetter.getImage("OtherIcons/BackArrow").apply {
+                    setSize(p(13f), p(13f))
+                    color = HudStyle.woodQuiet
+                }
+                add(arrow).size(p(13f))
                 onActivation(UncivSound.Paper) { cityScreen.page(-1) }
                 hover(this, prevCity.name.tr(hideIcons = true))
             }
             val nextBtn = Button(Button.ButtonStyle()).apply {
                 name = "city-next"
-                add(HudStyle.label("▶", 15f, HudStyle.woodText, medium = true, translate = false))
+                val arrow = ImageGetter.getImage("OtherIcons/BackArrow").apply {
+                    setSize(p(13f), p(13f))
+                    setOrigin(Align.center)
+                    rotateBy(180f)
+                    color = HudStyle.woodQuiet
+                }
+                add(arrow).size(p(13f))
                 onActivation(UncivSound.Paper) { cityScreen.page(1) }
                 hover(this, nextCity.name.tr(hideIcons = true))
             }
@@ -442,7 +453,7 @@ internal class CityHud(
         val stats = cityView.getCurrentCityStats()
         val foodNet = cityView.foodForNextTurn()
         val yieldsWell = Well(plain = true).apply {
-            pad(0f, p(2f), 0f, p(2f))
+            pad(0f, p(6f), 0f, p(6f))
             touchable = Touchable.enabled
             onActivation { DetailedStatsPopup(cityScreen).open() }
         }
@@ -457,10 +468,10 @@ internal class CityHud(
         }
         for ((index, entry) in statEntries.withIndex()) {
             val (icon, text, tip) = entry
-            if (index > 0) yieldsWell.add(ImageGetter.getDot(Color.valueOf("#6a5c41"))).width(p(1.5f)).height(p(24f))
+            if (index > 0) yieldsWell.add(ImageGetter.getDot(Color.valueOf("#6a5c4177"))).width(p(1f)).height(p(20f))
             val plain = icon == YieldIcon.Food || icon == YieldIcon.Production
-            val amount = Amount(icon, text, 18f, plain = plain).apply {
-                if (icon == YieldIcon.Food && foodNet < 0) label.color = HudStyle.bad
+            val amount = Amount(icon, text, 17f, plain = plain).apply {
+                if (icon == YieldIcon.Food && foodNet < 0) label.style.fontColor = Color.valueOf("#ff9688")
                 touchable = Touchable.enabled
                 hover(this, tip)
             }
@@ -572,8 +583,9 @@ internal class CityHud(
                 else -> null
             }
             buyCost = buyStat?.let { constructions.getStatBuyCost(c, it) }
-            canAffordBuy = buyStat != null && buyCost != null && cityScreen.canChangeState &&
-                constructions.isConstructionPurchaseAllowed(c, buyStat, buyCost)
+            val availableCurrency = buyStat?.let { cityView.getStatReserve(it) } ?: 0
+            canAffordBuy = buyStat != null && buyCost != null && availableCurrency >= buyCost &&
+                cityScreen.canChangeState && constructions.isConstructionPurchaseAllowed(c, buyStat, buyCost)
         } else {
             buyStat = null
             buyCost = null
@@ -609,7 +621,7 @@ internal class CityHud(
                 buyStat != null && buyCost != null -> {
                     val icon = if (buyStat == Stat.Faith) YieldIcon.Faith else YieldIcon.Gold
                     val color = when {
-                        !canAffordBuy -> Color.valueOf("#b8645a")
+                        !canAffordBuy -> HudStyle.bad
                         buyStat == Stat.Faith -> HudStyle.faith
                         else -> HudStyle.gold
                     }
@@ -619,7 +631,7 @@ internal class CityHud(
                         add(HudStyle.label(buyCost.tr(), 15f, color, medium = true, translate = false))
                     }
                 }
-                else -> HudStyle.label("Can only be built", 14.5f, HudStyle.off).apply { setEllipsis(true) }
+                else -> HudStyle.label("Can only be built", 14.5f, Color.valueOf("#9aa5ad")).apply { setEllipsis(true) }
             }
         } else {
             val subText = when {
@@ -780,9 +792,9 @@ internal class CityHud(
                         cityScreen.updateSync()
                     }
                 }.apply { name = "city-focus-$iconKey" }
-                discRow.add(disc).size(p(35f)).padRight(p(4f))
+                discRow.add(disc).size(p(33f)).padRight(p(5f))
             }
-            add(discRow).left()
+            add(discRow).left().padLeft(p(4f))
         }
         list.add(focusBlock).width(width).left().row()
 
@@ -824,7 +836,7 @@ internal class CityHud(
                     words.add(HudStyle.label(gpName.tr(hideIcons = true), 16.5f, HudStyle.text, medium = true, translate = false).apply {
                         setEllipsis(true)
                     }).growX().minWidth(0f).left().row()
-                    words.add(HudStyle.label("$have / $need (+$perTurn)", 14.5f, HudStyle.quiet, translate = false)).left()
+                    words.add(HudStyle.label("$have / $need (+$perTurn)", 14.5f, Color.valueOf("#b6c0c8"), translate = false)).left()
                     line.add(words).growX().minWidth(0f)
                     add(line).grow().row()
                     if (index < gpp.allNames.size - 1) add(ImageGetter.getDot(Color.valueOf("#8f816366"))).growX().height(p(1f)).padLeft(p(54f))
@@ -1209,7 +1221,13 @@ internal class CityHud(
 
             if (cityScreen.canCityBeChanged()) {
                 val upBtn = Button(Button.ButtonStyle()).apply {
-                    add(HudStyle.label("▲", 11f, Color.valueOf("#a89a78"), translate = false))
+                    val arrow = ImageGetter.getImage("OtherIcons/BackArrow").apply {
+                        setSize(p(13f), p(13f))
+                        setOrigin(Align.center)
+                        rotateBy(-90f)
+                        color = Color.valueOf("#d8c59e")
+                    }
+                    add(arrow).size(p(13f))
                     onClickSuppressive {
                         if (cityView.tryMoveEntry(index, index - 1)) {
                             SoundPlayer.play(UncivSound.Click)
@@ -1219,7 +1237,7 @@ internal class CityHud(
                     }
                     hover(this, "Move up")
                 }
-                row.add(upBtn).size(p(20f)).padRight(p(4f))
+                row.add(upBtn).size(p(24f)).padRight(p(4f))
 
                 val removeBtn = Disc("out-steel", 25f, "OtherIcons/Close", "Take it out") {
                     SoundPlayer.play(UncivSound.Click)
@@ -1275,7 +1293,7 @@ internal class CityHud(
             wellContent.addActor(yields)
 
             val balanceText = if (price > gold) "[${price - gold}] gold missing".tr() else "[${gold - price}] gold left after that".tr()
-            val balanceColor = if (price > gold) HudStyle.bad else HudStyle.quiet
+            val balanceColor = if (price > gold) HudStyle.bad else Color.valueOf("#b6c0c8")
             val balanceLabel = HudStyle.label(balanceText, 14.5f, balanceColor, translate = false).apply { setEllipsis(true) }
             balanceLabel.setBounds(p(118f), p(96f - 67f - 22f), p(208f), p(22f))
             wellContent.addActor(balanceLabel)
@@ -1312,10 +1330,9 @@ internal class CityHud(
         ordersGroup.clearChildren()
         val panelLeft = stageW - p(352f)
         val startX = panelLeft - p(194f)
-        val y = p(6f)
-        val onWorked = mode == Mode.Build || mode == Mode.Buy || mode == Mode.Queue
+        val y = p(12f)
         val discs = listOf(
-            Triple(if (onWorked) "tile-on" else "worked-blue", "Citizens on the land", Mode.Build),
+            Triple("worked-blue", "Citizens on the land", Mode.Build),
             Triple(if (mode == Mode.Land) "land-on" else "land-blue", "Buy land", Mode.Land),
             Triple(if (mode == Mode.Specialists) "specialists-on" else "specialists-blue", "Specialists and buildings", Mode.Specialists),
         )
@@ -1341,8 +1358,7 @@ internal class CityHud(
         val free = cityView.getFreePopulation()
         if (free <= 0) return
         val panelLeft = stageW - p(352f)
-        val badge = Table().apply {
-            background = prototypePatch("key-dark") ?: PanelShape.Note.create()
+        val badge = Board().apply {
             pad(0f, p(10f), 0f, p(12f))
             touchable = Touchable.enabled
             val heads = Group().apply {

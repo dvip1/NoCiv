@@ -243,11 +243,11 @@ class ImprovementDrawer(
                 val lineText = if (civ.isPlannedToBeResearched(report.researchableTech!!.name))
                     "Researching [$techName]".tr(hideIcons = true)
                 else "Learn [$techName] first".tr(hideIcons = true)
-                HudStyle.label(lineText, 14.5f, HudStyle.off, translate = false).apply { setEllipsis(true) }
+                HudStyle.label(lineText, 14.5f, Color.valueOf("#a6b0b8"), translate = false).apply { setEllipsis(true) }
             }
             locked -> {
                 val reason = report.reasons.firstOrNull()?.tr(hideIcons = true) ?: ""
-                HudStyle.label(reason, 14.5f, HudStyle.off, translate = false).apply { setEllipsis(true) }
+                HudStyle.label(reason, 14.5f, Color.valueOf("#a6b0b8"), translate = false).apply { setEllipsis(true) }
             }
             else -> buildPrototypeChange(diffStats, resource?.takeIf { it.isImprovedBy(improvement.name) }?.name,
                 improvement, onBone = isCurrent)
@@ -259,15 +259,15 @@ class ImprovementDrawer(
             val turnsLabel = if (totalTurns == 1) "1 turn".tr() else "[$totalTurns] turns".tr()
             val turnsColor = when {
                 isCurrent -> Color.valueOf("#5c4f38")
-                locked -> HudStyle.off
-                else -> HudStyle.quiet
+                locked -> Color.valueOf("#9ba6ae")
+                else -> Color.valueOf("#c2cbd2")
             }
             line.add(HudStyle.label(turnsLabel, 14.5f, turnsColor, translate = false)).padLeft(p(6f)).padRight(p(10f))
         }
 
         button.add(line).grow().row()
         if (!last) {
-            button.add(ImageGetter.getDot(Color.valueOf("#8f816366"))).growX().height(p(1f)).padLeft(p(58f))
+            button.add(ImageGetter.getDot(Color.valueOf("#8f816399"))).growX().height(p(1f)).padLeft(p(58f))
         }
 
         val clickable = isCurrent || (canBuild && canAct) || report.researchableTech != null

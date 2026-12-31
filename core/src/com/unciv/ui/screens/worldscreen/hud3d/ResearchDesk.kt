@@ -54,21 +54,22 @@ internal class ResearchDesk(
         const val TILE_W = 204f
         const val TILE_H = 60f
         const val DX = 253f
-        const val DY = 71f
+        const val DY = 69.5f
         const val X0 = 34f
-        const val Y0 = 46f
+        const val Y0 = 42f
         const val ERA_H = 30f
 
         val WIRE_DIM = Color.valueOf("#6b5d42")
         val WIRE_LIT = Color.valueOf("#c9b283")
         val WIRE_PATH = Color.valueOf("#ffd98a")
-        val LATER_TEXT = Color.valueOf("#9aa4ab")
-        val LATER_ICON = Color.valueOf("#7d8a93")
+        val LATER_TEXT = Color.valueOf("#8b959d")
+        val LATER_ICON = Color.valueOf("#6d7a82")
+        val LATER_TIME = Color.valueOf("#758088")
         val OPEN_ICON = Color.valueOf("#c3d3de")
         val ERA_TEXT = Color.valueOf("#e6dcc4")
         val DIVIDER_TOP = Color.valueOf("#8f8163")
         val DIVIDER_BOTTOM = Color.valueOf("#8f816322")
-        val LATER_TILE_TINT = Color.valueOf("#d6d6d6")
+        val LATER_TILE_TINT = Color.valueOf("#c4c6ca")
     }
 
     private enum class TechState { Known, Now, Open, Later }
@@ -93,7 +94,7 @@ internal class ResearchDesk(
     private val maxCol = allTechs.maxOfOrNull { it.column!!.columnNumber } ?: 0
     private val maxRow = max(10, allTechs.maxOfOrNull { it.row } ?: 10)
     private val treePtsW = X0 + (maxCol + 1) * DX + 28f
-    private val treePtsH = max(749f, Y0 + (maxRow - 1) * DY + TILE_H + 4f)
+    private val treePtsH = max(742f, Y0 + (maxRow - 1) * DY + TILE_H + 14f)
 
     private val treeGroup = Group().apply {
         isTransform = false
@@ -128,6 +129,7 @@ internal class ResearchDesk(
         val initialScroll = computeInitialScroll(initialCenter)
         scrollPane = Across(treeGroup, initialScroll).apply {
             setScrollingDisabled(false, maxRow <= 10)
+            setScrollbarsOnTop(false)
         }
 
         val title = if (freeTechPick) "Choose a free technology" else "Research"
@@ -401,14 +403,19 @@ internal class ResearchDesk(
             else -> HudStyle.text
         }
         val titleText = tech.name.tr(hideIcons = true)
-        val titleLabel = HudStyle.label(titleText, 16.5f, titleColor, medium = true, translate = false).apply {
+        val titleRightMargin = when {
+            step != null -> 22f
+            state == TechState.Known -> 12f
+            else -> 10f
+        }
+        val titleLabel = HudStyle.label(titleText, if (state == TechState.Known) 16f else 16.5f, titleColor, medium = true, translate = false).apply {
             touchable = Touchable.disabled
             setEllipsis(true)
             setAlignment(Align.left)
             if (state == TechState.Known) {
-                setBounds(p(59f), 0f, p(TILE_W - 68f), p(TILE_H))
+                setBounds(p(59f), 0f, p(TILE_W - 59f - titleRightMargin), p(TILE_H))
             } else {
-                setBounds(p(59f), p(31f), p(TILE_W - 68f), p(23f))
+                setBounds(p(59f), p(31f), p(TILE_W - 59f - titleRightMargin), p(23f))
             }
         }
         tile.addActor(titleLabel)
@@ -437,7 +444,11 @@ internal class ResearchDesk(
             }
 
             // Timer + turns bottom-right
-            val timeColor = if (highlighted) HudStyle.science else HudStyle.quiet
+            val timeColor = when {
+                highlighted -> HudStyle.science
+                dimmed -> LATER_TIME
+                else -> HudStyle.quiet
+            }
             val turnsText = turnsByTech[tech.name] ?: ""
             val timeRow = Table().apply {
                 right()
@@ -452,7 +463,7 @@ internal class ResearchDesk(
         // Gold step medal at top-right corner when part of a multi-step path
         if (step != null) {
             tile.addActor(stepMedal(step).apply {
-                setPosition(p(TILE_W - 19f), p(TILE_H - 19f))
+                setPosition(p(TILE_W - 14f), p(TILE_H - 13f))
             })
         }
 

@@ -15,9 +15,10 @@
 - Rebuilt the desktop city screen (`CityHud`) with the right walnut/dark-slate panel, growth emblem ring, 6-yield bar, Build/Buy/Queue/Specialists/Land modes, citizen focus discs, building detail & sell board, live minimap shelf, and prototype map citizen discs and tile purchase badges.
 - Rebuilt Research (`ResearchDesk`) and Policies (`PoliciesDesk`) on framed leather and violet-leather desks with era header strips, brass prerequisite wires, painted/relief portraits, flat unlock icons, gold path step medals, luminous adopted/ready rims, quiet-branch walnut overlays, and the bottom ChoiceBar.
 - Verified Research and Policies at 1600 × 900, 1280 × 720, `--stress` and `--late` with zero failures.
+- Reviewed Steps 3–5 pairs with a fresh visual reviewer and fixed every UI finding: promotion descriptions now wrap cleanly without truncation, unit/city cycling and queue-reorder arrows use crisp vector icons, World Tracker turn counts have generous right margin, unaffordable Buy-mode rows dim with red cost, negative food uses legible coral text, the idle-citizen badge sits on a walnut board, Research step medals clear tech titles while locked techs dim properly, and Policies 5-column labels fit without collisions with aligned "With all five" baselines and brass quiet-row medallions.
 - Reviewed seven map pairs with a fresh visual reviewer. The revision adds a news rail, tighter city plaques, a muted cartographic palette and darker parchment. The minimaps still lack the prototype's etched compass and trapezoidal viewport.
-- Kept the map's existing visible-territory and movement marks, Golden Age land lighting, and standard Settler founding via the Found City order disc (without a map-projected floating Found button).
-- The map uses current visibility for foreign territory on the inset and world map. Explored terrain remains visible. A fresh visual review of steps 3–5 and step 6 (turn start, events, small windows) are next.
+- Kept the map's existing visible-territory, movement, attack, and city-border renderer overlays, Golden Age land lighting, and standard Settler founding via the Found City order disc (without touching `renderer-3d`).
+- The map uses current visibility for foreign territory on the inset and world map. Explored terrain remains visible. Step 6 (turn start, events, small windows) is next.
 - No questions for the owner at this point.
 
 The owner likes the look of the prototype. This branch (`redesign`) builds it into the game, screen by screen. It is not part of the next release and is only merged when the owner says so.
@@ -39,8 +40,8 @@ To click through it: `cd prototype && python3 server.py`, then http://localhost:
 
 *Whoever works on this keeps this part up to date with every commit, so that anybody can go on from here.*
 
-- **Now:** steps 0–5 are implemented. [Research](redesign/research.jpg), [path](redesign/research-path.jpg), [policies](redesign/policies.jpg), [ready](redesign/policies-ready.jpg), and [later](redesign/policies-later.jpg).
-- **Next:** fresh visual review of steps 3–5, then step 6 (turn start, events, small windows).
+- **Now:** steps 0–5 are implemented and visually reviewed. [Research](redesign/research.jpg), [path](redesign/research-path.jpg), [policies](redesign/policies.jpg), [ready](redesign/policies-ready.jpg), and [later](redesign/policies-later.jpg).
+- **Next:** step 6, turn start, events, and small windows.
 
 ## How to work
 

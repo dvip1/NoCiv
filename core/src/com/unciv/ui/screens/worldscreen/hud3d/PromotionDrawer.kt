@@ -54,7 +54,7 @@ class PromotionDrawer(
         }
     }
 
-    override fun prototypePreferredHeightPoints(): Float = 104f + max(1, prototypeRowCount) * 62f
+    override fun prototypePreferredHeightPoints(): Float = 104f + max(1, prototypeRowCount) * 72f
 
     private fun canPromoteNow(): Boolean =
         worldScreen.canChangeState &&
@@ -147,7 +147,7 @@ class PromotionDrawer(
         } else {
             for ((index, node) in immediateNodes.withIndex()) {
                 rows.add(buildPrototypeRow(tree, node.promotion, last = index == immediateNodes.lastIndex))
-                    .width(p(288f)).height(p(62f)).row()
+                    .width(p(288f)).height(p(72f)).row()
             }
         }
 
@@ -203,17 +203,22 @@ class PromotionDrawer(
             setEllipsis(true)
         }).growX().minWidth(0f).left().row()
         val fullDesc = promotion.getDescription(emptyList()).tr(hideIcons = true)
-        val shortDesc = fullDesc.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
+        val shortDesc = fullDesc.lineSequence().firstOrNull { it.isNotBlank() }?.trim()
+            ?.replace("Strength when fighting in ", "in ")
+            ?.replace("Strength vs ", "vs ")
+            ?.replace("Strength when ", "when ")
+            .orEmpty()
         if (shortDesc.isNotBlank()) {
-            words.add(HudStyle.label(shortDesc, 14.5f, descColor, translate = false).apply {
-                setEllipsis(true)
-            }).growX().minWidth(0f).left().padTop(p(2f))
+            words.add(HudStyle.label(shortDesc, 14f, descColor, translate = false).apply {
+                wrap = true
+                setAlignment(Align.left)
+            }).growX().minWidth(0f).left().padTop(p(1f))
         }
         line.add(words).growX().minWidth(0f).padRight(p(10f))
 
         button.add(line).grow().row()
         if (!last) {
-            button.add(ImageGetter.getDot(Color.valueOf("#8f816366"))).growX().height(p(1f)).padLeft(p(62f))
+            button.add(ImageGetter.getDot(Color.valueOf("#8f816399"))).growX().height(p(1f)).padLeft(p(62f))
         }
 
         if (!isSelected) {

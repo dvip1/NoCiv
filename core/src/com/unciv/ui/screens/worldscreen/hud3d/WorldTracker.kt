@@ -107,14 +107,14 @@ internal class WorldTracker(private val world: WorldScreen) : Table() {
 
     private fun row(material: Material, picture: Round, title: Label, turns: Label?, details: Table, action: () -> Unit) =
         Well(material).apply {
-            pad(0f, p(16f), 0f, p(-5f))
-            add(picture).size(picture.width, picture.height).padRight(p(1f))
+            pad(0f, p(8f), 0f, p(12f))
+            add(picture).size(picture.width, picture.height).padRight(p(4f))
             add(Table().apply {
-                add(title).growX().left()
-                if (turns != null) add(turns).right().padLeft(p(6f))
+                add(title).growX().minWidth(0f).left()
+                if (turns != null) add(turns).right().padLeft(p(8f))
                 row()
                 add(details).colspan(2).left().padTop(p(8f))
-            }).growX()
+            }).growX().minWidth(0f)
             touchable = Touchable.enabled
             onActivation(action)
         }
