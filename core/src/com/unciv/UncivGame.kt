@@ -226,7 +226,7 @@ open class UncivGame(val isConsoleMode: Boolean = false) : Game(), PlatformSpeci
         withGLContext {
             // this is not merged with the below GL context block so that our loading screen gets a chance to show - otherwise
             // we do it all in one swoop on the same thread and the application just "freezes" without loading screen for the duration.
-            loadingScreen = LoadingScreen(getScreen())
+            loadingScreen = LoadingScreen(getScreen(), keepCurrentScreen = isSameViewingCiv && !callFromLoadScreen)
             setScreen(loadingScreen)
             Gdx.input.inputProcessor = null // It's just been set by setScreen, so unset it to avoid ANRs while loading
         }

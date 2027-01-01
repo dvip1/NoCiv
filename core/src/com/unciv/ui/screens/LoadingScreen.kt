@@ -15,14 +15,15 @@ import com.unciv.ui.screens.worldscreen.hud3d.LoadingDesk
 
 /** A loading screen that creates a screenshot of the current screen and adds a "Loading..." popup on top of that */
 class LoadingScreen(
-    previousScreen: BaseScreen? = null
+    previousScreen: BaseScreen? = null,
+    keepCurrentScreen: Boolean = false
 ) : BaseScreen() {
     private val screenshot: Texture?
     private var loadingPopup: LoadingPopup? = null
     private var prototypeDesk: LoadingDesk? = null
 
     init {
-        if (HudStyle.active) {
+        if (HudStyle.active && !keepCurrentScreen) {
             screenshot = null
             val desk = LoadingDesk(stage.width, stage.height, previousScreen)
             prototypeDesk = desk
