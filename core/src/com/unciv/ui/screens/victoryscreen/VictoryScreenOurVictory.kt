@@ -89,7 +89,7 @@ class VictoryScreenOurVictory(
         return table
     }
 
-    private fun getMilestoneAction(milestone: Milestone, playerCiv: Civilization, spaceshipPartKey: String?): (() -> Unit)? {
+    internal fun getMilestoneAction(milestone: Milestone, playerCiv: Civilization, spaceshipPartKey: String?): (() -> Unit)? {
         val type = milestone.type ?: return null
         val ruleset = playerCiv.gameInfo.ruleset
         val isSpectator = worldScreen.viewingCiv.isSpectator

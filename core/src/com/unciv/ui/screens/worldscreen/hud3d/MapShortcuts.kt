@@ -6,7 +6,6 @@ import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Image
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.utils.Align
-import com.unciv.logic.city.GreatPersonPointsBreakdown
 import com.unciv.logic.civilization.Notification
 import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.civilization.diplomacy.DiplomacyFlags
@@ -16,8 +15,6 @@ import com.unciv.ui.components.input.KeyboardBinding
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onRightClick
-import com.unciv.ui.screens.cityscreen.CityScreen
-import com.unciv.ui.screens.cityscreen.GreatPersonPointsBreakdownPopup
 import com.unciv.ui.screens.diplomacyscreen.DiplomacyScreen
 import com.unciv.ui.screens.espionage.EspionageScreen
 import com.unciv.ui.screens.overviewscreen.EmpireOverviewCategories
@@ -271,11 +268,7 @@ internal class MapSide(private val world: WorldScreen) : Group() {
         }
         link("Victory", Thing.create(Thing.Kind.Victory, "Victory", 40f)) { world.game.pushScreen { VictoryScreen(world) } }
         link("Great people", Thing.create(Thing.Kind.Unit, "Great Artist", 40f)) {
-            val capital = world.selectedCiv.getCapital() ?: return@link
-            val view = world.selectedGameView.getCityView(capital)
-            world.game.pushScreen(onScreenCreated = { city ->
-                GreatPersonPointsBreakdownPopup(city, GreatPersonPointsBreakdown(capital), null)
-            }) { CityScreen(view) }
+            world.game.pushScreen { GreatPeopleProgressScreen(world, world.selectedCiv) }
         }
         if (world.gameInfo.isEspionageEnabled()) link("Spies", Thing.create(Thing.Kind.Other, "Spy_White", 40f), ::openSpies)
         link("World map", Thing.create(Thing.Kind.Tech, "Globalization", 40f)) { world.minimapWrapper.openWorldMap() }

@@ -24,8 +24,14 @@ internal class Medal(words: String, picture: Actor, size: Float, lines: List<Str
         if (!held) hollow.add(Table().apply { add(picture).size(HudStyle.points(size)) })
         add(hollow).size(HudStyle.points(size + 10f)).row()
         val color = when { reason != null -> HudStyle.off; held -> HudStyle.gold; else -> HudStyle.text }
-        add(HudStyle.label(words, 18f, color, medium = true)).padTop(HudStyle.points(10f)).row()
-        for (line in lines) add(HudStyle.label(line, 16f, color).apply { setAlignment(Align.center); wrap = true }).growX().row()
+        val textColor = when { reason != null -> HudStyle.off; else -> Color.valueOf("#d5dadd") }
+        add(HudStyle.label(words, 18f, color, medium = true, translate = false).apply {
+            setAlignment(Align.center)
+            wrap = true
+        }).growX().padTop(HudStyle.points(10f)).row()
+        for (line in lines) {
+            add(wordsLine(line, 15.5f, textColor, Align.center, iconSize = 16f)).growX().padTop(HudStyle.points(2f)).row()
+        }
         if (reason != null) setBlockedReason(reason)
         onActivation(action)
     }

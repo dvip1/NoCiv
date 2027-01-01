@@ -8,6 +8,9 @@ import com.unciv.models.translations.tr
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.input.onDoubleClick
 import com.unciv.ui.images.ImageGetter
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.MenuFrame
+import com.unciv.ui.screens.worldscreen.hud3d.VoteDesk
 
 class DiplomaticVotePickerScreen(private val votingCiv: Civilization) : PickerScreen() {
     private var chosenCiv: String? = null
@@ -34,6 +37,14 @@ class DiplomaticVotePickerScreen(private val votingCiv: Civilization) : PickerSc
         )
 
         rightSideButton.onClick(UncivSound.Chimes, ::voteAndClose)
+        if (HudStyle.active && MenuFrame.isFor(this)) {
+            pickerPane.remove()
+            stage.addActor(VoteDesk(game.worldScreen, votingCiv, onClose = { game.popScreen() }) { civ ->
+                chosenCiv = civ
+                com.unciv.ui.audio.SoundPlayer.play(UncivSound.Chimes)
+                voteAndClose()
+            })
+        }
     }
 
     private fun voteAndClose() {

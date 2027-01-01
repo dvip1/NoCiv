@@ -28,6 +28,13 @@ internal object Thing {
     fun painting(kind: Kind, name: String): String? {
         val custom = own[kind]?.get(name)?.let { "pictures/$it" }
         if (custom != null && InterfaceArt.region(custom) != null) return custom
+        if (kind == Kind.Belief) {
+            if (name == "Ancestor Worship" && InterfaceArt.region("pictures/shrine") != null) return "pictures/shrine"
+            "culture/belief/$name".takeIf { InterfaceArt.region(it) != null }?.let { return it }
+        }
+        if (kind == Kind.Unit) {
+            "culture/person/$name".takeIf { InterfaceArt.region(it) != null }?.let { return it }
+        }
         if (kind == Kind.Policy) {
             "culture/policy/$name".takeIf { InterfaceArt.region(it) != null }?.let { return it }
         }
@@ -62,6 +69,21 @@ internal object Thing {
                 if (off) color = Color.valueOf("#565b61")
             }
             else -> Round(picture, fallback, size, off)
+        }
+        if (tip != null) actor.touchable = Touchable.enabled
+        hover(actor, tip)
+        return actor
+    }
+
+    fun reliefActor(kind: Kind, name: String, size: Float = 50f, off: Boolean = false, tip: String? = null): Actor {
+        val reliefIcon = relief(kind, name)
+        val actor = if (reliefIcon != null) {
+            Image(reliefIcon, Scaling.fit).apply {
+                setSize(HudStyle.points(size), HudStyle.points(size))
+                if (off) color = Color.valueOf("#565b61")
+            }
+        } else {
+            create(kind, name, size, off)
         }
         if (tip != null) actor.touchable = Touchable.enabled
         hover(actor, tip)

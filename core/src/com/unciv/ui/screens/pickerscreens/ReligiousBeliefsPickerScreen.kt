@@ -10,6 +10,10 @@ import com.unciv.logic.civilization.managers.ReligionState
 import com.unciv.logic.map.mapunit.actions.UnitActionProblems
 import com.unciv.models.Counter
 import com.unciv.models.Religion
+import com.unciv.models.UncivSound
+import com.unciv.ui.audio.SoundPlayer
+import com.unciv.ui.screens.worldscreen.hud3d.FoundReligionDesk
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 import com.unciv.models.ruleset.Belief
 import com.unciv.models.ruleset.BeliefType
 import com.unciv.models.ruleset.unique.GameContext
@@ -30,7 +34,7 @@ import com.unciv.ui.popups.AskTextPopup
 class ReligiousBeliefsPickerScreen (
     choosingCiv: Civilization,
     numberOfBeliefsCanChoose: Counter<BeliefType>,
-    pickIconAndName: Boolean
+    private val pickIconAndName: Boolean
 ): ReligionPickerScreenCommon(choosingCiv, disableScroll = true) {
     // Roughly follows the layout of the original (although I am not very good at UI designing, so please improve this)
 
@@ -59,6 +63,43 @@ class ReligiousBeliefsPickerScreen (
         ?: Religion("None", gameInfo, choosingCiv, gameInfo.turns)
 
     init {
+        if (HudStyle.active) buildDesk() else buildLegacy()
+    }
+
+    private fun buildDesk() {
+        pickerPane.remove()
+        if (!pickIconAndName) {
+            religionName = currentReligion.name
+            displayName = currentReligion.getReligionDisplayName()
+        }
+        stage.addActor(FoundReligionDesk(
+            this, choosingCiv, pickIconAndName, ruleset.religions.toList(),
+            currentReligion.getAllBeliefsOrdered().toList(),
+            beliefsToChoose.map { entry -> FoundReligionDesk.Slot(entry.type) { entry.belief } },
+            listBeliefs = ::availableBeliefs,
+            unavailable = ::getBeliefProblem,
+            getSign = { religionName },
+            getName = { displayName },
+            setSign = { sign -> religionName = sign; displayName = sign },
+            chooseBelief = { index, belief -> beliefsToChoose[index].belief = belief },
+            rename = { refresh ->
+                openRenamePopup {
+                    displayName = it
+                    refresh()
+                }
+            },
+            confirm = {
+                val manager = choosingCiv.religionManager
+                SoundPlayer.play(UncivSound.Choir)
+                if (manager.religionState == ReligionState.FoundingReligion)
+                    manager.foundReligion(displayName!!, religionName!!)
+                manager.chooseBeliefs(beliefsToChoose.map { it.belief!! }, manager.usingFreeBeliefs())
+                game.popScreen()
+            }
+        ))
+    }
+
+    private fun buildLegacy() {
         leftChosenBeliefs.defaults().right().pad(10f).fillX()
         rightBeliefsToChoose.defaults().left().pad(10f).fillX()
 
@@ -127,21 +168,26 @@ class ReligiousBeliefsPickerScreen (
         topReligionIcons.add(labelTable).center().pad(5f).row()
 
         changeReligionNameButton.onClick {
-            AskTextPopup(
-                this,
-                label = "Choose a name for your religion",
-                icon = ImageGetter.getReligionPortrait(religionName!!, 80f),
-                defaultText = religionName!!,
-                validate = { religionName ->
-                    religionName != Constants.noReligionName
-                    && ruleset.religions.none { it == religionName }
-                    && gameInfo.religions.none { it.value.name == religionName }
-                    && religionName != ""
-                },
-                actionOnOk = { changeDisplayedReligionName(it) }
-            ).open()
+            openRenamePopup(::changeDisplayedReligionName)
         }
         changeReligionNameButton.disable(chooseIconFirst)
+    }
+
+    private fun openRenamePopup(action: (String) -> Unit) {
+        val iconName = religionName ?: return
+        AskTextPopup(
+            this,
+            label = "Choose a name for your religion",
+            icon = ImageGetter.getReligionPortrait(iconName, 80f),
+            defaultText = displayName ?: iconName,
+            validate = { newName ->
+                newName != Constants.noReligionName
+                    && ruleset.religions.none { it == newName }
+                    && gameInfo.religions.none { it.value.name == newName }
+                    && newName.isNotBlank()
+            },
+            actionOnOk = action
+        ).open()
     }
 
     private fun setupVisibleReligionIcons() {
@@ -205,37 +251,17 @@ class ReligiousBeliefsPickerScreen (
         var selectedButtonHeight = 0f
         rightBeliefsToChoose.clear()
         rightSelection.clear()
-        val availableBeliefs = ruleset.beliefs.values
-            .filter { it.type == beliefType || beliefType == BeliefType.Any }
-
-        val civReligionManager = currentReligion.foundingCiv.religionManager
-
-        for (belief in availableBeliefs) {
+        for (belief in availableBeliefs(beliefType)) {
             val beliefButton = getBeliefButton(belief)
+            val reason = getBeliefProblem(leftButtonIndex, belief)
             when {
                 beliefsToChoose[leftButtonIndex].belief == belief -> {
                     selectedButtonY = rightBeliefsToChoose.packIfNeeded().prefHeight
                     selectedButtonHeight = beliefButton.packIfNeeded().prefHeight + 20f
                     rightSelection.switch(beliefButton)
                 }
-                beliefsToChoose.any { it.belief == belief } ||
-                        currentReligion.hasBelief(belief.name) -> {
-                    // The Belief button should be disabled because you already have it selected
-                    beliefButton.disable(greenDisableColor, "Already chosen")
-                }
-                civReligionManager.getReligionWithBelief(belief) != null
-                        && civReligionManager.getReligionWithBelief(belief) != currentReligion -> {
-                    // The Belief is not available because someone already has it
-                    beliefButton.disable(redDisableColor, "Another religion already has this belief")
-                }
-                belief.getMatchingUniques(UniqueType.OnlyAvailable, GameContext.IgnoreConditionals)
-                    .any { !it.conditionalsApply(choosingCiv.state) } ->
-                    // The Belief is blocked
-                    beliefButton.disable(redDisableColor, UnitActionProblems.notAvailableToYou)
-                belief.getMatchingUniques(UniqueType.Unavailable, choosingCiv.state).any() ->
-                    // The Belief is blocked
-                    beliefButton.disable(redDisableColor, UnitActionProblems.notAvailableToYou)
-
+                reason != null ->
+                    beliefButton.disable(if (reason == "Already chosen") greenDisableColor else redDisableColor, reason)
                 else ->
                     beliefButton.onClickSelect(rightSelection, belief) {
                         beliefsToChoose[leftButtonIndex].belief = belief
@@ -250,6 +276,21 @@ class ReligiousBeliefsPickerScreen (
         if (rightSelection.isEmpty()) return
         rightScrollPane.layout()
         rightScrollPane.scrollY = selectedButtonY - (rightScrollPane.height - selectedButtonHeight) / 2
+    }
+
+    private fun availableBeliefs(type: BeliefType) = ruleset.beliefs.values.filter { type == BeliefType.Any || it.type == type }
+
+    private fun getBeliefProblem(slot: Int, belief: Belief): String? {
+        if (beliefsToChoose[slot].belief == belief) return null
+        if (beliefsToChoose.any { it.belief == belief } || currentReligion.hasBelief(belief.name))
+            return "Already chosen"
+        val owner = currentReligion.foundingCiv.religionManager.getReligionWithBelief(belief)
+        if (owner != null && owner != currentReligion) return "Another religion already has this belief"
+        if (belief.getMatchingUniques(UniqueType.OnlyAvailable, GameContext.IgnoreConditionals)
+                .any { !it.conditionalsApply(choosingCiv.state) }
+            || belief.getMatchingUniques(UniqueType.Unavailable, choosingCiv.state).any())
+            return UnitActionProblems.notAvailableToYou
+        return null
     }
 
     private fun equalizeAllButtons(table: Table) {

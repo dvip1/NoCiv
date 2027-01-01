@@ -2,6 +2,7 @@ package com.unciv.ui.screens.victoryscreen
 
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup
 import com.badlogic.gdx.utils.Align
@@ -28,6 +29,9 @@ import com.unciv.ui.screens.newgamescreen.NewGameScreen
 import com.unciv.ui.screens.pickerscreens.PickerScreen
 import com.unciv.ui.screens.worldscreen.WorldScreen
 import com.unciv.ui.screens.worldscreen.hud3d.MenuFrame
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.VictoryDesk
+import com.unciv.ui.screens.worldscreen.hud3d.VictoryEnding
 import yairm210.purity.annotations.Readonly
 import java.util.EnumSet
 
@@ -39,6 +43,10 @@ class VictoryScreen(
     private val gameInfo = worldScreen.gameInfo
     private val playerCiv = worldScreen.selectedGameView.civView.getCiv()
     private val hasFrame = MenuFrame.isFor(this)
+    private val prototype = hasFrame && HudStyle.active
+    private var template: Actor? = null
+    private var ending: VictoryEnding? = null
+    private var ownProgress: VictoryScreenOurVictory? = null
     private val tabsHeight = (stage.height - MenuFrame.TITLE_HEIGHT - 150f - 58f).coerceAtLeast(200f)
     private val tabs = TabbedPager(
         minimumWidth = if (hasFrame) stage.width else 0f,
@@ -120,7 +128,7 @@ class VictoryScreen(
             val icon = ImageGetter.getImage("VictoryScreenIcons/${tab.name}")
             tabs.addPage(
                 tab.caption ?: tab.name,
-                tab.getContent(this),
+                tab.getContent(this).also { if (it is VictoryScreenOurVictory) ownProgress = it },
                 icon, iconSize,
                 scrollAlign = Align.topLeft,
                 shortcutKey = KeyCharAndCode(tab.key),
@@ -183,6 +191,23 @@ class VictoryScreen(
             }
             tabs.selectPage(pageNumber)
         }
+        if (prototype) {
+            val legacy = pickerPane.parent ?: pickerPane
+            fun showLegacy() {
+                legacy.isVisible = true
+                template?.isVisible = false
+            }
+            val result = gameInfo.victoryData
+            val desk = if (result != null || playerCiv.isDefeated()) {
+                VictoryEnding(worldScreen, playerCiv, result, ::showLegacy, { game.goToMainMenu() },
+                    ::startNewGame, ::continueGame).also { ending = it }
+            } else VictoryDesk(worldScreen, pageNumber == 1 || playerCiv.getEra().eraNumber >= 4,
+                { milestone, part -> ownProgress?.getMilestoneAction(milestone, playerCiv, part) },
+                ::showLegacy, { game.popScreen() })
+            legacy.isVisible = false
+            template = desk
+            stage.addActor(desk)
+        }
     }
 
     private fun displayWinner(victoryData: VictoryData) {
@@ -210,17 +235,21 @@ class VictoryScreen(
 
         rightSideButton.setText("Start new game".tr())
         rightSideButton.enable()
-        rightSideButton.onClick {
-            val newGameSetupInfo = GameSetupInfo(gameInfo)
-            newGameSetupInfo.mapParameters.reseed()
-            game.pushScreen { NewGameScreen(newGameSetupInfo) }
-        }
+        rightSideButton.onClick(action = ::startNewGame)
 
         closeButton.setText("One more turn...!".tr())
-        closeButton.onClick {
-            gameInfo.oneMoreTurnMode = true
-            game.popScreen()
-        }
+        closeButton.onClick(action = ::continueGame)
+    }
+
+    private fun startNewGame() {
+        val newGameSetupInfo = GameSetupInfo(gameInfo)
+        newGameSetupInfo.mapParameters.reseed()
+        game.pushScreen { NewGameScreen(newGameSetupInfo) }
+    }
+
+    private fun continueGame() {
+        gameInfo.oneMoreTurnMode = true
+        game.popScreen()
     }
 
     override fun show() {
@@ -230,6 +259,7 @@ class VictoryScreen(
 
     override fun dispose() {
         tabs.selectPage(-1)  // Tells Replay page to stop its timer
+        ending?.dispose()
         super.dispose()
     }
 

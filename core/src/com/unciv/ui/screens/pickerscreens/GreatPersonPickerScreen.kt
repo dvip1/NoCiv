@@ -13,13 +13,33 @@ import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.input.onClick
 import com.unciv.ui.components.input.onDoubleClick
+import com.unciv.ui.screens.basescreen.BaseScreen
+import com.unciv.ui.screens.basescreen.RecreateOnResize
 import com.unciv.ui.screens.worldscreen.WorldScreen
+import com.unciv.ui.screens.worldscreen.hud3d.FreeGreatPeopleDesk
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 
-class GreatPersonPickerScreen(val worldScreen: WorldScreen, val civInfo: Civilization) : PickerScreen() {
+class GreatPersonPickerScreen(val worldScreen: WorldScreen, val civInfo: Civilization) : PickerScreen(), RecreateOnResize {
     private var theChosenOne: BaseUnit? = null
+    private val prototypeDesk = if (HudStyle.active) FreeGreatPeopleDesk(
+        worldScreen, civInfo,
+        close = {
+            worldScreen.deferFreeGreatPersonPicker = worldScreen.hasPendingFreeGreatPerson()
+            game.popScreen()
+        },
+        onChoose = { unit -> theChosenOne = unit; confirmAction() },
+        civilopedia = ::openCivilopedia,
+    ) else null
 
     init {
         worldScreen.autoPlay.stopAutoPlay()
+        if (prototypeDesk != null) {
+            pickerPane.remove()
+            stage.addActor(prototypeDesk)
+        } else initLegacy()
+    }
+
+    private fun initLegacy() {
         closeButton.isVisible = false
         rightSideButton.setText("Choose a free great person".tr())
 
@@ -61,6 +81,8 @@ class GreatPersonPickerScreen(val worldScreen: WorldScreen, val civInfo: Civiliz
         descriptionLabel.keyShortcuts.add(KeyboardBinding.Civilopedia)
     }
 
+    override fun recreate(): BaseScreen = GreatPersonPickerScreen(worldScreen, civInfo)
+
     private fun confirmAction() {
         val chosenUnit = theChosenOne ?: return
         val currentOptions = civInfo.greatPeople.getFreeGreatPersonOptions()
@@ -72,6 +94,7 @@ class GreatPersonPickerScreen(val worldScreen: WorldScreen, val civInfo: Civiliz
             } else {
                 theChosenOne = null
                 setRightSideButtonEnabled(false)
+                prototypeDesk?.showError("Unavailable", reselect = true)
                 // Reopening rebuilds buttons if the set of available choices changed.
                 allowClose()
             }
@@ -79,6 +102,7 @@ class GreatPersonPickerScreen(val worldScreen: WorldScreen, val civInfo: Civiliz
         }
         if (civInfo.greatPeople.chooseFreeGreatPerson(chosenUnit.name) == null) {
             descriptionLabel.setText("No space to place this unit".tr())
+            prototypeDesk?.showError("No space to place this unit", reselect = false)
             allowClose()
             return
         }

@@ -11,6 +11,9 @@ import com.unciv.ui.components.input.KeyCharAndCode
 import com.unciv.ui.components.input.keyShortcuts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.images.ImageGetter
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.MenuFrame
+import com.unciv.ui.screens.worldscreen.hud3d.VoteDesk
 
 class DiplomaticVoteResultScreen(
     private val votesCast: HashMap<String, String?>,
@@ -37,15 +40,25 @@ class DiplomaticVoteResultScreen(
         descriptionLabel.setAlignment(Align.center)
         descriptionLabel.setText(winnerText.tr())
 
-        rightSideButton.onActivation(UncivSound.Click) {
+        fun continueAfterVote() {
             viewingCiv.addFlag(CivFlags.ShowDiplomaticVotingResults.name, -1)
             game.popScreen()
         }
+        rightSideButton.onActivation(UncivSound.Click, action = ::continueAfterVote)
         rightSideButton.keyShortcuts.add(KeyCharAndCode.BACK)
         rightSideButton.keyShortcuts.add(KeyCharAndCode.SPACE)
         rightSideButton.enable()
         rightSideButton.setText("Continue".tr())
         bottomTable.cells[0].minWidth(rightSideButton.prefWidth + 20f)  // center descriptionLabel
+        if (HudStyle.active && MenuFrame.isFor(this)) {
+            lateinit var desk: VoteDesk
+            desk = VoteDesk(game.worldScreen, viewingCiv, votesCast, winnerText, showDetails = {
+                desk.isVisible = false
+                pickerPane.isVisible = true
+            }, onClose = ::continueAfterVote) { continueAfterVote() }
+            pickerPane.isVisible = false
+            stage.addActor(desk)
+        }
     }
 
     private fun addVote(civ: Civilization, votesReceived: Int) {

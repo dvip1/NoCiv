@@ -1,6 +1,8 @@
 package com.unciv.ui.screens.overviewscreen
 
+import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.graphics.Color
+import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.ui.Button
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane
 import com.badlogic.gdx.scenes.scene2d.ui.Table
@@ -11,6 +13,9 @@ import com.unciv.models.ruleset.Belief
 import com.unciv.models.translations.fillPlaceholders
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.widgets.ExpanderTab
+import com.unciv.ui.components.widgets.TabbedPager
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.ReligionOverviewDesk
 import com.unciv.ui.screens.civilopediascreen.MarkupRenderer
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
@@ -38,6 +43,8 @@ class ReligionOverviewTab(
     private val statsTable = Table()
     private val beliefsTable = Table()
     private val headerTable = Table()
+    private var desk: ReligionOverviewDesk? = null
+    private var coveredPager: Actor? = null
 
     override fun getFixedContent() = headerTable
 
@@ -128,7 +135,33 @@ class ReligionOverviewTab(
         }
     }
 
+    override fun activated(index: Int, caption: String, pager: TabbedPager) {
+        if (caption.isNotEmpty()) overviewScreen.persistState.last = EmpireOverviewCategories.Religion
+        if (!HudStyle.active || desk != null) return
+        val next = ReligionOverviewDesk(overviewScreen, viewingPlayer, persistableData.selectedReligion) {
+            persistableData.selectedReligion = it
+        }
+        desk = next
+        overviewScreen.stage.addActor(next)
+        // The initial page is selected before EmpireOverviewScreen attaches its pager.
+        Gdx.app.postRunnable {
+            if (desk !== next) return@postRunnable
+            coveredPager = pager.parent?.takeIf { it != overviewScreen.stage.root } ?: pager
+            coveredPager?.isVisible = false
+            next.toFront()
+        }
+    }
+
+    override fun deactivated(index: Int, caption: String, pager: TabbedPager) {
+        desk?.remove()
+        desk = null
+        coveredPager?.isVisible = true
+        coveredPager = null
+    }
+
     override fun select(selection: String): Float? {
+        if (selection.isEmpty()) return null
+        desk?.let { it.selectReligion(selection); return null }
         persistableData.selectedReligion = selection
         loadReligionButtons()  // so the icon is "highlighted"
         loadReligion(selection)

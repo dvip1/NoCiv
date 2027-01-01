@@ -69,11 +69,11 @@ PARTS = [
     "painted/other/Science.webp", "painted/other/Culture.webp",
     "city/lock.png",
     *(f"city/land-{name}.webp" for name in ("deer", "hill", "ne", "plains", "river", "se")),
-    "relief/other/Timer.webp", "relief/other/Pencil.webp", "relief/other/Question.webp",
+    "relief/other/Timer.webp", "relief/other/Pencil.webp", "relief/other/Question.webp", "relief/other/Star.webp",
     *(f"relief/other/{name}.webp" for name in ("Score", "Options", "CityState", "Resume", "Pause", "ForwardArrow", "Cities")),
     *(f"relief/own/{name}.webp" for name in ("b17", "drawer", "zero")),
     "relief/building/The Great Library.webp",
-    "flat/other/New.webp",
+    "flat/other/New.webp", "flat/other/Star.webp",
     *(f"diplomacy/{name}.webp" for name in (
         "blade", "coins1", "coins2", "coins3", "copper", "horseshoe", "horseshoe1",
         "purse", "salt", "silk", "sword", "treaty", "tusks",
@@ -82,7 +82,7 @@ PARTS = [
 
 SEPARATE = ["maps/city.jpg", "maps/world-small.jpg",
             "font/Jost-Regular.ttf", "font/Jost-Medium.ttf", "font/OFL.txt", "pieces/minimap.png",
-            "start/desk.jpg", "start/name.png", "start/near.jpg",
+            "start/desk.jpg", "start/name.png", "start/near.jpg", "victory/wreath.png",
             *(f"outside/views/{name}.jpg" for name in ("america", "soldiers", "greece")),
             *(f"clock/{gold}{face}.png" for gold in ("", "gold-") for face in ("build", "alert", "next")),
             *(f"moments/{name}.jpg" for name in ("bronze", "library", "classical", "captured", "ruins", "nile", "first"))]
@@ -97,6 +97,13 @@ SEPARATE_WEBP_PNG = [
     "outside/drawer.webp",
     "outside/dial.webp",
     "outside/knob.webp",
+    "empire/letter.webp",
+]
+
+SEPARATE_WEBP_JPG = [
+    "victory/won.webp",
+    "victory/lost.webp",
+    "empire/desk.webp",
 ]
 
 
@@ -112,7 +119,7 @@ def load(path):
         bitmap.thumbnail((256, 256), Image.Resampling.LANCZOS)
     elif name.startswith(("discs/", "goods/", "pictures/", "painted/unit/", "moments/")):
         bitmap.thumbnail((144, 144), Image.Resampling.LANCZOS)
-    elif name.startswith(("relief/building/", "relief/tech/", "relief/policy/")):
+    elif name.startswith(("relief/building/", "relief/tech/", "relief/policy/", "relief/unit/", "relief/resource/")):
         bitmap.thumbnail((96, 96), Image.Resampling.LANCZOS)
     elif name.startswith(("painted/", "culture/", "relief/", "city/")):
         bitmap.thumbnail((128, 128), Image.Resampling.LANCZOS)
@@ -179,21 +186,22 @@ def main():
     for glob in (
         "nations/*.png", "goods/*.png", "discs/show-*.png", "discs/focus-*.png", "symbols/unit-*.png",
         "painted/improvement/*.webp", "painted/unit/*.webp", "painted/building/*.webp", "relief/promotion/*.webp",
-        "painted/tech/*.webp", "culture/policy/*.webp", "painted/resource/*.webp",
+        "painted/tech/*.webp", "culture/policy/*.webp", "culture/belief/*.webp", "culture/person/*.webp",
+        "painted/resource/*.webp", "relief/religion/*.webp", "relief/branch/*.webp", "relief/citystate/*.webp",
+        "relief/unit/*.webp", "relief/resource/*.webp",
         "flat/unit/*.webp", "flat/building/*.webp", "flat/improvement/*.webp", "flat/resource/*.webp",
         "flat/citystate/*.webp", "flat/nation/*.webp", "relief/victory/*.webp",
         "ground/*.webp", "ground/resource/*.webp", "ground/improvement/*.webp",
     ):
         paths.extend(sorted(ART.glob(glob)))
+    for opt in ("relief/other/Trade.webp", "relief/other/Citizens.webp"):
+        if (ART / opt).exists():
+            paths.append(ART / opt)
+    culture_beliefs = {p.stem for p in (ART / "culture/belief").glob("*.webp")}
+    for path in sorted((ART / "painted/belief").glob("*.webp")):
+        if path.stem not in culture_beliefs:
+            paths.append(path)
     paths.append(ART / "flat/other/Timer.webp")
-    painted_units = {p.stem for p in (ART / "painted/unit").glob("*.webp")}
-    for path in sorted((ART / "relief/unit").glob("*.webp")):
-        if path.stem not in painted_units:
-            paths.append(path)
-    painted_resources = {p.stem for p in (ART / "painted/resource").glob("*.webp")}
-    for path in sorted((ART / "relief/resource").glob("*.webp")):
-        if path.stem not in painted_resources:
-            paths.append(path)
     painted_improvements = {p.stem for p in (ART / "painted/improvement").glob("*.webp")}
     for path in sorted((ART / "relief/improvement").glob("*.webp")):
         if path.stem not in painted_improvements:
@@ -243,7 +251,18 @@ def main():
                 rgba.thumbnail((510, 900), Image.Resampling.LANCZOS)
             elif target.name.startswith("scales-"):
                 rgba.thumbnail((1020, 750), Image.Resampling.LANCZOS)
+            elif target.name == "paper.png":
+                rgba.thumbnail((760, 760), Image.Resampling.LANCZOS)
+            elif target.name == "letter.png":
+                rgba.thumbnail((320, 220), Image.Resampling.LANCZOS)
             rgba.save(target, optimize=True)
+    for name in SEPARATE_WEBP_JPG:
+        target = (DESTINATION / Path(name)).with_suffix(".jpg")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with Image.open(ART / name) as img:
+            rgb = img.convert("RGB")
+            rgb.thumbnail((1600, 900), Image.Resampling.LANCZOS)
+            rgb.save(target, quality=88, optimize=True)
 
 
 if __name__ == "__main__":

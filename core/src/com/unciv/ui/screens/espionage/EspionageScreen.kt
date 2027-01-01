@@ -38,6 +38,7 @@ import com.unciv.ui.popups.AnimatedMenuPopup
 import com.unciv.ui.popups.ConfirmPopup
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.worldscreen.WorldScreen
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 import com.unciv.ui.screens.worldscreen.hud3d.MenuFrame
 import yairm210.purity.annotations.Pure
 import kotlin.collections.iterator
@@ -74,6 +75,12 @@ class EspionageScreen(val civInfo: Civilization, val worldScreen: WorldScreen) :
 
     private val isPortrait: Boolean // To detect when a resize needs re-layout
     private val hasFrame: Boolean
+    private val spyDesk: SpyDesk?
+
+    private fun close() {
+        civInfo.cache.updateViewableTiles()
+        game.popScreen()
+    }
 
     init {
         spySelectionTable.defaults().space(10f)
@@ -81,7 +88,9 @@ class EspionageScreen(val civInfo: Civilization, val worldScreen: WorldScreen) :
         locationSelectionTable.defaults().space(5f)
         locationSelectionTable.pad(10f).top()
 
-        update()
+        hasFrame = MenuFrame.isFor(this)
+        val usesSpyDesk = HudStyle.active && hasFrame
+        if (!usesSpyDesk) update()
 
         middlePanes.minSplitAmount = 0.25f
         middlePanes.maxSplitAmount = 0.75f
@@ -90,23 +99,21 @@ class EspionageScreen(val civInfo: Civilization, val worldScreen: WorldScreen) :
             middlePanes.isVertical = true
             true
         } else {
-            middlePanes.splitAmount = getPrefSplitAmount()
+            if (!usesSpyDesk) middlePanes.splitAmount = getPrefSplitAmount()
             false
         }
-        hasFrame = MenuFrame.isFor(this)
-        closeButton = getCloseButton {
-            civInfo.cache.updateViewableTiles()
-            game.popScreen()
-        }
+        closeButton = getCloseButton(action = ::close)
         closeButton.keyShortcuts.add(KeyCharAndCode.BACK)
 
-        if (hasFrame) {
+        spyDesk = if (usesSpyDesk) {
+            SpyDesk(this, ::knownCities, ::onSpyRightClicked, ::close)
+        } else null
+        if (spyDesk != null) {
+            stage.addActor(spyDesk.actor)
+        } else if (hasFrame) {
             val panel = MenuFrame.createPanel()
             panel.setFillParent(true)
-            MenuFrame.addTitle(panel, "Espionage") {
-                civInfo.cache.updateViewableTiles()
-                game.popScreen()
-            }
+            MenuFrame.addTitle(panel, "Espionage", onClose = ::close)
             panel.add(middlePanes).grow().minSize(0f)
             stage.addActor(panel)
             panel.validate()
@@ -134,8 +141,14 @@ class EspionageScreen(val civInfo: Civilization, val worldScreen: WorldScreen) :
     override fun resize(width: Int, height: Int) {
         super.resize(width, height)
         if (!hasFrame) positionCloseButton()
-        if (isPortrait() == isPortrait && MenuFrame.isFor(this) == hasFrame) return
+        val frame = MenuFrame.isFor(this)
+        if (isPortrait() == isPortrait && frame == hasFrame && (frame && HudStyle.active) == (spyDesk != null)) return
         game.replaceCurrentScreen { EspionageScreen(civInfo, worldScreen) }
+    }
+
+    override fun dispose() {
+        spyDesk?.dispose()
+        super.dispose()
     }
 
     //region Update
@@ -221,26 +234,19 @@ class EspionageScreen(val civInfo: Civilization, val worldScreen: WorldScreen) :
         locationLabels.clear()
         initLocationHeader()
 
-        @Suppress("DEPRECATION") // The replacement doesn't allow chaining filters
-        val sortedLocations =
-            sequenceOf<Location>(null) + // First add the hideout to the table
-            civInfo.gameInfo.getCities() // Then add all cities
-            .filter { civInfo.hasExplored(it.getCenterTile()) }
-            .sortedWith(
-                compareBy<City> {
-                    it.civ != civInfo
-                }.thenBy {
-                    it.civ.isCityState
-                }.thenBy(collator) {
-                    it.civ.civName.tr(hideIcons = true)
-                }.thenBy(collator) {
-                    it.name.tr(hideIcons = true)
-                }
-            )
-        for (location in sortedLocations) {
-            addLocationToSelectionTable(location)
-        }
+        addLocationToSelectionTable(null)
+        knownCities().forEach(::addLocationToSelectionTable)
     }
+
+    @Suppress("DEPRECATION") // The replacement doesn't allow chaining filters
+    private fun knownCities(): Sequence<City> = civInfo.gameInfo.getCities()
+        .filter { civInfo.hasExplored(it.getCenterTile()) }
+        .sortedWith(
+            compareBy<City> { it.civ != civInfo }
+                .thenBy { it.civ.isCityState }
+                .thenBy(collator) { it.civ.civName.tr(hideIcons = true) }
+                .thenBy(collator) { it.name.tr(hideIcons = true) }
+        )
 
     private fun addLocationToSelectionTable(location: Location) {
         locationSelectionTable.add(location.getIcon()).padLeft(20f).padRight(10f)

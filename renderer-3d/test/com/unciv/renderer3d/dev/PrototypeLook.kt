@@ -31,6 +31,8 @@ import com.unciv.logic.trade.TradeOffer
 import com.unciv.logic.trade.TradeOfferType
 import com.unciv.logic.trade.TradeRequest
 import com.unciv.models.Counter
+import com.unciv.models.Religion
+import com.unciv.models.SpyAction
 import com.unciv.models.metadata.GameParameters
 import com.unciv.models.metadata.GameSetupInfo
 import com.unciv.models.metadata.Player
@@ -76,6 +78,7 @@ import com.unciv.ui.screens.worldscreen.TradePopup
 import com.unciv.ui.screens.worldscreen.WorldScreen
 import com.unciv.ui.screens.worldscreen.hud3d.CityHud
 import com.unciv.ui.screens.worldscreen.hud3d.HoverCard
+import com.unciv.ui.screens.worldscreen.hud3d.GreatPeopleProgressScreen
 import com.unciv.ui.screens.worldscreen.hud3d.HudStyle.points
 import com.unciv.ui.screens.worldscreen.mainmenu.WorldScreenMenuPopup
 import com.unciv.ui.screens.worldscreen.status.NextTurnAction
@@ -190,13 +193,16 @@ internal class PrototypeLook(private val options: Map<String, String>) {
             mapParameters.mapSize = MapSize(options["radius"]?.toInt() ?: if ("stress" in options) 22 else 15)
             mapParameters.shape = MapShape.hexagonal
             mapParameters.seed = options["seed"]?.toLong() ?: 7
-        })
+        }).apply {
+            gameParameters.victoryTypes.addAll(ruleset.selectableVictories().map { it.name })
+        }
     }
 
     private fun prepare() {
         if (loaded) return
         val gameInfo = makeGame()
         val america = gameInfo.getCivilization("America")
+        for (rival in gameInfo.civilizations.filter { it.isMajorCiv }) rival.statsHistory.recordRankingStats(rival)
         val settler = america.units.getCivUnits().first { it.name == "Settler" }
         val originalStart = settler.getTile()
         val start = originalStart.getTilesInDistance(5).filter { it.isLand && !it.isImpassible() }
@@ -322,7 +328,7 @@ internal class PrototypeLook(private val options: Map<String, String>) {
         closePopups()
     }
 
-    private fun show(name: String, newScreen: () -> BaseScreen) {
+    private fun show(name: String, checkControls: () -> Unit = {}, newScreen: () -> BaseScreen) {
         val previous = onGL {
             val previous = screen
             game.pushScreen(getScreen = newScreen)
@@ -330,17 +336,19 @@ internal class PrototypeLook(private val options: Map<String, String>) {
         }
         waitFor("screen for $name", 15) { screen !== previous }
         check(onGL { screen !is CrashScreen }) { "The screen for $name failed to open" }
+        val opened = onGL { screen }
         try {
             shot(name)
+            checkControls()
         } finally {
-            onGL { game.popScreen() }
+            onGL { if (screen === opened) game.popScreen() }
             waitFor("previous screen") { screen === previous }
         }
     }
 
     private fun screenRoute(name: String, newScreen: () -> BaseScreen) = route(name) {
         prepare()
-        show(name, newScreen)
+        show(name, newScreen = newScreen)
     }
 
     private fun stageActors(): Sequence<Actor> {
@@ -358,6 +366,14 @@ internal class PrototypeLook(private val options: Map<String, String>) {
 
     private fun clickNamed(name: String) {
         clickActor(onGL { stageActors().first { it.name == name } })
+    }
+
+    private fun firstNamed(prefix: String): Actor? =
+        onGL { stageActors().firstOrNull { it.name?.startsWith(prefix) == true } }
+
+    private fun clickVisible(actor: Actor) {
+        onGL { actor.scrollIntoView() }
+        clickActor(actor)
     }
 
     private fun clickActor(actor: Actor, x: Float = actor.width / 2, y: Float = actor.height / 2) {
@@ -941,7 +957,34 @@ internal class PrototypeLook(private val options: Map<String, String>) {
         pane.updateVisualScroll()
     }
 
+    private fun seedReligion(founder: Civilization, sign: String, index: Int) {
+        val holyCity = founder.cities.firstOrNull() ?: return
+        val religion = Religion(sign, world.gameInfo, founder, world.gameInfo.turns)
+        val beliefs = listOf(BeliefType.Pantheon, BeliefType.Founder, BeliefType.Follower).mapNotNull { type ->
+            world.gameInfo.ruleset.beliefs.values.filter { it.type == type }.getOrNull(index)
+        }
+        religion.addBeliefs(beliefs)
+        world.gameInfo.religions[sign] = religion
+        founder.religionManager.religion = religion
+        holyCity.religion.religionThisIsTheHolyCityOf = sign
+        holyCity.religion.addPressure(sign, holyCity.population.population * 500)
+        val tile = holyCity.getCenterTile()
+        tile.setExplored(civ, true)
+        civ.viewableTiles = civ.viewableTiles + tile
+    }
+
     private fun registerEmpire() {
+        for ((name, prefix, page) in listOf(Triple("victory", "victory-way-", 0), Triple("victory-late", "victory-lane-", 1))) route(name) {
+            prepare()
+            show(name, checkControls = {
+                firstNamed(prefix)?.let { item ->
+                    val other = onGL { stageActors().firstOrNull { it.name?.startsWith(prefix) == true && it != item } } ?: item
+                    clickVisible(other)
+                    clickNamed("victory-details")
+                    check(onGL { stageActors().none { it.name == "victory-details" } })
+                }
+            }) { VictoryScreen(world, page) }
+        }
         for ((name, category) in mapOf(
             "cities" to EmpireOverviewCategories.Cities, "units" to EmpireOverviewCategories.Units,
             "statistics" to EmpireOverviewCategories.Stats, "politics" to EmpireOverviewCategories.Politics,
@@ -967,34 +1010,124 @@ internal class PrototypeLook(private val options: Map<String, String>) {
                 EmpireOverviewScreen(view.civView, category)
             }
         }
-        screenRoute("religion") { PantheonPickerScreen(civ) }
+        route("religion") {
+            prepare()
+            onGL { civ.religionManager.storedFaith = civ.religionManager.faithForPantheon() }
+            show("religion", checkControls = {
+                firstNamed("religion-pantheon-belief-")?.let {
+                    clickVisible(it)
+                    check(onGL { stageActors().filterIsInstance<TextButton>().any { it.name == "religion-pantheon-follow" && !it.isDisabled } })
+                }
+            }) { PantheonPickerScreen(civ) }
+        }
         screenRoute("religion-found") {
+            if (civ.religionManager.religion == null) {
+                val belief = civ.gameInfo.ruleset.beliefs.values.first { it.type == BeliefType.Pantheon }
+                civ.religionManager.storedFaith = civ.religionManager.faithForPantheon().coerceAtLeast(1)
+                civ.religionManager.chooseBeliefs(listOf(belief))
+            }
+            val japan = world.gameInfo.getCivilization("Japan")
+            if ("Shinto" in world.gameInfo.ruleset.religions) seedReligion(japan, "Shinto", 1)
             val beliefs = Counter<BeliefType>()
             beliefs.add(BeliefType.Founder, 1)
             beliefs.add(BeliefType.Follower, 1)
             ReligiousBeliefsPickerScreen(civ, beliefs, pickIconAndName = true)
         }
         screenRoute("religion-world") {
-            val belief = civ.gameInfo.ruleset.beliefs.values.first { it.type == BeliefType.Pantheon }
-            civ.religionManager.storedFaith = 100
-            civ.religionManager.chooseBeliefs(listOf(belief))
+            val signs = listOf("Christianity", "Shinto", "Islam")
+            val founders = listOf(civ, world.gameInfo.getCivilization("Japan"), world.gameInfo.getCivilization("Egypt"))
+            for ((index, pair) in founders.zip(signs).withIndex()) {
+                val (founder, sign) = pair
+                if (sign in world.gameInfo.ruleset.religions) seedReligion(founder, sign, index)
+            }
             EmpireOverviewScreen(view.civView, EmpireOverviewCategories.Religion)
         }
-        route("people") {
-            prepare()
-            show("people") { GreatPersonPickerScreen(world, civ) }
-        }
-        screenRoute("people-late") { researchTo("Industrial era"); GreatPersonPickerScreen(world, civ) }
-        screenRoute("people-choose") { GreatPersonPickerScreen(world, civ) }
         screenRoute("spies") { EspionageScreen(civ, world) }
-        screenRoute("spies-late") {
-            researchTo("Renaissance era")
-            repeat(4) { civ.espionageManager.addSpy() }
-            EspionageScreen(civ, world)
+        for (name in listOf("people", "people-late")) route(name) {
+            prepare()
+            show(name, checkControls = {
+                firstNamed("people-progress-")?.let(::clickVisible)
+            }) {
+                if (name == "people-late") {
+                    researchTo("Industrial era")
+                    for (wonder in listOf("The Great Library", "Porcelain Tower"))
+                        if (wonder in world.gameInfo.ruleset.buildings) capital.cityConstructions.addBuilding(wonder)
+                    civ.greatPeople.addGreatPersonPoints(capital.getGreatPersonPoints())
+                }
+                GreatPeopleProgressScreen(world, civ)
+            }
         }
-        screenRoute("victory") { VictoryScreen(world) }
-        screenRoute("victory-late") { VictoryScreen(world, 1) }
-        screenRoute("victory-vote") { DiplomaticVotePickerScreen(civ) }
+        route("people-choose") {
+            prepare()
+            val previous = onGL { civ.greatPeople.freeGreatPeople }
+            try {
+                onGL { civ.greatPeople.freeGreatPeople = 1 }
+                show("people-choose", checkControls = {
+                    firstNamed("people-pick-")?.let {
+                        clickVisible(it)
+                        check(onGL { stageActors().filterIsInstance<TextButton>().any { it.name == "people-confirm" && !it.isDisabled } })
+                    }
+                    // Clear before popping so WorldScreen.resume() does not immediately reopen the picker.
+                    onGL { civ.greatPeople.freeGreatPeople = previous }
+                }) { GreatPersonPickerScreen(world, civ) }
+            } finally {
+                onGL { civ.greatPeople.freeGreatPeople = previous }
+            }
+        }
+        route("spies-late") {
+            prepare()
+            val idleSpy = onGL {
+                researchTo("Renaissance era")
+                while (civ.espionageManager.spyList.size < 4) civ.espionageManager.addSpy()
+                val spies = civ.espionageManager.spyList.take(4)
+                for (known in civ.getKnownCivs())
+                    known.cities.firstOrNull()?.getCenterTile()?.setExplored(civ, true)
+                val egypt = world.gameInfo.getCivilization("Egypt")
+                val rival = egypt.cities.firstOrNull()
+                val cityState = world.gameInfo.civilizations.firstOrNull { it.isCityState && civ.knows(it) }?.cities?.firstOrNull()
+                val assignments = listOf(rival to SpyAction.StealingTech, cityState to SpyAction.RiggingElections,
+                    capital to SpyAction.CounterIntelligence)
+                for ((index, entry) in assignments.withIndex()) {
+                    val (city, action) = entry
+                    if (city == null) continue
+                    city.getCenterTile().setExplored(civ, true)
+                    spies[index + 1].moveTo(city)
+                    spies[index + 1].setAction(action)
+                }
+                civ.espionageManager.spyList.first { it.isIdle() }
+            }
+            show("spies-late", checkControls = {
+                val city = civ.cities.first { it != capital && civ.espionageManager.getSpyAssignedToCity(it) == null }
+                firstNamed("spy-target-${city.name}")?.let {
+                    clickVisible(it)
+                    clickNamed("spy-send")
+                    check(onGL { idleSpy.action == SpyAction.Moving && idleSpy.getCityOrNull() == city })
+                    clickNamed("spy-recall")
+                    check(onGL { idleSpy.action == SpyAction.None && idleSpy.getCityOrNull() == null })
+                }
+            }) { EspionageScreen(civ, world) }
+        }
+        route("victory-vote") {
+            prepare()
+            val savedVotes = onGL { HashMap(world.gameInfo.diplomaticVictoryVotesCast) }
+            try {
+                show("victory-vote", checkControls = {
+                    val confirm = firstNamed("vote-confirm") ?: return@show
+                    val candidate = firstNamed("vote-civ-Egypt") ?: error("Known candidate is missing")
+                    check((confirm as TextButton).isDisabled)
+                    clickVisible(candidate)
+                    check(!(firstNamed("vote-confirm") as TextButton).isDisabled)
+                    clickNamed("vote-confirm")
+                    waitFor("vote cast") { screen === world }
+                    check(onGL { world.gameInfo.diplomaticVictoryVotesCast[civ.civID] == world.gameInfo.getCivilization("Egypt").civID })
+                }) { DiplomaticVotePickerScreen(civ) }
+            } finally {
+                onGL {
+                    world.gameInfo.diplomaticVictoryVotesCast.clear()
+                    world.gameInfo.diplomaticVictoryVotesCast.putAll(savedVotes)
+                }
+            }
+        }
         for ((name, winner) in listOf("victory-won" to "America", "victory-lost" to "Greece")) route(name) {
             prepare()
             onGL { world.gameInfo.victoryData = VictoryData(world.gameInfo.getCivilization(winner), "Scientific", world.gameInfo.turns) }
