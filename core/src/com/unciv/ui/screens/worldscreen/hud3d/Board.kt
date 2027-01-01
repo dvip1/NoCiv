@@ -134,13 +134,13 @@ internal class Note(words: String, blue: Boolean = false, translate: Boolean = t
 
 internal class Nameplate(words: String) : Table() {
     init {
-        background = prototypePatch("nameplate") ?: PanelShape.Paper.create()
-        pad(0f)
+        background = prototypePatch("nameplate")?.apply { setMinSize(0f, 0f) } ?: PanelShape.Paper.create()
+        pad(HudStyle.points(4f), HudStyle.points(8f), HudStyle.points(4f), HudStyle.points(8f))
         val screw = InterfaceArt.icon("pieces/screw")
-        if (screw != null) add(Image(screw)).size(HudStyle.points(9f)).padLeft(HudStyle.points(7f))
-        add(HudStyle.label(words.tr(hideIcons = true), 16f, HudStyle.boneText, medium = true, translate = false).apply { setAlignment(Align.center) })
+        if (screw != null) add(Image(screw)).size(HudStyle.points(9f)).padLeft(HudStyle.points(3f)).padRight(HudStyle.points(6f))
+        add(HudStyle.label(words.tr(hideIcons = true, hideStats = true), 16f, HudStyle.boneText, medium = true, translate = false).apply { setAlignment(Align.center) })
             .growX().center()
-        if (screw != null) add(Image(screw)).size(HudStyle.points(9f)).padRight(HudStyle.points(7f))
+        if (screw != null) add(Image(screw)).size(HudStyle.points(9f)).padLeft(HudStyle.points(6f)).padRight(HudStyle.points(3f))
     }
 }
 

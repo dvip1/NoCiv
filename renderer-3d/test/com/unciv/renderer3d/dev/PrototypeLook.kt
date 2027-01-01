@@ -18,6 +18,7 @@ import com.unciv.logic.VictoryData
 import com.unciv.logic.civilization.AlertType
 import com.unciv.logic.civilization.Civilization
 import com.unciv.logic.civilization.LocationAction
+import com.unciv.logic.civilization.Notification
 import com.unciv.logic.civilization.NotificationCategory
 import com.unciv.logic.civilization.NotificationIcon
 import com.unciv.logic.civilization.PlayerType
@@ -985,27 +986,95 @@ internal class PrototypeLook(private val options: Map<String, String>) {
                 }
             }) { VictoryScreen(world, page) }
         }
-        for ((name, category) in mapOf(
+        val empirePages = listOf(
             "cities" to EmpireOverviewCategories.Cities, "units" to EmpireOverviewCategories.Units,
             "statistics" to EmpireOverviewCategories.Stats, "politics" to EmpireOverviewCategories.Politics,
             "trades" to EmpireOverviewCategories.Trades, "wonders" to EmpireOverviewCategories.Wonders,
             "resources" to EmpireOverviewCategories.Resources, "news" to EmpireOverviewCategories.Notifications
-        )) {
+        )
+        for ((name, category) in empirePages) {
             route("empire-$name") {
                 prepare()
-                if (name == "news") addNews()
-                if (name == "trades") onGL { seedTrade() }
-                show("empire-$name") { EmpireOverviewScreen(view.civView, category) }
-                if (name == "trades") onGL { civ.tradeRequests.clear() }
+                if (name == "news") {
+                    addNews()
+                    if ("stress" !in options) onGL {
+                        if (civ.notificationsLog.isEmpty()) {
+                            civ.notificationsLog.add(Civilization.NotificationsLog(world.gameInfo.turns - 2).apply {
+                                notifications.add(Notification(
+                                    "[${capital.name}] has finished building [Monument]",
+                                    arrayOf(NotificationIcon.Construction),
+                                    listOf(LocationAction(cityTile.position)),
+                                    NotificationCategory.Production
+                                ))
+                            })
+                            civ.notificationsLog.add(Civilization.NotificationsLog(world.gameInfo.turns - 1).apply {
+                                notifications.add(Notification(
+                                    "We have discovered [Animal Husbandry]!",
+                                    arrayOf(NotificationIcon.Science),
+                                    null,
+                                    NotificationCategory.General
+                                ))
+                            })
+                        }
+                    }
+                }
+                if (name == "trades") onGL {
+                    seedTrade()
+                    val japan = world.gameInfo.getCivilization("Japan")
+                    civ.getDiplomacyManager(japan.civID)?.let { diplo ->
+                        if (diplo.trades.isEmpty()) {
+                            diplo.trades.add(Trade().apply {
+                                theirOffers.add(TradeOffer("Gold per turn", TradeOfferType.Gold_Per_Turn, 3, 12))
+                                ourOffers.add(TradeOffer("Open Borders", TradeOfferType.Agreement, 1, 12))
+                            })
+                        }
+                    }
+                }
+                if (name == "resources") onGL { seedResources(late = false) }
+                show("empire-$name", checkControls = {
+                    when (name) {
+                        "cities" -> firstNamed("empire-city-sort-production")?.let(::clickVisible)
+                        "statistics" -> firstNamed("empire-stat-science")?.let(::clickVisible)
+                        "politics" -> firstNamed("empire-politics-Egypt")?.let(::clickVisible)
+                    }
+                }) { EmpireOverviewScreen(view.civView, category) }
+                if (name == "trades") onGL {
+                    civ.tradeRequests.clear()
+                    civ.getDiplomacyManager("Japan")?.trades?.clear()
+                }
             }
-            if (name in setOf("units", "trades", "wonders", "resources")) screenRoute("empire-$name-late") {
+        }
+        for ((name, category) in empirePages.filter { it.first in setOf("units", "trades", "wonders", "resources") }) {
+            screenRoute("empire-$name-late") {
                 researchTo("Industrial era")
                 when (name) {
                     "units" -> for (unit in listOf("Rifleman", "Cavalry", "Cannon", "Musketman", "Knight"))
                         civ.units.placeUnitNearTile(cityTile.position, unit)
-                    "wonders" -> for (wonder in listOf("The Great Library", "Stonehenge", "The Pyramids"))
-                        capital.cityConstructions.addBuilding(wonder)
-                    "trades" -> seedTrade()
+                    "wonders" -> {
+                        for (wonder in listOf("The Great Library", "Stonehenge", "The Pyramids"))
+                            capital.cityConstructions.addBuilding(wonder)
+                        val egyptCity = world.gameInfo.getCivilization("Egypt").cities.firstOrNull()
+                        if (egyptCity != null && "Hanging Gardens" in world.gameInfo.ruleset.buildings)
+                            egyptCity.cityConstructions.addBuilding("Hanging Gardens")
+                        if ("Chichen Itza" in world.gameInfo.ruleset.buildings)
+                            capital.cityConstructions.addToQueue(capital.cityConstructions.getConstruction("Chichen Itza"), addToTop = true)
+                    }
+                    "trades" -> {
+                        seedTrade()
+                        for ((partnerName, turnsLeft, goldAmt) in listOf(
+                            Triple("Egypt", 14, 4), Triple("France", 5, 6), Triple("Japan", 22, 3)
+                        )) {
+                            val partner = world.gameInfo.getCivilization(partnerName)
+                            val diplo = civ.getDiplomacyManager(partner.civID) ?: continue
+                            if (diplo.trades.isEmpty()) {
+                                diplo.trades.add(Trade().apply {
+                                    theirOffers.add(TradeOffer("Gold per turn", TradeOfferType.Gold_Per_Turn, goldAmt, turnsLeft))
+                                    ourOffers.add(TradeOffer("Open Borders", TradeOfferType.Agreement, 1, turnsLeft))
+                                })
+                            }
+                        }
+                    }
+                    "resources" -> seedResources(late = true)
                 }
                 EmpireOverviewScreen(view.civView, category)
             }
@@ -1136,6 +1205,37 @@ internal class PrototypeLook(private val options: Map<String, String>) {
             } finally {
                 onGL { world.gameInfo.victoryData = null }
             }
+        }
+    }
+
+    private fun seedResources(late: Boolean) {
+        val ruleset = world.gameInfo.ruleset
+        fun improve(owner: Civilization, resources: List<Pair<String, Int>>) {
+            val tiles = owner.cities.flatMap { it.getTiles() }.filter { !it.isCityCenter() && it.isLand && !it.isImpassible() }.toMutableList()
+            for ((resName, amount) in resources) {
+                val res = ruleset.tileResources[resName] ?: continue
+                val tile = tiles.firstOrNull { it.resource == resName } ?: tiles.firstOrNull { it.resource == null } ?: continue
+                tiles.remove(tile)
+                tile.setTileResource(resName, updateCache = false)
+                tile.resourceAmount = amount
+                val imp = res.getImprovements().firstOrNull()
+                if (imp != null) tile.improvement = imp
+            }
+            owner.cache.updateCivResources()
+        }
+        val egypt = world.gameInfo.getCivilization("Egypt")
+        val japan = world.gameInfo.getCivilization("Japan")
+        val france = world.gameInfo.getCivilization("France")
+        if (!late) {
+            improve(civ, listOf("Horses" to 4, "Copper" to 1, "Salt" to 1))
+            improve(egypt, listOf("Ivory" to 2))
+            improve(japan, listOf("Silk" to 2))
+            improve(france, listOf("Wine" to 2))
+        } else {
+            improve(civ, listOf("Horses" to 4, "Iron" to 4, "Coal" to 3, "Oil" to 2, "Wine" to 2, "Furs" to 2, "Cotton" to 2, "Marble" to 1, "Copper" to 1, "Salt" to 2))
+            improve(egypt, listOf("Incense" to 2, "Ivory" to 2))
+            improve(japan, listOf("Dyes" to 2, "Silk" to 2))
+            improve(france, listOf("Gems" to 2, "Spices" to 2))
         }
     }
 

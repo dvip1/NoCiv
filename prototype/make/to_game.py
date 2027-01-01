@@ -98,6 +98,9 @@ SEPARATE_WEBP_PNG = [
     "outside/dial.webp",
     "outside/knob.webp",
     "empire/letter.webp",
+    "empire/paper.webp",
+    "empire/weight-brass.webp",
+    "empire/weight-iron.webp",
 ]
 
 SEPARATE_WEBP_JPG = [
@@ -256,12 +259,21 @@ def main():
             elif target.name == "letter.png":
                 rgba.thumbnail((320, 220), Image.Resampling.LANCZOS)
             rgba.save(target, optimize=True)
-    for name in SEPARATE_WEBP_JPG:
+    empire_skip = {"desk", "letter", "paper", "weight-brass", "weight-iron"}
+    webp_jpgs = list(SEPARATE_WEBP_JPG) + [
+        p.relative_to(ART).as_posix()
+        for p in sorted((ART / "empire").glob("*.webp"))
+        if p.stem not in empire_skip
+    ]
+    for name in webp_jpgs:
         target = (DESTINATION / Path(name)).with_suffix(".jpg")
         target.parent.mkdir(parents=True, exist_ok=True)
         with Image.open(ART / name) as img:
             rgb = img.convert("RGB")
-            rgb.thumbnail((1600, 900), Image.Resampling.LANCZOS)
+            if target.parent.name == "empire" and target.stem != "desk":
+                rgb.thumbnail((720, 540), Image.Resampling.LANCZOS)
+            else:
+                rgb.thumbnail((1600, 900), Image.Resampling.LANCZOS)
             rgb.save(target, quality=88, optimize=True)
 
 

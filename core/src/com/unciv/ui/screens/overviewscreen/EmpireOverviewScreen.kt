@@ -11,6 +11,8 @@ import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.basescreen.RecreateOnResize
 import com.unciv.ui.screens.overviewscreen.EmpireOverviewCategories.EmpireOverviewTabState
+import com.unciv.ui.screens.worldscreen.hud3d.EmpireDesk
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 import com.unciv.ui.screens.worldscreen.hud3d.MenuFrame
 import com.unciv.view.CivView
 
@@ -23,13 +25,15 @@ class EmpireOverviewScreen(
     // 50 normal button height + 2*10 topTable padding + 2 Separator + 2*5 centerTable padding (+ MenuFrame title height when framed)
     internal val centerAreaHeight = stage.height - (if (hasFrame) 82f + MenuFrame.TITLE_HEIGHT else 82f)
 
-    private val tabbedPager: TabbedPager
+    private var tabbedPager: TabbedPager? = null
+    private var empireDesk: EmpireDesk? = null
     private val pageObjects = HashMap<EmpireOverviewCategories, EmpireOverviewTab>()
 
     internal val persistState by game.settings::overview
 
     override fun dispose() {
-        tabbedPager.selectPage(-1)
+        tabbedPager?.selectPage(-1)
+        empireDesk?.dispose()
         super.dispose()
     }
 
@@ -37,71 +41,86 @@ class EmpireOverviewScreen(
 
     init {
         val selectCategory = defaultCategory ?: persistState.last
-        val iconSize = Constants.defaultFontSize.toFloat()
-
-        tabbedPager = TabbedPager(
-            stage.width, stage.width,
-            centerAreaHeight, centerAreaHeight,
-            separatorColor = Color.WHITE,
-            capacity = EmpireOverviewCategories.entries.size)
-
-        for (category in EmpireOverviewCategories.entries) {
-            val tabState = category.testState(viewingPlayer)
-            if (tabState == EmpireOverviewTabState.Hidden) continue
-            val icon = if (category.iconName.isEmpty()) null else ImageGetter.getImage(category.iconName)
-            val pageObject = category.createTab(viewingPlayer, this, persistState[category])
-            pageObject.pad(10f, 0f, 10f, 0f)
-            pageObjects[category] = pageObject
-            val index = tabbedPager.addPage(
-                caption = category.name,
-                content = pageObject,
-                icon, iconSize,
-                disabled = tabState != EmpireOverviewTabState.Normal,
-                shortcutKey = category.shortcutKey,
-                scrollAlign = category.scrollAlign
-            )
-            if (category == selectCategory) {
-                tabbedPager.selectPage(index)
-                select(pageObject, selection)
-            }
-        }
-        persistState.update(pageObjects)
-
-        if (hasFrame) {
-            val panel = MenuFrame.createPanel()
-            panel.setFillParent(true)
-            MenuFrame.addTitle(panel, "Empire Overview") { game.popScreen() }
-            panel.add(tabbedPager).grow()
-            stage.addActor(panel)
+        if (HudStyle.active && hasFrame) {
+            val desk = EmpireDesk(this, viewingPlayer, selectCategory, selection)
+            empireDesk = desk
+            stage.addActor(desk)
+            globalShortcuts.add(KeyboardBinding.Civilopedia) { openCivilopedia() }
         } else {
-            val closeButton = getCloseButton { game.popScreen() }
-            tabbedPager.decorateHeader(closeButton)
+            val iconSize = Constants.defaultFontSize.toFloat()
 
-            tabbedPager.setFillParent(true)
-            stage.addActor(tabbedPager)
+            val pager = TabbedPager(
+                stage.width, stage.width,
+                centerAreaHeight, centerAreaHeight,
+                separatorColor = Color.WHITE,
+                capacity = EmpireOverviewCategories.entries.size)
+            tabbedPager = pager
+
+            for (category in EmpireOverviewCategories.entries) {
+                val tabState = category.testState(viewingPlayer)
+                if (tabState == EmpireOverviewTabState.Hidden) continue
+                val icon = if (category.iconName.isEmpty()) null else ImageGetter.getImage(category.iconName)
+                val pageObject = category.createTab(viewingPlayer, this, persistState[category])
+                pageObject.pad(10f, 0f, 10f, 0f)
+                pageObjects[category] = pageObject
+                val index = pager.addPage(
+                    caption = category.name,
+                    content = pageObject,
+                    icon, iconSize,
+                    disabled = tabState != EmpireOverviewTabState.Normal,
+                    shortcutKey = category.shortcutKey,
+                    scrollAlign = category.scrollAlign
+                )
+                if (category == selectCategory) {
+                    pager.selectPage(index)
+                    select(pageObject, selection)
+                }
+            }
+            persistState.update(pageObjects)
+
+            if (hasFrame) {
+                val panel = MenuFrame.createPanel()
+                panel.setFillParent(true)
+                MenuFrame.addTitle(panel, "Empire Overview") { game.popScreen() }
+                panel.add(pager).grow()
+                stage.addActor(panel)
+            } else {
+                val closeButton = getCloseButton { game.popScreen() }
+                pager.decorateHeader(closeButton)
+
+                pager.setFillParent(true)
+                stage.addActor(pager)
+            }
+
+            globalShortcuts.add(KeyboardBinding.Civilopedia) { openCivilopedia() }
         }
-
-        globalShortcuts.add(KeyboardBinding.Civilopedia) { openCivilopedia() }
-   }
+    }
 
     override fun recreate(): BaseScreen {
-        tabbedPager.selectPage(-1)  // trigger deselect on _old_ instance so the tabs can persist their stuff
+        tabbedPager?.selectPage(-1)  // trigger deselect on _old_ instance so the tabs can persist their stuff
         return EmpireOverviewScreen(viewingPlayer, persistState.last)
     }
 
     fun resizePage(tab: EmpireOverviewTab) {
+        val pager = tabbedPager ?: return
         val category = (pageObjects.entries.find { it.value == tab } ?: return).key
-        tabbedPager.replacePage(category.name, tab)
+        pager.replacePage(category.name, tab)
     }
 
     fun select(category: EmpireOverviewCategories, selection: String) {
-        tabbedPager.selectPage(category.name)
+        empireDesk?.let {
+            it.showCategory(category, selection)
+            return
+        }
+        val pager = tabbedPager ?: return
+        pager.selectPage(category.name)
         select(pageObjects[category], selection)
     }
     private fun select(tab: EmpireOverviewTab?, selection: String) {
         if (tab == null) return
+        val pager = tabbedPager ?: return
         val scrollY = tab.select(selection) ?: return
-        tabbedPager.setPageScrollY(tabbedPager.activePage, scrollY)
+        pager.setPageScrollY(pager.activePage, scrollY)
     }
 
     /** Helper to show the world screen with a temporary "one-time" notification */
@@ -116,10 +135,15 @@ class EmpireOverviewScreen(
     }
 
     override fun resume() {
+        empireDesk?.let {
+            it.onResume()
+            return
+        }
         // This is called by UncivGame.popScreen - e.g. after City Tab opened a City and the user closes that CityScreen...
         // Notify the current tab via its IPageExtensions.activated entry point so it can refresh if needed
-        val index = tabbedPager.activePage
+        val pager = tabbedPager ?: return
+        val index = pager.activePage
         val category = EmpireOverviewCategories.entries.getOrNull(index) ?: return
-        pageObjects[category]?.activated(index, "", tabbedPager) // Fake caption marks this as popScreen-triggered
+        pageObjects[category]?.activated(index, "", pager) // Fake caption marks this as popScreen-triggered
     }
 }

@@ -9,7 +9,7 @@
 - Added shared walnut, brass, leather, enamel and bone pieces, two Jost weights, and standard keys, levers, list rails, framed desks, pictures, badges and rings. Existing small, upright and 2D screens still use their existing material and fonts.
 - Compared the parts gallery at 1600 × 900 and 1280 × 720 and exercised a key, a disabled key, a lever and a slider. The gallery uses live yields and diplomacy; some text spacing and lighting differ from the prototype.
 - After the materials, the 2D screens and 3D menus harnesses reported zero failures. The 2D captures have visible fixture and animation variation; a pixel-identical final comparison is still pending.
-- The late-game baseline used 140, 164 and 219 draw calls at near, middle and far zoom. After the parts it used 146, 169 and 223. The map run used 140, 163 and 218. After step 3 it used 139, 162 and 219. After step 5 it used 141, 164 and 220. After step 7 it used 140, 164 and 218. After step 8 it used 139, 161 and 219. After step 9 it used 138 and 220 (near/far).
+- The late-game baseline used 140, 164 and 219 draw calls at near, middle and far zoom. After the parts it used 146, 169 and 223. The map run used 140, 163 and 218. After step 3 it used 139, 162 and 219. After step 5 it used 141, 164 and 220. After step 7 it used 140, 164 and 218. After step 8 it used 139, 161 and 219. After step 9 it used 138 and 220 (near/far). After step 10 it used 136 and 217 (near/far).
 - Rebuilt the map’s top strip, shortcuts, tracker, known empires, three-news stack, turn dial, tile readout, map shelf, world map, city labels and unit flags with current game state.
 - Rebuilt the unit panel (single, multi-unit group, city, spy), steel order discs with the More orders walnut board, the walnut combat forecast board (hiding the unit panel while open), and the Build and Promotion walnut drawers.
 - Rebuilt the desktop city screen (`CityHud`) with the right walnut/dark-slate panel, growth emblem ring, 6-yield bar, Build/Buy/Queue/Specialists/Land modes, citizen focus discs, building detail & sell board, live minimap shelf, and prototype map citizen discs and tile purchase badges.
@@ -27,7 +27,9 @@
 - Verified Step 8 (all 16 states at 1600 × 900, 9 key states at 1280 × 720, `--late`, `--2d --screens`, and `:tests:test :renderer-3d:test`) with zero failures.
 - Rebuilt Step 9 large screens: Religion (`ReligionPickerDesk` for Pantheon/Found/Enhance + `ReligionOverviewDesk` for world religions), Great People (`GreatPeopleDesk` for progress, free-person picker, and breakdown), Spies (`SpyDesk` for the sealed pre-Renaissance desk and active espionage assignment/coup/recall), and Victory & Votes (`VictoryDesk`, `VictoryEnding` with turn-history graph, and `VoteDesk` for diplomatic ballots & results).
 - Verified all 13 Step 9 states at 1600 × 900, 1280 × 720 `--stress`, `--late`, `--2d --screens`, and `:tests:test :renderer-3d:test` with zero failures.
-- Steps 0–9 are complete and pushed; Steps 10–12 (empire overview, civilopedia/mods, final check) remain.
+- Rebuilt Step 10 empire overview (`EmpireDesk` in `EmpireOverviewScreen` with 8 round page discs plus Religion/Projects support): Cities (`CitiesEmpirePage`), Units (`UnitsEmpirePage`), Statistics (`StatisticsEmpirePage` with live brass balance scales & Golden Age ring), Politics (`PoliticsEmpirePage` with fog-of-war-safe circular relation wires), Trades (`TradesEmpirePage` with hanging banners & parchment sheets), Wonders (`WondersEmpirePage` gallery wall + Natural Wonders), Resources (`ResourcesEmpirePage` shelves), and News (`NewsEmpirePage` open red-leather ledger book).
+- Verified all 12 Step 10 states at 1600 × 900 and 1280 × 720 `--stress` (15 cities, 40 notifications, long names), plus `--late`, `--2d --screens`, and `:tests:test :renderer-3d:test` with zero failures.
+- Steps 0–10 are complete and pushed; Steps 11–12 (Civilopedia, Mods, and final verification across sizes/languages/whole-game) remain.
 - The owner played steps 0–7 and found three things, all changed since: what appears on pointing is now a small card (`HoverCard`) in the look of the prototype and only appears if it says something new; the signs of yields, resources and improvements lie on the land (`GroundSign`, `prototype/make/ground.py`); the flat map can't be chosen any more, it only remains where a computer can't show the 3D map (`--2d` when starting, also for tests).
 - `--look=point-map,point-city,point-research,point-policies` rests the mouse on things and checks that the card stays small. Pictures without a mouse never showed the large ones.
 - A code review of steps 0–7 against the old screens found 20 differences in what can be done, 19 of them are fixed. In the city: a click on a tile says what it is and locks its citizen, a tile with a price opens Buy land, several tiles at once, specialists automatic or by hand, all citizen focuses, taking away what is being built, every currency, all keys. City-states: who protects them, all bonuses, asking before a pledge ends, and what they think of paying tribute. Learned technologies tell their effects, captured cities what each choice means, fortified units carry a shield. The one left on purpose: several selected units have no common orders, as in the prototype.
@@ -53,8 +55,8 @@ To click through it: `cd prototype && python3 server.py`, then http://localhost:
 
 *Whoever works on this keeps this part up to date with every commit, so that anybody can go on from here.*
 
-- **Now:** steps 0–9 are implemented and verified. [Religion](redesign/religion.jpg), [found religion](redesign/religion-found.jpg), [world religions](redesign/religion-world.jpg), [great people](redesign/people.jpg), [free great person](redesign/people-choose.jpg), [spies](redesign/spies.jpg), [active spies](redesign/spies-late.jpg), [victory](redesign/victory.jpg), [late victory](redesign/victory-late.jpg), [vote](redesign/victory-vote.jpg), [won](redesign/victory-won.jpg), and [lost](redesign/victory-lost.jpg).
-- **Next:** step 10, your empire (`EmpireOverviewScreen` and all overview tabs).
+- **Now:** steps 0–10 are implemented and verified. [Cities](redesign/empire-cities.jpg), [units](redesign/empire-units.jpg), [late units](redesign/empire-units-late.jpg), [statistics](redesign/empire-statistics.jpg), [politics](redesign/empire-politics.jpg), [trades](redesign/empire-trades.jpg), [late trades](redesign/empire-trades-late.jpg), [wonders](redesign/empire-wonders.jpg), [late wonders](redesign/empire-wonders-late.jpg), [resources](redesign/empire-resources.jpg), [late resources](redesign/empire-resources-late.jpg), and [news](redesign/empire-news.jpg).
+- **Next:** step 11, books and boxes (`CivilopediaScreen` and `ModManagementScreen`).
 
 ## How to work
 
@@ -172,8 +174,8 @@ In the order in which a player sees things. Stopping after any of them must leav
 - [x] Victory, vote, won and lost: `VictoryScreen*`, `DiplomaticVotePickerScreen`, `DiplomaticVoteResultScreen`
 
 ### 10. Your empire (`screens/empire/`)
-- [ ] The frame with the round buttons: `EmpireOverviewScreen`
-- [ ] Cities, units, statistics, politics, trades, wonders, resources, news: the `…OverviewTab`s
+- [x] The frame with the round buttons: `EmpireOverviewScreen`
+- [x] Cities, units, statistics, politics, trades, wonders, resources, news: the `…OverviewTab`s
 
 ### 11. Books and boxes
 - [ ] Civilopedia: `CivilopediaScreen`, all its categories, also for mods
