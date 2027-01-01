@@ -14,14 +14,26 @@ internal class Medal(words: String, picture: Actor, size: Float, lines: List<Str
                      held: Boolean = false, reason: String? = null, action: () -> Unit) : Table() {
     init {
         val hollow = Stack()
-        hollow.add(Image(InterfaceArt.icon("pieces/rim-pale") ?: ImageGetter.getCircleDrawable()).apply {
-            color = Color.valueOf("#5d5038")
-        })
-        hollow.add(Table().apply {
-            add(Image(ImageGetter.getCircleDrawable()).apply { color = Color.valueOf("#0d0b0a") })
-                .grow().pad(HudStyle.points(3f))
-        })
-        if (!held) hollow.add(Table().apply { add(picture).size(HudStyle.points(size)) })
+        if (held) {
+            hollow.add(Image(ImageGetter.getCircleDrawable()).apply { color = Color.valueOf("#05070a") })
+            hollow.add(Table().apply {
+                add(Image(ImageGetter.getCircleDrawable()).apply { color = Color.valueOf("#e6c36a") })
+                    .grow().pad(HudStyle.points(1.5f))
+            })
+            hollow.add(Table().apply {
+                add(Image(ImageGetter.getCircleDrawable()).apply { color = Color.valueOf("#0d0b0a") })
+                    .grow().pad(HudStyle.points(4.5f))
+            })
+        } else {
+            hollow.add(Image(InterfaceArt.icon("pieces/rim-pale") ?: ImageGetter.getCircleDrawable()).apply {
+                color = Color.valueOf("#5d5038")
+            })
+            hollow.add(Table().apply {
+                add(Image(ImageGetter.getCircleDrawable()).apply { color = Color.valueOf("#0d0b0a") })
+                    .grow().pad(HudStyle.points(3f))
+            })
+        }
+        hollow.add(Table().apply { add(picture).size(HudStyle.points(size)) })
         add(hollow).size(HudStyle.points(size + 10f)).row()
         val color = when { reason != null -> HudStyle.off; held -> HudStyle.gold; else -> HudStyle.text }
         val textColor = when { reason != null -> HudStyle.off; else -> Color.valueOf("#d5dadd") }
@@ -30,7 +42,8 @@ internal class Medal(words: String, picture: Actor, size: Float, lines: List<Str
             wrap = true
         }).growX().padTop(HudStyle.points(10f)).row()
         for (line in lines) {
-            add(wordsLine(line, 15.5f, textColor, Align.center, iconSize = 16f)).growX().padTop(HudStyle.points(2f)).row()
+            val lineSize = if (line.length > 32) 14.5f else 15.5f
+            add(wordsLine(line, lineSize, textColor, Align.center, iconSize = 16f)).growX().padTop(HudStyle.points(2f)).row()
         }
         if (reason != null) setBlockedReason(reason)
         onActivation(action)
