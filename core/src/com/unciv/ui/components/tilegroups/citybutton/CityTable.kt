@@ -236,7 +236,8 @@ internal class CityTable(
         progressTable.add(productionBar).padLeft(2f)
 
         add(progressTable).minWidth(6f).padRight(2f)
-        add(icon).minWidth(if (ribbon) HudStyle.points(18f) else 26f)
+        if (ribbon && icon != null) add(icon).size(HudStyle.points(26f))
+        else add(icon).minWidth(if (ribbon) HudStyle.points(18f) else 26f)
     }
 
     private fun addCivIcon(city: ForeignCityView) {

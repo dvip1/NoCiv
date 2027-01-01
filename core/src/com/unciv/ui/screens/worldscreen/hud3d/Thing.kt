@@ -4,8 +4,16 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.scenes.scene2d.Actor
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Image
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable
 import com.badlogic.gdx.utils.Scaling
 import com.unciv.ui.images.ImageGetter
+
+/** An [Image] whose preferred size matches its requested HUD point size instead of raw atlas pixels. */
+private class SizedImage(drawable: Drawable?, private val side: Float) : Image(drawable, Scaling.fit) {
+    init { setSize(side, side) }
+    override fun getPrefWidth() = side
+    override fun getPrefHeight() = side
+}
 
 /** Paintings first, then the prototype's relief, then the installed ruleset's own icon. */
 internal object Thing {
@@ -61,8 +69,7 @@ internal object Thing {
             else -> InterfaceArt.icon("relief/other/Question")
         }
         val actor = when {
-            picture == null && reliefIcon != null -> Image(reliefIcon).apply {
-                setSize(HudStyle.points(size), HudStyle.points(size))
+            picture == null && reliefIcon != null -> SizedImage(reliefIcon, HudStyle.points(size)).apply {
                 if (off) color = Color.valueOf("#565b61")
             }
             picture == null && kind == Kind.Promotion -> ImageGetter.getPromotionPortrait(name, HudStyle.points(size)).apply {
@@ -78,8 +85,7 @@ internal object Thing {
     fun reliefActor(kind: Kind, name: String, size: Float = 50f, off: Boolean = false, tip: String? = null): Actor {
         val reliefIcon = relief(kind, name)
         val actor = if (reliefIcon != null) {
-            Image(reliefIcon, Scaling.fit).apply {
-                setSize(HudStyle.points(size), HudStyle.points(size))
+            SizedImage(reliefIcon, HudStyle.points(size)).apply {
                 if (off) color = Color.valueOf("#565b61")
             }
         } else {
@@ -95,9 +101,8 @@ internal object Thing {
             ?: kind.icon(name).takeIf { ImageGetter.imageExists(it) }?.let { ImageGetter.getDrawable(it) }
             ?: InterfaceArt.icon("relief/other/Question")
             ?: ImageGetter.getWhiteDotDrawable()
-        return Image(icon, Scaling.fit).apply {
+        return SizedImage(icon, HudStyle.points(size)).apply {
             this.color = color
-            setSize(HudStyle.points(size), HudStyle.points(size))
         }
     }
 }

@@ -42,10 +42,13 @@ internal class Disc(name: String, size: Float = 44f, fallback: String, tip: Stri
 
 internal class Symbol(name: String, size: Float = 24f, fallback: String, tint: Color = Color.valueOf("#dfe6ea")) :
     Image(InterfaceArt.icon("symbols/$name") ?: ImageGetter.getDrawable(fallback), Scaling.fit) {
+    private val sidePts = size
     init {
-        setSize(HudStyle.points(size), HudStyle.points(size))
+        setSize(HudStyle.points(sidePts), HudStyle.points(sidePts))
         color = tint
     }
+    override fun getPrefWidth() = HudStyle.points(sidePts)
+    override fun getPrefHeight() = HudStyle.points(sidePts)
 }
 
 internal enum class YieldIcon(val path: String, val fallback: String, val text: Color) {
@@ -62,10 +65,13 @@ internal enum class YieldIcon(val path: String, val fallback: String, val text: 
 
 internal class Good(yield: YieldIcon, size: Float = 20f) :
     Image(InterfaceArt.icon("goods/${yield.path}") ?: ImageGetter.getDrawable(yield.fallback), Scaling.fit) {
+    private val sidePts = size
     init {
-        setSize(HudStyle.points(size), HudStyle.points(size))
+        setSize(HudStyle.points(sidePts), HudStyle.points(sidePts))
         touchable = Touchable.disabled
     }
+    override fun getPrefWidth() = HudStyle.points(sidePts)
+    override fun getPrefHeight() = HudStyle.points(sidePts)
 }
 
 internal class Amount(val kind: YieldIcon, words: String = "", size: Float = 20f, plain: Boolean = false) : Table() {
