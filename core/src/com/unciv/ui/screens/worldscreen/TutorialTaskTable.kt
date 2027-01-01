@@ -4,6 +4,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.unciv.UncivGame
 import com.unciv.models.ruleset.Event
+import com.unciv.ui.components.extensions.center
 import com.unciv.ui.components.extensions.centerX
 import com.unciv.ui.components.extensions.darken
 import com.unciv.ui.components.input.onClick
@@ -11,7 +12,10 @@ import com.unciv.ui.components.widgets.AutoScrollPane
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
+import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
 import com.unciv.ui.screens.worldscreen.hud3d.Launcher3D
+import com.unciv.ui.screens.worldscreen.hud3d.Material
+import com.unciv.ui.screens.worldscreen.hud3d.materialPatch
 import com.unciv.ui.screens.worldscreen.topbar.WorldScreenTopBar
 import kotlin.math.max
 import kotlin.math.min
@@ -36,7 +40,10 @@ internal class TutorialTaskTable(private val worldScreen: WorldScreen) : Table()
     private var contentHash = 0
 
     init {
-        background = BaseScreen.skinStrings.getUiBackground("WorldScreen/TutorialTaskTable",
+        background = if (HudStyle.active) materialPatch(Material.Walnut, "edge")
+            ?: BaseScreen.skinStrings.getUiBackground("WorldScreen/TutorialTaskTable",
+                tintColor = BaseScreen.skinStrings.skinConfig.baseColor.darken(0.5f))
+        else BaseScreen.skinStrings.getUiBackground("WorldScreen/TutorialTaskTable",
             tintColor = BaseScreen.skinStrings.skinConfig.baseColor.darken(0.5f))
         // Once, here: onClick appends to the actions of this actor instead of replacing them, so an
         // update registering it again would stack up one more toggle per update - and a tap runs all
@@ -63,8 +70,14 @@ internal class TutorialTaskTable(private val worldScreen: WorldScreen) : Table()
         // Only claim the mouse wheel when there actually is something to scroll
         (children.firstOrNull() as? ScrollPane)
             ?.apply { setScrollingDisabled(true, prefHeight <= height) }
-        centerX(worldScreen.stage)
-        y = worldScreen.topBar.getYForTutorialTask() - height
+        if (HudStyle.active && !UncivGame.Current.isTutorialTaskCollapsed) {
+            center(worldScreen.stage)
+            val maxY = (worldScreen.topBar.getYForTutorialTask() - height - HudStyle.points(64f)).coerceAtLeast(HudStyle.points(12f))
+            y = y.coerceAtMost(maxY)
+        } else {
+            centerX(worldScreen.stage)
+            y = worldScreen.topBar.getYForTutorialTask() - height
+        }
         isVisible = true
     }
 

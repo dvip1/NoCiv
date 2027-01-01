@@ -52,9 +52,11 @@ class ToastPopup (message: String, stageToShowOn: Stage, val time: Long = 2000) 
 
         open(force = stageToShowOn.actors.none { it is ToastPopup })
 
-        // move it to the top so its not in the middle of the screen
-        // has to be done after open() because open() centers the popup
-        y = stageToShowOn.height - (height + if (HudStyle.active) HudStyle.points(42f) else 20f)
+        if (!HudStyle.active) {
+            // In legacy/2D mode, move it to the top so its not in the middle of the screen
+            // has to be done after open() because open() centers the popup
+            y = stageToShowOn.height - (height + 20f)
+        }
     }
 
     private fun startTimer() {

@@ -2324,7 +2324,7 @@ internal class NewsEmpirePage(private val ctx: EmpirePageContext) : EmpirePage {
             }
         }
 
-        val bodyScroll = ScrollPane(bodyContent, ScrollPane.ScrollPaneStyle()).apply {
+        val bodyScroll = com.unciv.ui.components.widgets.AutoScrollPane(bodyContent, ScrollPane.ScrollPaneStyle()).apply {
             setScrollingDisabled(true, false)
             setOverscroll(false, false)
             setFadeScrollBars(true)

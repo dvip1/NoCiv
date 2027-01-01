@@ -3,13 +3,15 @@ package com.unciv.ui.screens.worldscreen.hud3d
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.scenes.scene2d.Actor
+import com.badlogic.gdx.scenes.scene2d.InputEvent
+import com.badlogic.gdx.scenes.scene2d.InputListener
 import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.CheckBox
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane
 import com.badlogic.gdx.scenes.scene2d.ui.Slider
 import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable
 import com.unciv.ui.components.input.onChange
+import com.unciv.ui.components.widgets.AutoScrollPane
 import com.unciv.ui.images.ImageGetter
 import com.unciv.ui.screens.basescreen.BaseScreen
 
@@ -114,12 +116,24 @@ internal class Bar(var progress: Float, tone: Ring.Tone = Ring.Tone.Blue) : Acto
     }
 }
 
-internal open class Scroll(contents: Actor, horizontal: Boolean = false) : ScrollPane(contents, rodStyle(horizontal)) {
+internal open class Scroll(contents: Actor, horizontal: Boolean = false) : AutoScrollPane(contents, rodStyle(horizontal)) {
     init {
         setScrollingDisabled(!horizontal, horizontal)
         setOverscroll(false, false)
         setFadeScrollBars(false)
         setScrollBarPositions(true, true)
+        if (horizontal) {
+            // Support both horizontal trackpad swipes and standard vertical mouse wheels on horizontal trays.
+            addListener(object : InputListener() {
+                override fun scrolled(event: InputEvent?, x: Float, y: Float, amountX: Float, amountY: Float): Boolean {
+                    if (maxX <= 0.5f) return false
+                    val delta = if (amountX != 0f) amountX else amountY
+                    if (delta == 0f) return false
+                    scrollX = (scrollX + delta * HudStyle.points(72f)).coerceIn(0f, maxX)
+                    return true
+                }
+            })
+        }
     }
 
     private companion object {

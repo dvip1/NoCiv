@@ -98,6 +98,7 @@ internal class CityHud(
     private val minimapShelf = Table()
     private var minimapWidget: Minimap? = null
     private val panelGroup = Group().apply { isTransform = false }
+    private var listScroll: Scroll? = null
     private val ordersGroup = Group().apply { isTransform = false }
     private val freeBadgeHolder = Group().apply { isTransform = false }
     private val moreHolder = Group().apply { isTransform = false }
@@ -332,6 +333,9 @@ internal class CityHud(
     //region Right CityPanel
 
     private fun rebuildPanel(stageW: Float, stageH: Float) {
+        val hadScrollFocus = listScroll != null && stage?.scrollFocus === listScroll
+        listScroll?.let { listScrollY = it.scrollY }
+        listScroll = null
         panelGroup.clearChildren()
         val panelW = p(352f)
         val panelH = stageH - p(32f)
@@ -367,9 +371,7 @@ internal class CityHud(
                 setScrollingDisabled(true, false)
                 setOverscroll(false, false)
             }
-            scroll.layout()
-            scroll.scrollY = listScrollY.coerceIn(0f, scroll.maxY)
-            scroll.updateVisualScroll()
+            listScroll = scroll
             scroll.addListener(object : InputListener() {
                 override fun scrolled(event: InputEvent?, x: Float, y: Float, amountX: Float, amountY: Float): Boolean {
                     listScrollY = scroll.scrollY
@@ -381,6 +383,12 @@ internal class CityHud(
         }
         listStrip.setBounds(p(44f), listTop - listH, p(312f), listH)
         panelGroup.addActor(listStrip)
+        listStrip.validate()
+        listScroll?.let { scroll ->
+            scroll.scrollY = listScrollY.coerceIn(0f, scroll.maxY)
+            scroll.updateVisualScroll()
+            if (hadScrollFocus) stage?.scrollFocus = scroll
+        }
 
         // 2. Top walnut board
         val topBoard = buildTopBoard()
