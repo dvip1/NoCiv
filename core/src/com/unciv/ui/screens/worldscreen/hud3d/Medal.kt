@@ -11,7 +11,7 @@ import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.images.ImageGetter
 
 internal class Medal(words: String, picture: Actor, size: Float, lines: List<String> = emptyList(),
-                     held: Boolean = false, reason: String? = null, action: () -> Unit) : Table() {
+                     held: Boolean = false, reason: String? = null, maxWidth: Float = 0f, action: () -> Unit) : Table() {
     init {
         val hollow = Stack()
         if (held) {
@@ -40,10 +40,11 @@ internal class Medal(words: String, picture: Actor, size: Float, lines: List<Str
         add(HudStyle.label(words, 18f, color, medium = true, translate = false).apply {
             setAlignment(Align.center)
             wrap = true
-        }).growX().padTop(HudStyle.points(10f)).row()
+        }).growX().minWidth(0f).padTop(HudStyle.points(10f)).row()
         for (line in lines) {
             val lineSize = if (line.length > 32) 14.5f else 15.5f
-            add(wordsLine(line, lineSize, textColor, Align.center, iconSize = 16f)).growX().padTop(HudStyle.points(2f)).row()
+            add(wordsLine(line, lineSize, textColor, Align.center, iconSize = 16f, maxWidth = maxWidth))
+                .growX().minWidth(0f).padTop(HudStyle.points(2f)).row()
         }
         if (reason != null) setBlockedReason(reason)
         onActivation(action)

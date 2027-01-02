@@ -17,15 +17,20 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable
 import com.badlogic.gdx.utils.Align
 import com.badlogic.gdx.utils.Disposable
+import com.unciv.Constants
 import com.unciv.GUI
 import com.unciv.logic.city.CityFlags
 import com.unciv.logic.city.CityFocus
+import com.unciv.logic.map.tile.ImprovementBuildingProblem
+import com.unciv.logic.map.tile.RoadStatus
 import com.unciv.models.UncivSound
 import com.unciv.models.ruleset.Building
 import com.unciv.models.ruleset.Building.BuildingType
 import com.unciv.models.ruleset.IConstruction
 import com.unciv.models.ruleset.INonPerpetualConstruction
 import com.unciv.models.ruleset.PerpetualConstruction
+import com.unciv.models.ruleset.tile.ResourceType
+import com.unciv.models.ruleset.tile.TileResource
 import com.unciv.models.ruleset.unique.UniqueType
 import com.unciv.models.ruleset.unit.BaseUnit
 import com.unciv.models.stats.Stat
@@ -1663,32 +1668,109 @@ internal class CityHud(
     private fun rebuildTileBoard(stageW: Float, stageH: Float) {
         tileHolder.clearChildren()
         val tile = chosenTile ?: return
+        val civ = cityView.viewingCiv()
         val close = closeKey { chosenTile = null; update() }
         clearBackShortcuts(close)
 
-        val lines = listOfNotNull(
-            tile.improvement?.let { if (tile.improvementIsPillaged) "{$it} ({Pillaged!})" else it },
-            tile.owningCity()?.takeIf { it.id != cityView.id }?.let { "Owned by [${it.name}]" },
-            tile.getWorkingCity()?.takeIf { it.id != cityView.id }?.let { "Worked by [${it.name}]" },
-        )
+        val resource = tile.getViewableResource(civ)
+        val shownImp = tile.getShownImprovement()
+        val impPillaged = tile.isShownImprovementPillaged()
+        val resourceImproved = resource != null && shownImp != null && resource.isImprovedBy(shownImp)
+
+        val terrainTitle = buildList {
+            add(tile.baseTerrain.tr(hideIcons = true, hideStats = true))
+            for (feature in tile.terrainFeatures) add(feature.tr(hideIcons = true, hideStats = true))
+            tile.naturalWonder?.let { add(it.tr(hideIcons = true, hideStats = true)) }
+        }.joinToString(", ")
+
+        val conditionLines = ArrayList<Pair<String, Color>>()
+        if (resource != null) {
+            val resTitle = if (resource.resourceType == ResourceType.Strategic)
+                "${resource.name.tr(hideIcons = true, hideStats = true)} (${tile.resourceAmount})"
+            else resource.name.tr(hideIcons = true, hideStats = true)
+            val state = when {
+                resourceImproved && impPillaged ->
+                    "$resTitle · ${shownImp.tr(hideIcons = true, hideStats = true)} (${"Pillaged!".tr()})" to HudStyle.bad
+                resourceImproved ->
+                    "$resTitle · ${shownImp.tr(hideIcons = true, hideStats = true)}" to HudStyle.good
+                else -> {
+                    val reqTech = requiredTechForTileResource(tile, resource)
+                    when {
+                        reqTech != null -> "$resTitle · ${"Requires [$reqTech]".tr(hideIcons = true, hideStats = true)}" to HudStyle.bad
+                        resource.getImprovements().isNotEmpty() -> "$resTitle · ${"Unimproved".tr(hideIcons = true, hideStats = true)}" to HudStyle.gold
+                        else -> resTitle to HudStyle.gold
+                    }
+                }
+            }
+            conditionLines.add(state)
+        }
+        if (shownImp != null && !resourceImproved) {
+            val impName = shownImp.tr(hideIcons = true, hideStats = true)
+            if (impPillaged) conditionLines.add("$impName (${"Pillaged!".tr()})" to HudStyle.bad)
+            else conditionLines.add(impName to HudStyle.woodQuiet)
+        }
+        if (tile.isShownVisible() && tile.improvementInProgress != null) {
+            val impName = tile.improvementInProgress!!.tr(hideIcons = true, hideStats = true)
+            val prog = if (tile.turnsToImprovement > 0) "$impName (${tile.turnsToImprovement}${Fonts.turn})"
+                else "$impName (${"Under construction".tr()})"
+            conditionLines.add(prog to HudStyle.woodQuiet)
+        }
+
+        val extras = ArrayList<String>()
+        val roadStatus = tile.getShownRoadStatus()
+        if (roadStatus != RoadStatus.None && !tile.isCityCenter()) {
+            val roadName = roadStatus.name.tr(hideIcons = true, hideStats = true)
+            extras.add(if (tile.isShownRoadPillaged()) "$roadName (${"Pillaged!".tr()})" else roadName)
+        }
+        if (tile.isLand && tile.isAdjacentTo(Constants.freshWater)) {
+            extras.add(Constants.freshWater.tr(hideIcons = true, hideStats = true))
+        }
+        val defense = tile.getShownDefensiveBonus()
+        if (defense != 0f) {
+            extras.add("${(defense * 100f).roundToInt().toStringSigned()}% ${"Defense".tr(hideIcons = true, hideStats = true)}")
+        }
+        if (tile.isImpassible()) extras.add(Constants.impassable.tr(hideIcons = true, hideStats = true))
+        if (extras.isNotEmpty()) conditionLines.add(extras.joinToString(" · ") to HudStyle.woodQuiet)
+
+        when {
+            cityView.isWorked(tile) ->
+                conditionLines.add((if (tile.isLocked()) "Worked (Locked)" else "Worked").tr(hideIcons = true, hideStats = true) to HudStyle.good)
+            tile.getWorkingCity()?.takeIf { it.id != cityView.id } != null ->
+                conditionLines.add("Worked by [${tile.getWorkingCity()!!.name}]".tr(hideIcons = true, hideStats = true) to HudStyle.woodQuiet)
+            tile.owningCity()?.takeIf { it.id != cityView.id } != null ->
+                conditionLines.add("Owned by [${tile.owningCity()!!.name}]".tr(hideIcons = true, hideStats = true) to HudStyle.woodQuiet)
+        }
+
+        val portrait: Actor = when {
+            resource != null -> Thing.create(Thing.Kind.Resource, resource.name, 60f)
+            shownImp != null -> Thing.create(Thing.Kind.Improvement, shownImp, 60f)
+            tile.isWater -> Ring("city/land-river", null, 60f, 0f)
+            else -> Ring(terrainPicture(tile), null, 60f, 0f)
+        }
+
+        val boardW = p(308f)
         val board = Board(Align.bottomLeft).apply {
             name = "city-tile-board"
+            background?.minWidth = 0f
+            background?.minHeight = 0f
             touchable = Touchable.enabled
             top().left()
-            pad(p(12f), p(12f), p(12f), p(18f))
+            pad(p(12f), p(12f), p(12f), p(14f))
             add(Table().apply {
-                left()
-                add(Ring(terrainPicture(tile), null, 64f, 0f)).size(p(64f)).padRight(p(10f))
+                top().left()
+                add(portrait).size(p(60f)).top().padRight(p(10f))
                 add(Table().apply {
-                    left()
-                    add(HudStyle.label(describeTile(tile), 18f, HudStyle.woodText, medium = true, translate = false).apply { wrap = true })
+                    top().left()
+                    add(HudStyle.label(terrainTitle, 17.5f, HudStyle.woodText, medium = true, translate = false).apply { wrap = true })
                         .growX().minWidth(0f).left().row()
-                    add(tileYieldsRow(tile)).left().padTop(p(2f)).row()
-                    for (line in lines) add(HudStyle.label(line.tr(hideIcons = true), 15f, HudStyle.woodQuiet, translate = false).apply { wrap = true })
-                        .growX().minWidth(0f).left().padTop(p(2f)).row()
-                }).growX()
-                add(close).size(p(26f)).top()
-            }).growX().row()
+                    add(tileYieldsRow(tile)).left().padTop(p(3f)).row()
+                    for ((line, color) in conditionLines) {
+                        add(HudStyle.label(line, 14f, color, translate = false).apply { wrap = true })
+                            .growX().minWidth(0f).left().padTop(p(2f)).row()
+                    }
+                }).growX().minWidth(0f).top()
+                add(close).size(p(26f)).top().padLeft(p(4f))
+            }).growX().minWidth(0f).row()
             if (cityScreen.canCityBeChanged() && cityView.isWorked(tile)) {
                 val locked = tile.isLocked()
                 add(Key(if (locked) "Unlock" else "Lock", KeyTone.Dark) {
@@ -1703,11 +1785,36 @@ internal class CityHud(
             if (otherCity != null) add(Key("Move to city", KeyTone.Blue) { cityScreen.game.replaceCurrentScreen { CityScreen(otherCity) } }
                 .apply { name = "city-tile-go" }).growX().height(p(36f)).padTop(p(8f)).row()
         }
-        board.width = p(292f)
+        board.width = boardW
         board.validate()
         val height = board.prefHeight
-        board.setBounds(stageW - p(352f + 262f), stageH - p(222f) - height, p(292f), height)
+        board.setBounds(stageW - p(352f + 278f), stageH - p(222f) - height, boardW, height)
         tileHolder.addActor(board)
+    }
+
+    private fun requiredTechForTileResource(tile: TileView, resource: TileResource): String? {
+        val civ = cityView.viewingCiv()
+        val improvements = resource.getImprovements().mapNotNull { tile.getRuleset().tileImprovements[it] }
+        if (improvements.isEmpty()) return null
+        if (!tile.isShownVisible()) {
+            val shownImp = tile.getShownImprovement()
+            if (improvements.any { it.name == shownImp }) return null
+            if (improvements.any { it.techRequired == null || civ.isResearched(it.techRequired!!) }) return null
+            return improvements
+                .mapNotNull { civ.technologyByName(it.techRequired) }
+                .filterNot { civ.isResearched(it.name) }
+                .minByOrNull { it.cost }?.name
+        }
+        if (improvements.any { civ.canBuildImprovementOn(it, tile) }) return null
+        val researchable = improvements.filter { imp ->
+            civ.getImprovementBuildingProblems(imp, tile)
+                .filterNot { it == ImprovementBuildingProblem.OutsideBorders }
+                .run { any() && all { it == ImprovementBuildingProblem.MissingTech } }
+        }
+        return researchable
+            .mapNotNull { civ.technologyByName(it.techRequired) }
+            .filterNot { civ.isResearched(it.name) }
+            .minByOrNull { it.cost }?.name
     }
 
     //endregion

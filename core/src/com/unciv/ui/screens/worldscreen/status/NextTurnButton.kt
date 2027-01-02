@@ -87,11 +87,14 @@ class NextTurnButton(
             isDisabled = problem != null
             touchable = com.badlogic.gdx.scenes.scene2d.Touchable.enabled
             setBlockedReason(problem)
-        } else enableUnless(problem)
-        if (problem == null) {
-            addTooltip(KeyboardBinding.NextTurn)
+            if (problem == null) removeTooltips()
         } else {
-            removeTooltips()
+            enableUnless(problem)
+            if (problem == null) {
+                addTooltip(KeyboardBinding.NextTurn)
+            } else {
+                removeTooltips()
+            }
         }
 
         worldScreen.smallUnitButton.update()

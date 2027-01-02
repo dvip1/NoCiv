@@ -110,6 +110,7 @@ internal class HoverCard(title: String, value: String = "") : Table() {
     /** A title alone needs no more room than its words */
     private fun shrink() = apply {
         pad(p(7f), p(11f), p(5f), p(11f))
+        background?.minWidth = 0f
         background?.minHeight = 0f
         titleLabel.style = Label.LabelStyle(HudStyle.font(), HudStyle.text)
         titleLabel.setFontScale(HudStyle.textSize(16f) / Fonts.ORIGINAL_FONT_SIZE)

@@ -4,6 +4,7 @@ import com.unciv.ui.screens.worldscreen.hud3d.HudLayout3D
 import com.unciv.ui.screens.worldscreen.hud3d.Hud3D
 import com.unciv.ui.screens.worldscreen.hud3d.Amount
 import com.unciv.ui.screens.worldscreen.hud3d.HudStyle
+import com.unciv.ui.screens.worldscreen.hud3d.Thing
 import com.unciv.ui.screens.worldscreen.hud3d.YieldIcon
 import com.unciv.ui.screens.worldscreen.hud3d.prototypePatch
 import com.badlogic.gdx.graphics.g2d.Batch
@@ -12,10 +13,16 @@ import com.badlogic.gdx.scenes.scene2d.Touchable
 import com.badlogic.gdx.scenes.scene2d.ui.Table
 import com.badlogic.gdx.scenes.scene2d.utils.DragListener
 import com.badlogic.gdx.utils.Align
+import com.unciv.Constants
 import com.unciv.GUI
+import com.unciv.logic.map.tile.ImprovementBuildingProblem
+import com.unciv.logic.map.tile.RoadStatus
 import com.unciv.models.metadata.GameSettings
+import com.unciv.models.ruleset.tile.ResourceType
+import com.unciv.models.ruleset.tile.TileResource
 import com.unciv.models.translations.tr
 import com.unciv.ui.components.extensions.toLabel
+import com.unciv.ui.components.extensions.toStringSigned
 import com.unciv.ui.components.fonts.Fonts
 import com.unciv.ui.components.input.onActivation
 import com.unciv.ui.components.widgets.BasicTileInfo
@@ -48,7 +55,7 @@ class TileInfoTable(
         touchable = Touchable.enabled
         if (!Hud3D.isActive) addListener(MoveDragListener())
         if (worldScreen.usesPrototypeHud) {
-            background = prototypePatch("key-dark") ?: background
+            background = prototypePatch("key-dark")?.apply { setMinSize(0f, 0f) } ?: background
             pad(0f)
             onActivation { inspectedTile?.let(::openDetails) }
         }
@@ -59,17 +66,138 @@ class TileInfoTable(
     override fun fillTileInfo(table: Table, tileView: TileView) {
         if (!worldScreen.usesPrototypeHud) return super.fillTileInfo(table, tileView)
         inspectedTile = tileView
-        val description = (listOf(tileView.baseTerrain) + tileView.terrainFeatures).joinToString(", ") { it.tr(hideIcons = true) }
-        val label = HudStyle.label(description, translate = false, medium = true).apply { setEllipsis(true) }
-        val size = (label.prefWidth + HudStyle.points(10f)).coerceIn(HudStyle.points(158f), HudStyle.points(270f))
-        table.defaults().space(0f)
-        table.add(label).width(size).left().row()
-        table.add(Table().apply {
-            for ((stat, amount) in tileView.getShownTileStats(civView)) {
-                val icon = YieldIcon.entries.firstOrNull { it.name == stat.name } ?: continue
-                add(Amount(icon, amount.roundToInt().tr(), 19f, plain = true)).padRight(HudStyle.points(12f))
+        val p = HudStyle::points
+        val maxW = p(300f)
+
+        val terrainParts = buildList {
+            add(tileView.baseTerrain.tr(hideIcons = true, hideStats = true))
+            for (feature in tileView.terrainFeatures) add(feature.tr(hideIcons = true, hideStats = true))
+            tileView.naturalWonder?.let { add(it.tr(hideIcons = true, hideStats = true)) }
+        }
+        val titleLabel = HudStyle.label(terrainParts.joinToString(", "), 16.5f, HudStyle.text, translate = false, medium = true).apply {
+            setEllipsis(true)
+        }
+
+        val resource = tileView.getViewableResource(civView)
+        val shownImp = tileView.getShownImprovement()
+        val impPillaged = tileView.isShownImprovementPillaged()
+        val resourceImproved = resource != null && shownImp != null && resource.isImprovedBy(shownImp)
+
+        val conditionParts = ArrayList<String>()
+        var hasBadCondition = false
+        if (shownImp != null && !resourceImproved) {
+            val impText = shownImp.tr(hideIcons = true, hideStats = true)
+            if (impPillaged) {
+                conditionParts.add("$impText (${"Pillaged!".tr()})")
+                hasBadCondition = true
+            } else conditionParts.add(impText)
+        }
+        if (tileView.isShownVisible() && tileView.improvementInProgress != null) {
+            val impName = tileView.improvementInProgress!!.tr(hideIcons = true, hideStats = true)
+            val progress = if (tileView.turnsToImprovement > 0) "$impName (${tileView.turnsToImprovement}${Fonts.turn})"
+                else "$impName (${"Under construction".tr()})"
+            conditionParts.add(progress)
+        }
+        val roadStatus = tileView.getShownRoadStatus()
+        if (roadStatus != RoadStatus.None && !tileView.isCityCenter()) {
+            val roadName = roadStatus.name.tr(hideIcons = true, hideStats = true)
+            if (tileView.isShownRoadPillaged()) {
+                conditionParts.add("$roadName (${"Pillaged!".tr()})")
+                hasBadCondition = true
+            } else conditionParts.add(roadName)
+        }
+        if (tileView.isLand && tileView.isAdjacentTo(Constants.freshWater)) {
+            conditionParts.add(Constants.freshWater.tr(hideIcons = true, hideStats = true))
+        }
+        val defense = tileView.getShownDefensiveBonus()
+        if (defense != 0f) {
+            val pct = (defense * 100f).roundToInt().toStringSigned() + "%"
+            conditionParts.add("$pct ${"Defense".tr(hideIcons = true, hideStats = true)}")
+        }
+        if (tileView.isImpassible()) conditionParts.add(Constants.impassable.tr(hideIcons = true, hideStats = true))
+
+        val resourceRow = resource?.let { res ->
+            val resTitle = if (res.resourceType == ResourceType.Strategic)
+                "${res.name.tr(hideIcons = true, hideStats = true)} (${tileView.resourceAmount})"
+            else res.name.tr(hideIcons = true, hideStats = true)
+            val status = when {
+                resourceImproved && impPillaged -> "${shownImp.tr(hideIcons = true, hideStats = true)} (${"Pillaged!".tr()})" to HudStyle.bad
+                resourceImproved -> shownImp.tr(hideIcons = true, hideStats = true) to HudStyle.good
+                else -> {
+                    val reqTech = requiredTechForResource(tileView, civView, res)
+                    when {
+                        reqTech != null -> "Requires [$reqTech]".tr(hideIcons = true, hideStats = true) to HudStyle.bad
+                        res.getImprovements().isNotEmpty() -> "Unimproved".tr(hideIcons = true, hideStats = true) to HudStyle.quiet
+                        else -> null
+                    }
+                }
             }
-        }).left()
+            Table().apply {
+                left()
+                add(Thing.create(Thing.Kind.Resource, res.name, 20f)).size(p(20f)).padRight(p(6f))
+                add(HudStyle.label(resTitle, 15f, HudStyle.gold, medium = true, translate = false))
+                if (status != null) {
+                    add(HudStyle.label(" · ${status.first}", 14f, status.second, translate = false).apply { setEllipsis(true) })
+                        .growX().minWidth(0f).left()
+                }
+            }
+        }
+
+        val conditionLabel = if (conditionParts.isNotEmpty()) {
+            HudStyle.label(
+                conditionParts.joinToString(" · "),
+                14f,
+                if (hasBadCondition) HudStyle.bad else HudStyle.quiet,
+                translate = false,
+            ).apply { setEllipsis(true) }
+        } else null
+
+        val yieldsRow = Table().apply {
+            left()
+            for ((stat, amount) in tileView.getShownTileStats(civView)) {
+                val whole = amount.roundToInt()
+                if (whole == 0) continue
+                val icon = YieldIcon.entries.firstOrNull { it.name == stat.name } ?: continue
+                add(Amount(icon, whole.tr(), 18f, plain = true)).padRight(p(11f))
+            }
+        }
+
+        val desiredWidth = maxOf(
+            titleLabel.prefWidth,
+            resourceRow?.prefWidth ?: 0f,
+            conditionLabel?.prefWidth ?: 0f,
+            yieldsRow.prefWidth,
+        ).let { (it + p(8f)).coerceIn(p(168f), maxW) }
+
+        table.defaults().space(0f)
+        table.add(titleLabel).width(desiredWidth).left().row()
+        if (resourceRow != null) table.add(resourceRow).width(desiredWidth).left().padTop(p(3f)).row()
+        if (conditionLabel != null) table.add(conditionLabel).width(desiredWidth).left().padTop(p(2f)).row()
+        if (yieldsRow.hasChildren()) table.add(yieldsRow).left().padTop(p(3f))
+    }
+
+    private fun requiredTechForResource(tileView: TileView, civView: CivView, resource: TileResource): String? {
+        val improvements = resource.getImprovements().mapNotNull { tileView.getRuleset().tileImprovements[it] }
+        if (improvements.isEmpty()) return null
+        if (!tileView.isShownVisible()) {
+            val shownImp = tileView.getShownImprovement()
+            if (improvements.any { it.name == shownImp }) return null
+            if (improvements.any { it.techRequired == null || civView.isResearched(it.techRequired!!) }) return null
+            return improvements
+                .mapNotNull { civView.technologyByName(it.techRequired) }
+                .filterNot { civView.isResearched(it.name) }
+                .minByOrNull { it.cost }?.name
+        }
+        if (improvements.any { civView.canBuildImprovementOn(it, tileView) }) return null
+        val researchable = improvements.filter { imp ->
+            civView.getImprovementBuildingProblems(imp, tileView)
+                .filterNot { it == ImprovementBuildingProblem.OutsideBorders }
+                .run { any() && all { it == ImprovementBuildingProblem.MissingTech } }
+        }
+        return researchable
+            .mapNotNull { civView.technologyByName(it.techRequired) }
+            .filterNot { civView.isResearched(it.name) }
+            .minByOrNull { it.cost }?.name
     }
 
     private fun openDetails(tileView: TileView) {

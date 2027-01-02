@@ -138,8 +138,10 @@ internal class Nameplate(words: String) : Table() {
         pad(HudStyle.points(4f), HudStyle.points(8f), HudStyle.points(4f), HudStyle.points(8f))
         val screw = InterfaceArt.icon("pieces/screw")
         if (screw != null) add(Image(screw)).size(HudStyle.points(9f)).padLeft(HudStyle.points(3f)).padRight(HudStyle.points(6f))
-        add(HudStyle.label(words.tr(hideIcons = true, hideStats = true), 16f, HudStyle.boneText, medium = true, translate = false).apply { setAlignment(Align.center) })
-            .growX().center()
+        add(HudStyle.label(words.tr(hideIcons = true, hideStats = true), 17f, HudStyle.boneText, medium = true, translate = false).apply {
+            setAlignment(Align.center)
+            setEllipsis(true)
+        }).growX().minWidth(0f).center()
         if (screw != null) add(Image(screw)).size(HudStyle.points(9f)).padLeft(HudStyle.points(6f)).padRight(HudStyle.points(3f))
     }
 }

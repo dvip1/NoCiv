@@ -105,15 +105,17 @@ private fun tray(pieces: List<TrayPiece>, height: Float, pieceSize: Float, colum
     val perRow = (pieces.size + 1) / 2
     val table = Table().apply { top() }
     val rowHeight = (height - if (perRow * columnsWide <= 1552f) 10f else 26f) / 2f
+    val padX = 11f
+    val textWidth = p((columnsWide - padX * 2f).coerceAtLeast(140f))
     for (row in listOf(pieces.take(perRow), pieces.drop(perRow))) {
         if (row.isEmpty()) continue
         val rowTable = Table()
         for (piece in row) {
             val medal = Medal(piece.label, piece.picture, pieceSize, piece.words.take(2),
-                piece.held, piece.unavailable, piece.pick).apply {
+                piece.held, piece.unavailable, maxWidth = textWidth, action = piece.pick).apply {
                 name = piece.actorName
                 top()
-                pad(0f, p(14f), 0f, p(14f))
+                pad(0f, p(padX), 0f, p(padX))
                 if (piece.details != null) onRightClick(action = piece.details)
                 if (piece.unavailable == null && piece.words.size > 2) {
                     hover(this, piece.words.joinToString("\n"))
@@ -121,7 +123,7 @@ private fun tray(pieces: List<TrayPiece>, height: Float, pieceSize: Float, colum
             }
             rowTable.add(medal).width(p(columnsWide)).height(p(rowHeight)).top()
         }
-        table.add(rowTable).padTop(p(18f)).padBottom(p(-18f)).row()
+        table.add(rowTable).padTop(p(14f)).padBottom(p(-14f)).row()
     }
     return Across(table)
 }
@@ -191,8 +193,8 @@ internal class FoundReligionDesk(
     private val slots: List<Slot>,
     private val listBeliefs: (BeliefType) -> List<Belief>,
     private val unavailable: (Int, Belief) -> String?,
-    private val getSign: () -> String?,
-    private val getName: () -> String?,
+    private val currentSign: () -> String?,
+    private val currentName: () -> String?,
     private val setSign: (String?) -> Unit,
     private val chooseBelief: (Int, Belief?) -> Unit,
     private val rename: (() -> Unit) -> Unit,
@@ -239,9 +241,9 @@ internal class FoundReligionDesk(
         val pieces = if (active < 0) signs.map { sign ->
             val reason = if (sign in civ.gameInfo.religions) "This religion has already been founded" else null
             TrayPiece(sign.tr(hideIcons = true), religionSign(sign, 146f, reason != null),
-                emptyList(), sign == getSign(), reason, "religion-sign-$sign") {
-                setSign(sign.takeUnless { it == getSign() })
-                if (getSign() != null) advanceIfNeeded()
+                emptyList(), sign == currentSign(), reason, "religion-sign-$sign") {
+                setSign(sign.takeUnless { it == currentSign() })
+                if (currentSign() != null) advanceIfNeeded()
                 rebuild()
             }
         } else slots.getOrNull(active)?.let { slot ->
@@ -257,7 +259,7 @@ internal class FoundReligionDesk(
                 }
             }
         }.orEmpty()
-        scroll = tray(pieces, 466f, if (active < 0) 146f else 104f, if (active < 0) 246f else 310f)
+        scroll = tray(pieces, 466f, if (active < 0) 146f else 104f, if (active < 0) 246f else 276f)
         desk.contents.clearChildren()
         val heading = Heading(currentTitle()).apply {
             clearChildren()
@@ -277,9 +279,9 @@ internal class FoundReligionDesk(
     }
 
     private fun altar(): Table = Board(Align.topLeft, Align.bottomLeft).apply {
-        pad(0f, p(18f), p(20f), p(20f))
-        val sign = getSign()
-        val title = getName()
+        pad(0f, p(18f), p(16f), p(18f))
+        val sign = currentSign()
+        val title = currentName()?.takeIf { it.isNotBlank() } ?: sign
         val fixed = knownBeliefs.map { belief ->
             spot(slotTitle(belief.type), belief, false, null)
         }
@@ -289,34 +291,32 @@ internal class FoundReligionDesk(
             }
         }
         val beliefSpots = Table().apply {
-            for (spot in fixed + editable) add(spot).width(p(250f)).height(p(218f)).top()
+            left()
+            for (spot in fixed + editable) add(spot).width(p(220f)).height(p(220f)).top()
         }
 
         add(Table().apply {
             val signHolder = Stack().apply {
                 add(religionHollow(active < 0))
-                if (sign != null) add(Table().apply { add(religionSign(sign, 154f)).size(p(154f)) })
+                if (sign != null) add(Table().apply { add(religionSign(sign, 146f)).size(p(146f)) })
                 if (hasSignPicker) onActivation { moveTo(-1) }
                 name = "religion-sign-slot"
             }
-            add(signHolder).size(p(166f)).padTop(p(36f)).top()
+            add(signHolder).size(p(158f)).padTop(p(34f)).top()
             val namePlate = Table().apply {
                 add(HudStyle.label("Its name".tr().uppercase(), 14.5f, HudStyle.woodText,
                     medium = true, translate = false)).padBottom(p(10f)).row()
-                add(Nameplate(title.orEmpty())).width(p(236f)).height(p(48f)).row()
+                add(Nameplate(title.orEmpty())).width(p(218f)).height(p(48f)).row()
                 if (hasSignPicker && sign != null) {
                     add(Key("Another name", KeyTone.Dark) { rename(::rebuild) }.apply { name = "religion-rename" })
-                        .width(p(236f)).height(p(34f)).padTop(p(12f)).row()
+                        .width(p(218f)).height(p(34f)).padTop(p(12f)).row()
                 }
             }
-            add(namePlate).padLeft(p(28f)).padTop(p(48f)).top().width(p(236f))
-        }).top().width(p(470f))
-        val controls = Stack()
-        if (fixed.size + editable.size > 3) {
-            controls.add(Table().apply {
-                add(Across(beliefSpots)).grow().padBottom(p(51f))
-            })
-        } else controls.add(Table().apply { add(beliefSpots).top().left().growX(); top() })
+            add(namePlate).padLeft(p(20f)).padTop(p(46f)).top().width(p(218f))
+        }).top().width(p(408f)).padRight(p(12f))
+
+        add(Across(beliefSpots)).grow().minSize(0f).top()
+
         val reason = when {
             !GUI.isMyTurn() -> GUI.notYourTurn
             sign == null -> "Choose its sign first"
@@ -332,32 +332,29 @@ internal class FoundReligionDesk(
             name = "religion-found-confirm"
             label.setEllipsis(true)
         }
-        controls.add(Table().apply { bottom().right(); add(action).width(p(236f)).height(p(48f)) })
-        add(controls).grow().minSize(0f)
+        add(action).width(p(226f)).height(p(48f)).bottom().right().padLeft(p(12f)).padBottom(p(4f))
     }
 
     private fun spot(title: String, belief: Belief?, activeSlot: Boolean, action: (() -> Unit)?): Table = Table().apply {
         top()
-        add(HudStyle.label(title.tr().uppercase(), 14.5f, HudStyle.woodText, medium = true, translate = false))
-            .padTop(p(16f)).padBottom(p(10f)).row()
+        add(HudStyle.label(title.tr().uppercase(), 14f, HudStyle.woodText, medium = true, translate = false))
+            .padTop(p(14f)).padBottom(p(8f)).row()
         val hollow = Stack().apply {
             add(religionHollow(activeSlot))
             if (belief != null) add(Table().apply {
-                add(beliefPortrait(belief, 92f)).size(p(92f))
+                add(beliefPortrait(belief, 88f)).size(p(88f))
             })
         }
-        add(hollow).size(p(102f)).row()
+        add(hollow).size(p(98f)).row()
         if (belief != null) {
-            val label = HudStyle.label(belief.name, 18f, HudStyle.woodText, medium = true).apply {
+            val label = HudStyle.label(belief.name, 17f, HudStyle.woodText, medium = true).apply {
                 setEllipsis(true)
                 setAlignment(Align.center)
             }
-            add(label).width(p(226f)).padTop(p(8f)).row()
+            add(label).width(p(208f)).padTop(p(6f)).row()
             val lines = beliefWords(belief)
-            val summary = HudStyle.label(lines.firstOrNull().orEmpty(), 15.5f, HudStyle.woodQuiet, translate = false)
-            summary.wrap = true
-            summary.setAlignment(Align.center)
-            add(summary).width(p(218f)).padTop(p(4f))
+            add(wordsLine(lines.firstOrNull().orEmpty(), 14.5f, HudStyle.woodQuiet, Align.center, iconSize = 15f, maxWidth = p(204f)))
+                .width(p(208f)).padTop(p(3f))
             hover(this, lines.joinToString("\n"))
             onRightClick { screen.openCivilopedia(belief.makeLink()) }
         }

@@ -1089,18 +1089,36 @@ internal class PrototypeLook(private val options: Map<String, String>) {
                 }
             }) { PantheonPickerScreen(civ) }
         }
-        screenRoute("religion-found") {
-            if (civ.religionManager.religion == null) {
-                val belief = civ.gameInfo.ruleset.beliefs.values.first { it.type == BeliefType.Pantheon }
-                civ.religionManager.storedFaith = civ.religionManager.faithForPantheon().coerceAtLeast(1)
-                civ.religionManager.chooseBeliefs(listOf(belief))
+        route("religion-found") {
+            prepare()
+            show("religion-found", checkControls = {
+                firstNamed("religion-sign-Hinduism")?.let(::clickVisible) ?: firstNamed("religion-sign-")?.let(::clickVisible)
+                shot("religion-found-founder")
+                val confirmButton = onGL {
+                    stageActors().filterIsInstance<TextButton>().firstOrNull { it.name == "religion-found-confirm" }
+                }
+                check(confirmButton != null && confirmButton.text.toString() != "Found the religion") {
+                    "Religion name did not populate after choosing a sign: ${confirmButton?.text}"
+                }
+                firstNamed("religion-belief-Ceremonial Burial")?.let(::clickVisible) ?: firstNamed("religion-belief-")?.let(::clickVisible)
+                firstNamed("religion-belief-Asceticism")?.let(::clickVisible) ?: firstNamed("religion-belief-")?.let(::clickVisible)
+                shot("religion-found-follower")
+                check(onGL { stageActors().filterIsInstance<TextButton>().any { it.name == "religion-found-confirm" && !it.isDisabled } }) {
+                    "Found religion button stayed disabled after choosing sign and beliefs"
+                }
+            }) {
+                if (civ.religionManager.religion == null) {
+                    val belief = civ.gameInfo.ruleset.beliefs.values.first { it.type == BeliefType.Pantheon }
+                    civ.religionManager.storedFaith = civ.religionManager.faithForPantheon().coerceAtLeast(1)
+                    civ.religionManager.chooseBeliefs(listOf(belief))
+                }
+                val japan = world.gameInfo.getCivilization("Japan")
+                if ("Shinto" in world.gameInfo.ruleset.religions) seedReligion(japan, "Shinto", 1)
+                val beliefs = Counter<BeliefType>()
+                beliefs.add(BeliefType.Founder, 1)
+                beliefs.add(BeliefType.Follower, 1)
+                ReligiousBeliefsPickerScreen(civ, beliefs, pickIconAndName = true)
             }
-            val japan = world.gameInfo.getCivilization("Japan")
-            if ("Shinto" in world.gameInfo.ruleset.religions) seedReligion(japan, "Shinto", 1)
-            val beliefs = Counter<BeliefType>()
-            beliefs.add(BeliefType.Founder, 1)
-            beliefs.add(BeliefType.Follower, 1)
-            ReligiousBeliefsPickerScreen(civ, beliefs, pickIconAndName = true)
         }
         screenRoute("religion-world") {
             val signs = listOf("Christianity", "Shinto", "Islam")

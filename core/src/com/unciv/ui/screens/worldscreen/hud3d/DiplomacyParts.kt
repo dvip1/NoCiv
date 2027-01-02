@@ -419,6 +419,7 @@ internal fun offerDisplayTitle(offer: TradeOffer): String = when (offer.type) {
 internal class ScalesWidget(
     private val ruleset: Ruleset,
     pictures: Pictures,
+    private val scaleFactor: Float = 1f,
     private val onTakeOurs: ((TradeOffer) -> Unit)? = null,
     private val onTakeTheirs: ((TradeOffer) -> Unit)? = null,
 ) : Group() {
@@ -439,28 +440,29 @@ internal class ScalesWidget(
     private var currentLean: Float = 0f
     private var elapsed: Float = 0f
 
+    private fun s(pts: Float) = HudStyle.points(pts * scaleFactor)
+
     init {
         isTransform = false
         touchable = Touchable.childrenOnly
-        val p = HudStyle::points
 
         standImg?.apply {
             touchable = Touchable.disabled
-            setSize(p(260f), p(500f))
+            setSize(s(260f), s(500f))
             // CSS: left -130, top -64 -> in Y-up relative to pivot (0, 0), bottom is at -(500 - 64) = -436
-            setPosition(p(-130f), p(-436f))
+            setPosition(s(-130f), s(-436f))
             addActor(this)
         }
 
         fun buildPan(group: Group, items: Group) {
-            group.setSize(p(330f), p(320f))
+            group.setSize(s(330f), s(320f))
             panTex?.let { tex ->
                 group.addActor(Image(TextureRegionDrawable(TextureRegion(tex)), Scaling.stretch).apply {
                     touchable = Touchable.disabled
-                    setBounds(0f, 0f, p(330f), p(320f))
+                    setBounds(0f, 0f, s(330f), s(320f))
                 })
             }
-            items.setBounds(0f, 0f, p(330f), p(320f))
+            items.setBounds(0f, 0f, s(330f), s(320f))
             group.addActor(items)
             addActor(group)
         }
@@ -469,10 +471,10 @@ internal class ScalesWidget(
 
         beamImg?.apply {
             touchable = Touchable.disabled
-            setSize(p(680f), p(190f))
+            setSize(s(680f), s(190f))
             // CSS: left -340, top -40, transform-origin 340 40 -> in Y-up bottom is -(190 - 40) = -150, originY = 150
-            setOrigin(p(340f), p(150f))
-            setPosition(p(-340f), p(-150f))
+            setOrigin(s(340f), s(150f))
+            setPosition(s(-340f), s(-150f))
             addActor(this)
         }
 
@@ -492,7 +494,6 @@ internal class ScalesWidget(
     private fun populatePan(container: Group, offers: List<TradeOffer>, onTake: ((TradeOffer) -> Unit)?) {
         container.clearChildren()
         if (offers.isEmpty()) return
-        val p = HudStyle::points
         val looks = offers.map { it to panLookFor(it) }
         val totalW = looks.sumOf { it.second.widthPts.toDouble() }.toFloat().coerceAtLeast(1f)
         val scale = min(1.12f, 300f / totalW * 1.12f)
@@ -509,17 +510,18 @@ internal class ScalesWidget(
                 val drawable = InterfaceArt.icon("diplomacy/${look.artName}")
                 if (drawable != null) {
                     Image(drawable, Scaling.stretch).apply {
-                        setBounds(p(cx - wPts / 2f), p(bottomPts), p(wPts), p(hPts))
+                        setBounds(s(cx - wPts / 2f), s(bottomPts), s(wPts), s(hPts))
                     }
                 } else {
-                    tradeRowIcon(offer, ruleset, min(wPts, hPts)).apply {
-                        setPosition(p(cx - min(wPts, hPts) / 2f), p(bottomPts + 8f))
+                    val medalPts = min(wPts, hPts) * scaleFactor
+                    tradeRowIcon(offer, ruleset, medalPts).apply {
+                        setPosition(s(cx) - HudStyle.points(medalPts) / 2f, s(bottomPts + 8f))
                     }
                 }
             } else {
-                val medalSize = min(wPts, hPts).coerceAtMost(96f)
-                tradeRowIcon(offer, ruleset, medalSize).apply {
-                    setPosition(p(cx - medalSize / 2f), p(bottomPts + 14f))
+                val medalPts = min(wPts, hPts).coerceAtMost(96f) * scaleFactor
+                tradeRowIcon(offer, ruleset, medalPts).apply {
+                    setPosition(s(cx) - HudStyle.points(medalPts) / 2f, s(bottomPts + 14f))
                 }
             }
 
@@ -555,14 +557,13 @@ internal class ScalesWidget(
     }
 
     private fun applyLean(leanDeg: Float) {
-        val p = HudStyle::points
         // In Y-up, CSS positive rotate(deg) is clockwise -> rotation = -leanDeg
         beamImg?.rotation = -leanDeg
         val rad = leanDeg * MathUtils.degreesToRadians
         val dx = 300f * cos(rad)
         val dy = 300f * sin(rad)
         // CSS pan: top -14, height 320 -> bottom relative to pivot is -(320 - 14) = -306; left -165
-        ourPanGroup.setPosition(p(-165f - dx), p(-306f + dy))
-        theirPanGroup.setPosition(p(-165f + dx), p(-306f - dy))
+        ourPanGroup.setPosition(s(-165f - dx), s(-306f + dy))
+        theirPanGroup.setPosition(s(-165f + dx), s(-306f - dy))
     }
 }

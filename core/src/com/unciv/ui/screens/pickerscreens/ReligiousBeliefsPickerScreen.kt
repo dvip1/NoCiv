@@ -78,8 +78,8 @@ class ReligiousBeliefsPickerScreen (
             beliefsToChoose.map { entry -> FoundReligionDesk.Slot(entry.type) { entry.belief } },
             listBeliefs = ::availableBeliefs,
             unavailable = ::getBeliefProblem,
-            getSign = { religionName },
-            getName = { displayName },
+            currentSign = { religionName },
+            currentName = { displayName ?: religionName },
             setSign = { sign -> religionName = sign; displayName = sign },
             chooseBelief = { index, belief -> beliefsToChoose[index].belief = belief },
             rename = { refresh ->

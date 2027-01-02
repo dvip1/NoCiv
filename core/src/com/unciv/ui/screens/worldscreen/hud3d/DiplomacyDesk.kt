@@ -812,6 +812,64 @@ internal class DiplomacyDesk(
         else -> offerDisplayTitle(offer)
     }
 
+    /** Places [leftKey] at the left and [rightKeys] at the right of `[rx, rx + rw]` without ever overlapping. */
+    private fun placeActionRow(layer: Group, leftKey: Key?, rightKeys: List<Key>, rx: Float, rw: Float, btnY: Float) {
+        val allKeys = listOfNotNull(leftKey) + rightKeys
+        if (allKeys.isEmpty()) return
+        val maxW = p(rw)
+        val stdGap = p(10f)
+        val wideGap = p(14f)
+
+        fun totalWidth(gap: Float, primaryGap: Float): Float {
+            var total = 0f
+            if (leftKey != null) total += leftKey.prefWidth + gap
+            for ((index, key) in rightKeys.withIndex()) {
+                total += key.prefWidth
+                if (index < rightKeys.lastIndex) {
+                    total += if (index == rightKeys.lastIndex - 1 && rightKeys.size > 1) primaryGap else gap
+                }
+            }
+            return total
+        }
+
+        var gap = stdGap
+        var primaryGap = wideGap
+        if (totalWidth(gap, primaryGap) > maxW) {
+            gap = p(6f)
+            primaryGap = p(8f)
+            for (key in allKeys) {
+                key.pad(0f, p(10f), 0f, p(10f))
+                key.invalidate()
+            }
+        }
+        val needed = totalWidth(gap, primaryGap)
+        if (needed > maxW) {
+            val scale = (maxW / needed).coerceIn(0.74f, 1f)
+            for (key in allKeys) {
+                key.pad(0f, p(7f), 0f, p(7f))
+                key.label.setFontScale(key.label.fontScaleX * scale)
+                key.invalidate()
+            }
+        }
+
+        val row = Table().apply {
+            setBounds(p(rx), btnY, maxW, p(46f))
+        }
+        if (leftKey != null) {
+            val leftW = leftKey.prefWidth.coerceAtLeast(if (totalWidth(gap, primaryGap) <= maxW) p(156f) else 0f)
+            row.add(leftKey).minWidth(leftW).height(p(46f)).left()
+        }
+        row.add().growX().minWidth(gap)
+        for ((index, key) in rightKeys.withIndex()) {
+            val cell = row.add(key).height(p(46f))
+            if (index < rightKeys.lastIndex) {
+                val padR = if (index == rightKeys.lastIndex - 1 && rightKeys.size > 1) primaryGap else gap
+                cell.padRight(padR)
+            }
+        }
+        layer.addActor(row)
+    }
+
     private fun buildMajorActionRow(
         layer: Group,
         otherCiv: Civilization,
@@ -828,57 +886,27 @@ internal class DiplomacyDesk(
         val rightEdge = rx + rw
 
         // Declare war (leftmost red key)
-        if (!atWar && canChangeDiplomacy) {
+        val warBtn: Key? = if (!atWar && canChangeDiplomacy) {
             val peaceTurns = ourDiplo.turnsToPeaceTreaty()
             val warReason = notTurnReason
                 ?: if (peaceTurns > 0) "The peace treaty lasts for another [$peaceTurns] turns".tr() else null
-            val warBtn = Key("Declare war", KeyTone.Red, large = true, reason = warReason) {
+            Key("Declare war", KeyTone.Red, large = true, reason = warReason) {
                 overlay = Overlay.None
                 mode = Mode.WarConfirm
                 rebuild()
             }.apply {
                 name = "diplo-declare-war"
-                setBounds(p(rx), btnY, p(156f), p(46f))
             }
-            layer.addActor(warBtn)
-        }
+        } else null
 
-        // Primary blue button on the far right: Trade or Negotiate peace
-        val primaryW = if (atWar) 230f else 170f
-        if (atWar) {
-            if (canChangeDiplomacy) {
-                val lockTurns = if (otherDiplo.hasFlag(DiplomacyFlags.DeclaredWar)) otherDiplo.getFlag(DiplomacyFlags.DeclaredWar) else 0
-                val peaceReason = notTurnReason
-                    ?: if (lockTurns > 0) "War was declared recently - peace can be negotiated in [$lockTurns] turns".tr() else null
-                val peaceBtn = Key("Negotiate Peace", KeyTone.Blue, large = true, reason = peaceReason) {
-                    openTradeSession(otherCiv, loadPending = false, stagePeace = true)
-                    rebuild()
-                }.apply {
-                    name = "diplo-negotiate-peace"
-                    setBounds(p(rightEdge - primaryW), btnY, p(primaryW), p(46f))
-                }
-                layer.addActor(peaceBtn)
-            }
-        } else {
-            val tradeBtn = Key("Trade", KeyTone.Blue, large = true, reason = notTurnReason) {
-                openTradeSession(otherCiv)
-                rebuild()
-            }.apply {
-                name = "diplo-trade"
-                setBounds(p(rightEdge - primaryW), btnY, p(primaryW), p(46f))
-            }
-            layer.addActor(tradeBtn)
-        }
-
-        // Middle dark keys right-aligned beside primary button
-        val darkEndX = rightEdge - primaryW - 14f
-        val darkRow = Table().apply { right() }
+        // Middle dark keys + primary blue button on the far right
+        val rightKeys = ArrayList<Key>()
         val isFriend = ourDiplo.hasFlag(DiplomacyFlags.DeclarationOfFriendship)
 
         if (!atWar && !isFriend) {
             val pendingDof = otherCiv.popupAlerts.any { it.type == AlertType.DeclarationOfFriendship && it.value == viewingCiv.civID }
             val dofReason = notTurnReason ?: if (pendingDof) "Waiting for their answer".tr() else null
-            val dofBtn = Key("Offer friendship", KeyTone.Dark, reason = dofReason) {
+            rightKeys.add(Key("Offer friendship", KeyTone.Dark, reason = dofReason) {
                 otherCiv.popupAlerts.add(PopupAlert(AlertType.DeclarationOfFriendship, viewingCiv.civID))
                 rebuild()
             }.apply {
@@ -886,8 +914,7 @@ internal class DiplomacyDesk(
                     val dur = viewingCiv.gameInfo.speed.dealDuration
                     hover(this, "Declaration of friendship, [$dur] turns. They answer on their turn".tr())
                 }
-            }
-            darkRow.add(dofBtn).height(p(46f)).padRight(p(10f))
+            })
         }
 
         if (!atWar) {
@@ -901,11 +928,10 @@ internal class DiplomacyDesk(
                 !canRa -> "Not enough gold ($raCost)".tr()
                 else -> null
             }
-            val raBtn = Key("Research agreement", KeyTone.Dark, reason = raReason) {
+            rightKeys.add(Key("Research agreement", KeyTone.Dark, reason = raReason) {
                 openTradeSession(otherCiv, loadPending = false, stageResearchAgreement = true)
                 rebuild()
-            }
-            darkRow.add(raBtn).height(p(46f)).padRight(p(10f))
+            })
         }
 
         if (!atWar && !isFriend) {
@@ -914,21 +940,43 @@ internal class DiplomacyDesk(
                 val left = ourDiplo.getFlag(DiplomacyFlags.Denunciation)
                 "You have denounced them. It lasts [turns] turns".fillPlaceholders(left.toString()).tr()
             } else null
-            val denBtn = Key("Denounce", KeyTone.Dark, reason = denReason) {
+            rightKeys.add(Key("Denounce", KeyTone.Dark, reason = denReason) {
                 overlay = if (overlay == Overlay.Denounce) Overlay.None else Overlay.Denounce
                 rebuild()
-            }
-            darkRow.add(denBtn).height(p(46f)).padRight(p(10f))
+            })
         }
 
-        val demandsBtn = Key("Demands", KeyTone.Dark, reason = notTurnReason) {
+        rightKeys.add(Key("Demands", KeyTone.Dark, reason = notTurnReason) {
             overlay = if (overlay == Overlay.Demands) Overlay.None else Overlay.Demands
             rebuild()
+        })
+
+        val primaryW = if (atWar) 230f else 170f
+        if (atWar) {
+            if (canChangeDiplomacy) {
+                val lockTurns = if (otherDiplo.hasFlag(DiplomacyFlags.DeclaredWar)) otherDiplo.getFlag(DiplomacyFlags.DeclaredWar) else 0
+                val peaceReason = notTurnReason
+                    ?: if (lockTurns > 0) "War was declared recently - peace can be negotiated in [$lockTurns] turns".tr() else null
+                rightKeys.add(Key("Negotiate Peace", KeyTone.Blue, large = true, reason = peaceReason) {
+                    openTradeSession(otherCiv, loadPending = false, stagePeace = true)
+                    rebuild()
+                }.apply {
+                    name = "diplo-negotiate-peace"
+                })
+            }
+        } else {
+            rightKeys.add(Key("Trade", KeyTone.Blue, large = true, reason = notTurnReason) {
+                openTradeSession(otherCiv)
+                rebuild()
+            }.apply {
+                name = "diplo-trade"
+                pad(0f, p(46f), 0f, p(46f))
+            })
         }
-        darkRow.add(demandsBtn).height(p(46f))
-        darkRow.pack()
-        darkRow.setPosition(p(darkEndX) - darkRow.width, btnY)
-        layer.addActor(darkRow)
+
+        placeActionRow(layer, warBtn, rightKeys, rx, rw, btnY)
+
+        val darkEndX = rightEdge - primaryW - 14f
 
         // Inline Overlays (Demands / Denounce)
         if (overlay == Overlay.Demands) {
@@ -1117,11 +1165,11 @@ internal class DiplomacyDesk(
             if (ally != null && ally != viewingCiv) {
                 val allyName = if (viewingCiv.knows(ally)) ally.civName.tr(hideIcons = true) else "An unknown civilization".tr()
                 val badge = if (viewingCiv.knows(ally)) EmpireBadge(ally, viewingCiv, 54f) else OwnThing("treaty", 54f)
-                out.add(WarConsequence(badge, "[civ] is its ally".fillPlaceholders(allyName).tr(), "It will not like this".tr()))
+                out.add(WarConsequence(badge, "[civ] is its ally".fillPlaceholders(allyName).tr(hideIcons = true, hideStats = true), "It will not like this".tr()))
             }
             for (protector in otherCiv.cityStateFunctions.getProtectorCivs()) if (protector != viewingCiv && protector != ally) {
                 val badge = if (viewingCiv.knows(protector)) EmpireBadge(protector, viewingCiv, 54f) else OwnThing("treaty", 54f)
-                out.add(WarConsequence(badge, "[civ] protects it".fillPlaceholders(nameIfKnown(protector)).tr(), "It will not like this".tr()))
+                out.add(WarConsequence(badge, "[civ] protects it".fillPlaceholders(nameIfKnown(protector)).tr(hideIcons = true, hideStats = true), "It will not like this".tr()))
             }
             out.add(WarConsequence(redNumberBadge(-60), "Your influence falls to −60".tr(), "However much it is now".tr()))
         } else {
@@ -1287,7 +1335,7 @@ internal class DiplomacyDesk(
             ally != null -> {
                 val allyInf = otherCiv.getDiplomacyManager(ally)!!.getInfluence().roundToInt()
                 val allyName = if (viewingCiv.knows(ally)) ally.civName.tr(hideIcons = true) else "Unknown civilization".tr()
-                "[civ] has [amount]: you need more than that".fillPlaceholders(allyName, allyInf.toString()).tr()
+                "[civ] has [amount]: you need more than that".fillPlaceholders(allyName, allyInf.toString()).tr(hideIcons = true, hideStats = true)
             }
             else -> "[amount] more to be its ally".fillPlaceholders((60 - influence).coerceAtLeast(1).toString()).tr()
         }
@@ -1670,23 +1718,20 @@ internal class DiplomacyDesk(
         val btnY = yTop(containerH, 668f, 46f)
         val rightEdge = rx + rw
 
-        if (!atWar && canChangeDiplomacy) {
+        val warBtn: Key? = if (!atWar && canChangeDiplomacy) {
             val peaceTurns = ourDiplo.turnsToPeaceTreaty()
             val warReason = notTurnReason
                 ?: if (peaceTurns > 0) "The peace treaty lasts for another [$peaceTurns] turns".tr() else null
-            layer.addActor(
-                Key("Declare war", KeyTone.Red, large = true, reason = warReason) {
-                    overlay = Overlay.None
-                    mode = Mode.WarConfirm
-                    rebuild()
-                }.apply {
-                    name = "diplo-declare-war"
-                    setBounds(p(rx), btnY, p(156f), p(46f))
-                }
-            )
-        }
+            Key("Declare war", KeyTone.Red, large = true, reason = warReason) {
+                overlay = Overlay.None
+                mode = Mode.WarConfirm
+                rebuild()
+            }.apply {
+                name = "diplo-declare-war"
+            }
+        } else null
 
-        val rightRow = Table().apply { right() }
+        val rightKeys = ArrayList<Key>()
 
         // Optional: Diplomatic Marriage (Austria unique)
         if (viewingCiv.hasUnique(UniqueType.CityStateCanBeBoughtForGold)) {
@@ -1695,7 +1740,7 @@ internal class DiplomacyDesk(
                 ?: if (!otherCiv.cityStateFunctions.canBeMarriedBy(viewingCiv))
                     otherCiv.cityStateFunctions.getMarriageProblem(viewingCiv)
                 else null
-            val btn = Key(
+            rightKeys.add(Key(
                 "Diplomatic marriage ([amount] gold)".fillPlaceholders(cost.toString()).tr(),
                 KeyTone.Dark,
                 large = true,
@@ -1705,8 +1750,7 @@ internal class DiplomacyDesk(
                 otherCiv.cityStateFunctions.diplomaticMarriage(viewingCiv)
                 UncivGame.Current.popScreen()
                 for (city in newCities) viewingCiv.popupAlerts.add(PopupAlert(AlertType.DiplomaticMarriage, city.id))
-            }
-            rightRow.add(btn).height(p(46f)).padRight(p(12f))
+            })
         }
 
         // Optional: Gift Improvement
@@ -1718,11 +1762,10 @@ internal class DiplomacyDesk(
         if (hasImprovable && !atWar) {
             val impReason = notTurnReason
                 ?: if (otherDiplo.getInfluence() < 60) otherCiv.cityStateFunctions.notEnoughInfluence(60, viewingCiv) else null
-            val btn = Key("Gift improvement", KeyTone.Dark, large = true, reason = impReason) {
+            rightKeys.add(Key("Gift improvement", KeyTone.Dark, large = true, reason = impReason) {
                 overlay = if (overlay == Overlay.GiftImprovement) Overlay.None else Overlay.GiftImprovement
                 rebuild()
-            }
-            rightRow.add(btn).height(p(46f)).padRight(p(12f))
+            })
         }
 
         // Demand tribute
@@ -1731,7 +1774,7 @@ internal class DiplomacyDesk(
         val goldWillingness = tributeMods.values.sum()
         val tributeReason = notTurnReason
             ?: if (atWar) otherCiv.cityStateFunctions.getWarProblem() else null
-        val demandBtn = Key(
+        rightKeys.add(Key(
             "Demand [amount] gold".fillPlaceholders(tributeGold.toString()).tr(),
             KeyTone.Dark,
             large = true,
@@ -1739,8 +1782,7 @@ internal class DiplomacyDesk(
         ) {
             overlay = if (overlay == Overlay.Tribute) Overlay.None else Overlay.Tribute
             rebuild()
-        }
-        rightRow.add(demandBtn).height(p(46f)).padRight(p(12f))
+        })
 
         // Rightmost: Negotiate peace (if at war) or Pledge to protect / Revoke protection
         if (atWar) {
@@ -1752,7 +1794,7 @@ internal class DiplomacyDesk(
                     ?: if (atWarWithAlly) "Make peace with their ally [${ally.civName}] first".tr(hideIcons = true)
                     else if (lockTurns > 0) "War was declared recently - peace can be negotiated in [$lockTurns] turns".tr(hideIcons = true)
                     else null
-                val peaceBtn = Key("Negotiate Peace", KeyTone.Blue, large = true, reason = peaceReason) {
+                rightKeys.add(Key("Negotiate Peace", KeyTone.Blue, large = true, reason = peaceReason) {
                     ConfirmPopup(screen, "Peace with [${otherCiv.civName}]?", "Negotiate Peace", true) {
                         val tradeLogic = TradeLogic(viewingCiv, otherCiv)
                         val treaty = TradeOffer(Constants.peaceTreaty, TradeOfferType.Treaty, speed = viewingCiv.gameInfo.speed)
@@ -1761,8 +1803,7 @@ internal class DiplomacyDesk(
                         tradeLogic.acceptTrade()
                         rebuild()
                     }.open()
-                }
-                rightRow.add(peaceBtn).height(p(46f))
+                })
             }
         } else {
             val pledged = otherDiplo.diplomaticStatus == DiplomaticStatus.Protector
@@ -1771,7 +1812,7 @@ internal class DiplomacyDesk(
                     ?: if (!otherCiv.cityStateFunctions.otherCivCanPledgeProtection(viewingCiv))
                         otherCiv.cityStateFunctions.getPledgeProtectionProblem(viewingCiv)
                     else null
-                val btn = Key("Pledge to protect", KeyTone.Dark, large = true, reason = pledgeReason) {
+                rightKeys.add(Key("Pledge to protect", KeyTone.Dark, large = true, reason = pledgeReason) {
                     ConfirmPopup(screen, "Declare Protection of [${otherCiv.civName}]?", "Pledge to protect", true) {
                         otherCiv.cityStateFunctions.addProtectorCiv(viewingCiv)
                         rebuild()
@@ -1780,26 +1821,22 @@ internal class DiplomacyDesk(
                     if (pledgeReason == null) {
                         hover(this, "Who attacks it, angers you. Your influence rests at 10 instead of 0")
                     }
-                }
-                rightRow.add(btn).height(p(46f))
+                })
             } else {
                 val revokeReason = notTurnReason
                     ?: if (!otherCiv.cityStateFunctions.otherCivCanWithdrawProtection(viewingCiv))
                         otherCiv.cityStateFunctions.getWithdrawProtectionProblem(viewingCiv)
                     else null
-                val btn = Key("Revoke Protection", KeyTone.Dark, large = true, reason = revokeReason) {
+                rightKeys.add(Key("Revoke Protection", KeyTone.Dark, large = true, reason = revokeReason) {
                     ConfirmPopup(screen, "Revoke protection for [${otherCiv.civName}]?", "Revoke Protection") {
                         otherCiv.cityStateFunctions.removeProtectorCiv(viewingCiv)
                         rebuild()
                     }.open()
-                }
-                rightRow.add(btn).height(p(46f))
+                })
             }
         }
 
-        rightRow.pack()
-        rightRow.setPosition(p(rightEdge) - rightRow.width, btnY)
-        layer.addActor(rightRow)
+        placeActionRow(layer, warBtn, rightKeys, rx, rw, btnY)
 
         // Overlays: Tribute & Gift Improvement
         if (overlay == Overlay.Tribute) {
@@ -1879,14 +1916,21 @@ internal class DiplomacyDesk(
         containerH: Float,
     ) {
         val cx = wPts / 2f
+        val containerHPts = containerH / p(1f)
         val ourStaged = tradeView.ourStagedOffers()
         val theirStaged = tradeView.theirStagedOffers()
         val ourAvail = tradeView.ourAvailableOffers()
         val theirAvail = tradeView.theirAvailableOffers()
         val theirForeign = screen.viewingCivView.gameView.getForeignCivView(otherCiv)
 
-        // Left & right walnut Has boards
-        val hasW = 254f
+        // Left & right walnut Has boards, sized cleanly for 16:9 and narrower 16:10 windows
+        val hasW = if (wPts < 1480f) 236f else 254f
+        val sideMargin = 16f
+        val offerBtnW = hasW.coerceAtMost(238f)
+        val offerBtnH = 54f
+        val offerBtnYTop = min(692f, containerHPts - offerBtnH - 12f)
+        val maxHasListH = min(560f, (offerBtnYTop - 16f - 82f - 16f).coerceAtLeast(220f))
+
         val leftHas = buildHasBoard(
             civ = viewingCiv,
             otherCiv = otherCiv,
@@ -1895,8 +1939,10 @@ internal class DiplomacyDesk(
             counterAvailable = theirAvail,
             isOurs = true,
             tradeView = tradeView,
+            boardW = hasW,
+            maxListH = maxHasListH,
         )
-        leftHas.setBounds(p(16f), yTop(containerH, 16f, leftHas.prefHeight / p(1f)), p(hasW), leftHas.prefHeight)
+        leftHas.setBounds(p(sideMargin), yTop(containerH, 16f, leftHas.prefHeight / p(1f)), p(hasW), leftHas.prefHeight)
         layer.addActor(leftHas)
 
         val rightHas = buildHasBoard(
@@ -1907,15 +1953,24 @@ internal class DiplomacyDesk(
             counterAvailable = ourAvail,
             isOurs = false,
             tradeView = tradeView,
+            boardW = hasW,
+            maxListH = maxHasListH,
         )
-        rightHas.setBounds(p(wPts - 16f - hasW), yTop(containerH, 16f, rightHas.prefHeight / p(1f)), p(hasW), rightHas.prefHeight)
+        rightHas.setBounds(p(wPts - sideMargin - hasW), yTop(containerH, 16f, rightHas.prefHeight / p(1f)), p(hasW), rightHas.prefHeight)
         layer.addActor(rightHas)
+
+        // Middle corridor between left and right Has boards
+        val corridorLeft = sideMargin + hasW + 14f
+        val corridorRight = wPts - sideMargin - hasW - 14f
+        val middleW = (corridorRight - corridorLeft).coerceAtLeast(520f)
+        val scalesFit = (middleW / 950f).coerceIn(0.62f, 1f)
 
         // Scales in center
         val (lean, statusText, isFairText) = computeTradeLeanAndStatus(otherCiv, tradeView)
         val scales = ScalesWidget(
             ruleset = ruleset,
             pictures = pictures,
+            scaleFactor = scalesFit,
             onTakeOurs = { offer -> removeStagedOffer(offer, ourStaged, theirStaged, tradeView) },
             onTakeTheirs = { offer -> removeStagedOffer(offer, theirStaged, ourStaged, tradeView) },
         ).apply {
@@ -1925,9 +1980,14 @@ internal class DiplomacyDesk(
         this.scales = scales
         layer.addActor(scales)
 
-        // YOU GIVE / YOU GET lists under pans
-        val givesW = 352f
-        val givesH = 262f
+        // YOU GIVE / YOU GET lists under pans, guaranteed inside the middle corridor
+        val centerW = if (middleW < 880f) 204f else 240f
+        val givesW = min(352f, ((middleW - centerW - 24f) / 2f).coerceAtLeast(180f))
+        val givesTop = 450f - (1f - scalesFit) * 48f
+        val givesH = min(262f, (containerHPts - givesTop - 36f).coerceAtLeast(140f))
+        val ourGivesX = if (scalesFit >= 0.99f) (cx - 476f).coerceAtLeast(corridorLeft) else corridorLeft
+        val theirGivesX = if (scalesFit >= 0.99f) (cx + 124f).coerceAtMost(corridorRight - givesW) else (corridorRight - givesW)
+
         val ourResources = viewingCiv.getCivResourcesByName()
         val ourGives = buildTradeGivesList(
             heading = "You give",
@@ -1937,9 +1997,10 @@ internal class DiplomacyDesk(
             isOurs = true,
             ourResources = ourResources,
             tradeView = tradeView,
+            givesW = givesW,
             maxListH = givesH,
         )
-        ourGives.setBounds(p(cx - 476f), yTop(containerH, 450f, givesH + 28f), p(givesW), p(givesH + 28f))
+        ourGives.setBounds(p(ourGivesX), yTop(containerH, givesTop, givesH + 28f), p(givesW), p(givesH + 28f))
         layer.addActor(ourGives)
 
         val theirGives = buildTradeGivesList(
@@ -1950,12 +2011,14 @@ internal class DiplomacyDesk(
             isOurs = false,
             ourResources = ourResources,
             tradeView = tradeView,
+            givesW = givesW,
             maxListH = givesH,
         )
-        theirGives.setBounds(p(cx + 124f), yTop(containerH, 450f, givesH + 28f), p(givesW), p(givesH + 28f))
+        theirGives.setBounds(p(theirGivesX), yTop(containerH, givesTop, givesH + 28f), p(givesW), p(givesH + 28f))
         layer.addActor(theirGives)
 
         // Center status text + Suggest fair deal button
+        val statusTop = min(566f, containerHPts - 140f)
         val statusLabel = HudStyle.label(
             statusText,
             18f,
@@ -1965,7 +2028,7 @@ internal class DiplomacyDesk(
         ).apply {
             setAlignment(Align.center)
             wrap = true
-            setBounds(p(cx - 120f), yTop(containerH, 566f, 54f), p(240f), p(54f))
+            setBounds(p(cx - centerW / 2f), yTop(containerH, statusTop, 54f), p(centerW), p(54f))
         }
         layer.addActor(statusLabel)
 
@@ -1995,7 +2058,7 @@ internal class DiplomacyDesk(
                 rebuild()
             }.apply {
                 name = "trade-suggest-fair"
-                setBounds(p(cx - 120f), yTop(containerH, 630f, 44f), p(240f), p(44f))
+                setBounds(p(cx - centerW / 2f), yTop(containerH, statusTop + 64f, 44f), p(centerW), p(44f))
             }
             layer.addActor(fairBtn)
         }
@@ -2030,7 +2093,7 @@ internal class DiplomacyDesk(
             rebuild()
         }.apply {
             name = "trade-offer-button"
-            setBounds(p(wPts - 24f - 238f), yTop(containerH, 692f, 54f), p(238f), p(54f))
+            setBounds(p(wPts - sideMargin - offerBtnW), yTop(containerH, offerBtnYTop, offerBtnH), p(offerBtnW), p(offerBtnH))
         }
         layer.addActor(offerBtn)
     }
@@ -2043,8 +2106,9 @@ internal class DiplomacyDesk(
         counterAvailable: com.unciv.logic.trade.TradeOffersList,
         isOurs: Boolean,
         tradeView: TradeView,
+        boardW: Float,
+        maxListH: Float,
     ): Board {
-        val boardW = 254f
         val ourForeign = screen.viewingCivView
         val theirForeign = screen.viewingCivView.gameView.getForeignCivView(if (isOurs) otherCiv else civ)
 
@@ -2053,7 +2117,7 @@ internal class DiplomacyDesk(
             .sortedWith(
                 compareBy<TradeOffer>(
                     { tradeOfferPriority(it.type) },
-                    { if (it.type == TradeOfferType.City) it.getOfferText() else it.name.tr(hideIcons = true) },
+                    { if (it.type == TradeOfferType.City) it.getOfferText() else it.name.tr(hideIcons = true, hideStats = true) },
                 )
             )
 
@@ -2061,7 +2125,6 @@ internal class DiplomacyDesk(
         for ((index, availOffer) in ordered.withIndex()) {
             val stagedAmount = staged.firstOrNull { it.type == availOffer.type && it.name == availOffer.name }?.amount ?: 0
             val remaining = (availOffer.amount - stagedAmount).coerceAtLeast(0)
-            val isMoney = availOffer.type == TradeOfferType.Gold || availOffer.type == TradeOfferType.Gold_Per_Turn
             val isRa = availOffer.name == Constants.researchAgreement
             val raDisabled = isRa && (viewingCiv.gold + otherCiv.gold <= ourForeign.getResearchAgreementCost(theirForeign) * 2)
             val allOnScales = remaining < 1 || !availOffer.isTradable()
@@ -2073,7 +2136,8 @@ internal class DiplomacyDesk(
                 allOnScales -> "Nothing to give".tr()
                 availOffer.type == TradeOfferType.Gold -> remaining.toString()
                 availOffer.type == TradeOfferType.Gold_Per_Turn -> "[amount] to give".fillPlaceholders(remaining.toString()).tr()
-                availOffer.type == TradeOfferType.WarDeclaration -> "[civ] joins in".fillPlaceholders(civ.civName.tr(hideIcons = true)).tr()
+                availOffer.type == TradeOfferType.WarDeclaration ->
+                    "[civ] joins in".fillPlaceholders(civ.civName.tr(hideIcons = true, hideStats = true)).tr(hideIcons = true, hideStats = true)
                 availOffer.type == TradeOfferType.PeaceProposal -> "Peace".tr()
                 availOffer.type == TradeOfferType.Treaty || availOffer.type == TradeOfferType.Agreement || availOffer.type == TradeOfferType.Embassy -> {
                     if (availOffer.duration > 0) "For [turns] turns".fillPlaceholders(availOffer.duration.toString()).tr() else "At once".tr()
@@ -2083,15 +2147,15 @@ internal class DiplomacyDesk(
                 else -> "[amount] to give".fillPlaceholders(remaining.toString()).tr()
             }
 
-            val icon = tradeRowIcon(availOffer, ruleset, 46f, off = disabled)
+            val icon = tradeRowIcon(availOffer, ruleset, 44f, off = disabled)
             val rowBtn = Button(Button.ButtonStyle()).apply {
                 val body = Table().apply { left() }
-                body.add(icon).size(p(46f)).padRight(p(10f))
+                body.add(icon).size(p(44f)).padRight(p(9f))
                 val words = Table().apply { left() }
                 words.add(
                     HudStyle.label(
                         offerDisplayTitle(availOffer),
-                        16.5f,
+                        16f,
                         if (disabled) HudStyle.off else HudStyle.text,
                         medium = true,
                         translate = false,
@@ -2108,7 +2172,7 @@ internal class DiplomacyDesk(
                 body.add(words).growX().minWidth(0f)
                 add(body).growX().height(p(54f)).pad(0f, p(6f), 0f, p(6f)).row()
                 if (index < ordered.lastIndex) {
-                    add(ImageGetter.getDot(Color.valueOf("#8f816366"))).growX().height(p(1f)).padLeft(p(56f))
+                    add(ImageGetter.getDot(Color.valueOf("#8f816366"))).growX().height(p(1f)).padLeft(p(54f))
                 }
                 if (!disabled) {
                     onActivation(UncivSound.Paper) {
@@ -2130,38 +2194,46 @@ internal class DiplomacyDesk(
                 } else {
                     isDisabled = true
                 }
-                // Highlight luxury the other side lacks
-                val tip = buildString {
-                    append(offerDisplayTitle(availOffer))
-                    if (availOffer.duration > 0) append("\n").append("For [turns] turns".fillPlaceholders(availOffer.duration.toString()).tr())
-                    if (!isOurs && availOffer.type == TradeOfferType.Luxury_Resource && (viewingCiv.getCivResourcesByName()[availOffer.name] ?: 0) <= 0) {
-                        append("\n").append("You have none: +4 happiness".tr())
-                    } else if (availOffer.type == TradeOfferType.Luxury_Resource && counterAvailable.none { it.name == availOffer.name && it.amount > 0 }) {
-                        append("\n").append("Unique luxury".tr())
-                    }
+                // Show a hover card only when there is extra information beyond the visible row title
+                val extraLines = ArrayList<String>()
+                if (availOffer.duration > 0) extraLines.add("For [turns] turns".fillPlaceholders(availOffer.duration.toString()).tr())
+                if (!isOurs && availOffer.type == TradeOfferType.Luxury_Resource && (viewingCiv.getCivResourcesByName()[availOffer.name] ?: 0) <= 0) {
+                    extraLines.add("You have none: +4 happiness".tr())
+                } else if (availOffer.type == TradeOfferType.Luxury_Resource && counterAvailable.none { it.name == availOffer.name && it.amount > 0 }) {
+                    extraLines.add("Unique luxury".tr())
                 }
-                hover(this, tip)
+                if (availOffer.type == TradeOfferType.WarDeclaration) {
+                    extraLines.add("It starts with the deal, and nobody can take it back.".tr())
+                }
+                if (extraLines.isNotEmpty()) {
+                    val tip = (listOf(offerDisplayTitle(availOffer)) + extraLines).joinToString("\n")
+                    hover(this, tip, if (isOurs) HoverSide.Right else HoverSide.Left)
+                }
             }
             listTable.add(rowBtn).width(p(boardW - 22f)).row()
         }
 
-        val listH = min(560f, max(60f, ordered.size * 56f))
+        val fullListH = max(56f, ordered.size * 55f)
+        val listH = min(maxListH, fullListH)
         val boardH = 82f + listH
 
         return Board().apply {
             pad(0f)
             val header = Table().apply {
                 left()
-                add(EmpireBadge(civ, viewingCiv, 48f)).size(p(48f)).padRight(p(12f))
+                add(EmpireBadge(civ, viewingCiv, 46f)).size(p(46f)).padRight(p(10f))
                 add(
-                    HudStyle.label(civ.civName.tr(hideIcons = true), 20f, HudStyle.woodText, medium = true, translate = false).apply {
+                    HudStyle.label(civ.civName.tr(hideIcons = true, hideStats = true), 19.5f, HudStyle.woodText, medium = true, translate = false).apply {
                         setEllipsis(true)
                     }
                 ).growX().minWidth(0f).left()
             }
-            add(header).growX().height(p(64f)).pad(p(6f), p(14f), 0f, p(14f)).row()
-            add(Scroll(listTable).apply { setFadeScrollBars(true) })
-                .width(p(boardW - 18f)).height(p(listH)).pad(0f, p(9f), p(10f), p(9f))
+            add(header).growX().height(p(62f)).pad(p(6f), p(12f), 0f, p(12f)).row()
+            val scroll = Scroll(listTable).apply {
+                setFadeScrollBars(fullListH <= maxListH)
+                setOverscroll(false, false)
+            }
+            add(scroll).width(p(boardW - 18f)).height(p(listH)).pad(0f, p(9f), p(12f), p(9f))
             setSize(p(boardW), p(boardH))
         }
     }
@@ -2190,6 +2262,7 @@ internal class DiplomacyDesk(
         isOurs: Boolean,
         ourResources: Map<String, Int>,
         tradeView: TradeView,
+        givesW: Float,
         maxListH: Float,
     ): Table {
         val box = Table().apply { top().left() }
@@ -2198,6 +2271,8 @@ internal class DiplomacyDesk(
         ).left().pad(0f, p(14f), p(7f), p(14f)).row()
         box.add(ImageGetter.getDot(Color.valueOf("#8f816388"))).growX().height(p(1f)).pad(0f, p(14f), p(2f), p(14f)).row()
 
+        val rowW = (givesW - 16f).coerceAtLeast(160f)
+        val sliderW = (rowW - 84f - 32f).coerceAtLeast(96f)
         val listTable = Table().apply { top().left() }
         if (staged.isEmpty()) {
             listTable.add(HudStyle.label("Nothing yet", 16f, HudStyle.quiet)).left().pad(p(12f), p(14f), 0f, 0f).row()
@@ -2215,7 +2290,8 @@ internal class DiplomacyDesk(
                     } else {
                         "[amount] gold each turn".fillPlaceholders(offer.amount.toString()).tr()
                     }
-                    val amtLabel = HudStyle.label(amtText, 18f, HudStyle.gold, medium = true, translate = false).apply {
+                    val amtLabel = HudStyle.label(amtText, 17.5f, HudStyle.gold, medium = true, translate = false).apply {
+                        setEllipsis(true)
                         touchable = Touchable.enabled
                         onActivation {
                             AskNumberPopup(
@@ -2229,7 +2305,7 @@ internal class DiplomacyDesk(
                             ).open()
                         }
                     }
-                    topRow.add(amtLabel).growX().left()
+                    topRow.add(amtLabel).growX().minWidth(0f).left()
                     topRow.add(
                         HudStyle.label("of [amount]".fillPlaceholders(maxAvail.toString()).tr(), 14.5f, HudStyle.quiet, translate = false)
                     ).padRight(p(10f))
@@ -2270,16 +2346,16 @@ internal class DiplomacyDesk(
                         setStagedGold(offer, (offer.amount + step).coerceAtMost(maxAvail), staged, tradeView)
                     }.apply { pad(0f) }
                     sliderRow.add(minusBtn).size(p(34f), p(30f)).padRight(p(8f))
-                    sliderRow.add(slider).width(p(220f)).height(p(28f)).padRight(p(8f))
+                    sliderRow.add(slider).width(p(sliderW)).height(p(28f)).padRight(p(8f))
                     sliderRow.add(plusBtn).size(p(34f), p(30f))
                     pack.add(sliderRow).growX()
 
-                    listTable.add(pack).width(p(336f)).height(p(86f)).pad(0f, p(8f), 0f, p(8f)).row()
+                    listTable.add(pack).width(p(rowW)).height(p(86f)).pad(0f, p(8f), 0f, p(8f)).row()
                 } else {
                     val pack = Table().apply { left() }
                     val words = Table().apply { left() }
                     words.add(
-                        HudStyle.label(offerDisplayTitle(offer), 18f, HudStyle.text, medium = true, translate = false).apply {
+                        HudStyle.label(offerDisplayTitle(offer), 17.5f, HudStyle.text, medium = true, translate = false).apply {
                             setEllipsis(true)
                         }
                     ).growX().minWidth(0f).left().row()
@@ -2295,12 +2371,12 @@ internal class DiplomacyDesk(
                     if (offer.name != Constants.peaceTreaty) {
                         pack.add(removeXButton { removeStagedOffer(offer, staged, counterStaged, tradeView) }).size(p(28f)).padLeft(p(6f))
                     }
-                    listTable.add(pack).width(p(336f)).height(p(56f)).pad(0f, p(8f), 0f, p(8f)).row()
+                    listTable.add(pack).width(p(rowW)).height(p(56f)).pad(0f, p(8f), 0f, p(8f)).row()
                 }
 
                 if (index < staged.lastIndex) {
                     listTable.add(ImageGetter.getDot(Color.valueOf("#8f816366")))
-                        .width(p(324f)).height(p(1f)).pad(0f, p(14f), 0f, p(14f)).row()
+                        .width(p(rowW - 12f)).height(p(1f)).pad(0f, p(14f), 0f, p(14f)).row()
                 }
             }
         }

@@ -83,9 +83,14 @@ private fun yieldIconFor(word: String): YieldIcon? = when (word) {
     else -> null
 }
 
+private sealed interface InlineToken {
+    data class Text(val word: String) : InlineToken
+    data class Yield(val amount: String, val icon: YieldIcon) : InlineToken
+}
+
 /**
  * Renders a short rule sentence with inline yield icons where `+N Yield` appears,
- * falling back to a normal wrapping label when the line is long or has no inline yield tokens.
+ * wrapping cleanly onto multiple lines whenever [maxWidth] is exceeded.
  */
 internal fun wordsLine(
     raw: String,
@@ -93,39 +98,127 @@ internal fun wordsLine(
     color: Color = HudStyle.text,
     align: Int = Align.left,
     iconSize: Float = 17f,
+    maxWidth: Float = 0f,
 ): Actor {
     val matches = YIELD_REGEX.findAll(raw).toList()
-    if (matches.isEmpty() || raw.length > 78) {
+    if (matches.isEmpty() || (maxWidth <= 0f && raw.length > 64)) {
         return HudStyle.label(raw, size, color, translate = false).apply {
             wrap = true
             setAlignment(align)
         }
     }
-    val row = Table()
-    if (Align.isCenterHorizontal(align)) row.center() else row.left()
-    var cursor = 0
-    for (m in matches) {
-        if (m.range.first > cursor) {
-            val prefix = raw.substring(cursor, m.range.first)
-            row.add(HudStyle.label(prefix, size, color, translate = false))
+
+    fun buildSingleRow(): Table {
+        val row = Table()
+        if (Align.isCenterHorizontal(align)) row.center() else row.left()
+        var cursor = 0
+        for (m in matches) {
+            if (m.range.first > cursor) {
+                row.add(HudStyle.label(raw.substring(cursor, m.range.first), size, color, translate = false))
+            }
+            val num = m.groupValues[1].replace('-', '−')
+            val yieldWord = m.groupValues[2]
+            val icon = yieldIconFor(yieldWord)
+            row.add(HudStyle.label(num, size, color, medium = true, translate = false))
+            if (icon != null) {
+                row.add(Good(icon, iconSize)).size(HudStyle.points(iconSize))
+                    .padLeft(HudStyle.points(3f)).padRight(HudStyle.points(2f))
+            } else {
+                row.add(HudStyle.label(" $yieldWord", size, color, translate = false))
+            }
+            cursor = m.range.last + 1
         }
+        if (cursor < raw.length) {
+            row.add(HudStyle.label(raw.substring(cursor), size, color, translate = false))
+        }
+        return row
+    }
+
+    val single = buildSingleRow()
+    if (maxWidth <= 0f || single.prefWidth <= maxWidth) return single
+
+    val tokens = ArrayList<InlineToken>()
+    var cursor = 0
+    fun addWords(segment: String) {
+        for (word in segment.trim().split(Regex("""\s+"""))) {
+            if (word.isNotEmpty()) tokens.add(InlineToken.Text(word))
+        }
+    }
+    for (m in matches) {
+        if (m.range.first > cursor) addWords(raw.substring(cursor, m.range.first))
         val num = m.groupValues[1].replace('-', '−')
         val yieldWord = m.groupValues[2]
         val icon = yieldIconFor(yieldWord)
-        row.add(HudStyle.label(num, size, color, medium = true, translate = false))
-        if (icon != null) {
-            row.add(Good(icon, iconSize)).size(HudStyle.points(iconSize))
-                .padLeft(HudStyle.points(3f)).padRight(HudStyle.points(2f))
-        } else {
-            row.add(HudStyle.label(" $yieldWord", size, color, translate = false))
+        if (icon != null) tokens.add(InlineToken.Yield(num, icon))
+        else {
+            tokens.add(InlineToken.Text(num))
+            tokens.add(InlineToken.Text(yieldWord))
         }
         cursor = m.range.last + 1
     }
-    if (cursor < raw.length) {
-        val tail = raw.substring(cursor)
-        row.add(HudStyle.label(tail, size, color, translate = false))
+    if (cursor < raw.length) addWords(raw.substring(cursor))
+
+    val spaceW = HudStyle.label(" ", size, color, translate = false).prefWidth
+    fun tokenWidth(tok: InlineToken): Float = when (tok) {
+        is InlineToken.Text -> HudStyle.label(tok.word, size, color, translate = false).prefWidth
+        is InlineToken.Yield -> HudStyle.label(tok.amount, size, color, medium = true, translate = false).prefWidth +
+            HudStyle.points(iconSize + 5f)
     }
-    return row
+
+    val lines = ArrayList<List<InlineToken>>()
+    var current = ArrayList<InlineToken>()
+    var currentW = 0f
+    for (tok in tokens) {
+        val w = tokenWidth(tok)
+        val extra = if (current.isEmpty()) w else spaceW + w
+        if (current.isNotEmpty() && currentW + extra > maxWidth) {
+            lines.add(current)
+            current = ArrayList()
+            current.add(tok)
+            currentW = w
+        } else {
+            current.add(tok)
+            currentW += extra
+        }
+    }
+    if (current.isNotEmpty()) lines.add(current)
+
+    val container = Table()
+    if (Align.isCenterHorizontal(align)) container.center() else container.left()
+    for ((lineIndex, lineTokens) in lines.withIndex()) {
+        val lineRow = Table()
+        if (Align.isCenterHorizontal(align)) lineRow.center() else lineRow.left()
+        val textBuf = StringBuilder()
+        var hadItem = false
+        fun flushText() {
+            if (textBuf.isEmpty()) return
+            lineRow.add(HudStyle.label(textBuf.toString(), size, color, translate = false))
+            textBuf.clear()
+            hadItem = true
+        }
+        for (tok in lineTokens) {
+            when (tok) {
+                is InlineToken.Text -> {
+                    if (textBuf.isNotEmpty() || hadItem) textBuf.append(' ')
+                    textBuf.append(tok.word)
+                }
+                is InlineToken.Yield -> {
+                    if (textBuf.isNotEmpty()) textBuf.append(' ')
+                    flushText()
+                    lineRow.add(HudStyle.label(tok.amount, size, color, medium = true, translate = false))
+                    lineRow.add(Good(tok.icon, iconSize)).size(HudStyle.points(iconSize))
+                        .padLeft(HudStyle.points(3f)).padRight(HudStyle.points(2f))
+                    hadItem = true
+                }
+            }
+        }
+        flushText()
+        container.add(lineRow)
+            .let { if (Align.isCenterHorizontal(align)) it.center() else it.left() }
+            .padBottom(if (lineIndex < lines.lastIndex) HudStyle.points(1f) else 0f)
+            .row()
+    }
+    return container
 }
 
 private val STRIPPED_FONT_ICONS = setOf(
